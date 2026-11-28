@@ -3949,6 +3949,7 @@
       document.getElementById('screen-nutrition-mode-select').classList.add('hidden');
       document.getElementById('screen-biochemistry-format-select').classList.add('hidden');
       document.getElementById('screen-anatomy-format-select').classList.add('hidden');
+      document.getElementById('screen-anatomy-format-select').style.setProperty('display', 'none', 'important');
       document.getElementById('screen-time-select').classList.add('hidden');
       document.getElementById('screen-round-select').classList.add('hidden');
       document.getElementById('screen-count-select').classList.add('hidden');
@@ -4294,6 +4295,7 @@
     function showAnatomyFormatSelectionScreen() {
       hideAllScreens();
       document.getElementById('screen-anatomy-format-select').classList.remove('hidden');
+      document.getElementById('screen-anatomy-format-select').style.removeProperty('display');
       updateStudyBreadcrumb();
     }
 
