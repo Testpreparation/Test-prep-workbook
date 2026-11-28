@@ -5001,7 +5001,7 @@
       let targetDbKey = currentSubject.id;
       if (currentSubject.id === 'anatomy') {
         targetDbKey = isAutumn
-          ? `anatomy_${currentAnatomyMode}_2026_autumn`
+          ? `anatomy_${currentAnatomyMode}_2026_autumn${currentAnatomyFormat === 'written' ? '_written' : ''}`
           : (currentAnatomyMode === 'practice' || currentAnatomyMode === 'applied' ? 'anatomy_applied' : 'anatomy');
       } else if (currentSubject.id === 'public_health') {
         targetDbKey = `public_health_${currentPublicHealthMode}`;
