@@ -3948,6 +3948,7 @@
       document.getElementById('screen-nursing-method-3-mode-select').classList.add('hidden');
       document.getElementById('screen-nutrition-mode-select').classList.add('hidden');
       document.getElementById('screen-biochemistry-format-select').classList.add('hidden');
+      document.getElementById('screen-anatomy-format-select').classList.add('hidden');
       document.getElementById('screen-time-select').classList.add('hidden');
       document.getElementById('screen-round-select').classList.add('hidden');
       document.getElementById('screen-count-select').classList.add('hidden');
