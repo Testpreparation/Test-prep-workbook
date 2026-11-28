@@ -101,6 +101,9 @@
   <script src="科目/解剖生理学/2026秋学期/小テスト/anatomy_quiz_2026akigakki.js" defer></script>
   <script src="科目/解剖生理学/2026秋学期/練習問題/anatomy_practice_2026akigakki.js" defer></script>
   <script src="科目/解剖生理学/2026秋学期/統合問題/anatomy_integrated_2026akigakki.js" defer></script>
+  <script src="科目/解剖生理学/2026秋学期/小テスト/anatomy_quiz_2026akigakki_written.js" defer></script>
+  <script src="科目/解剖生理学/2026秋学期/練習問題/anatomy_practice_2026akigakki_written.js" defer></script>
+  <script src="科目/解剖生理学/2026秋学期/統合問題/anatomy_integrated_2026akigakki_written.js" defer></script>
   <script src="科目/解剖生理学/2026秋学期/練習問題/anatomy2026akigakki.js" defer></script>
   <script src="./科目/生化学/2026秋学期/選択式/biochemistry2026akigakki.js" defer></script>
   <script src="./科目/生化学/穴埋め式/biochemistry_fill.js" onerror="console.log('biochemistry_fill.js 未検出。')" defer></script>
@@ -696,6 +699,37 @@
               <div>
                 <div class="text-sm font-medium text-slate-100 group-hover:text-amber-300 transition">統合問題</div>
                 <div class="text-[11px] text-slate-400 font-light mt-0.5">複数の学習内容を組み合わせた問題</div>
+              </div>
+            </div>
+            <span class="text-slate-500 group-hover:text-amber-400 transition text-sm">→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 画面1.2.1: 解剖生理学 秋学期 解答形式選択 -->
+      <div id="screen-anatomy-format-select" class="hidden space-y-4">
+        <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
+          <button onclick="showAnatomyModeSelectionScreen()" class="text-xs text-amber-500 hover:underline">← モード選択へ戻る</button>
+          <span class="serif-title text-sm text-slate-300">解剖生理学 解答形式選択</span>
+          <button onclick="showSubjectScreen()" class="text-xs text-amber-500 hover:underline whitespace-nowrap">科目一覧</button>
+        </div>
+        <div class="space-y-3 pt-2">
+          <button onclick="selectAnatomyFormat('choice')" class="card-item w-full p-4 rounded-xl text-left flex items-center justify-between group">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono text-xs font-bold">ANA-C</span>
+              <div>
+                <div class="text-sm font-medium text-slate-100 group-hover:text-amber-300 transition">選択式</div>
+                <div class="text-[11px] text-slate-400 font-light mt-0.5">選択肢から答える形式</div>
+              </div>
+            </div>
+            <span class="text-slate-500 group-hover:text-amber-400 transition text-sm">→</span>
+          </button>
+          <button onclick="selectAnatomyFormat('written')" class="card-item w-full p-4 rounded-xl text-left flex items-center justify-between group">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-xs font-bold">ANA-W</span>
+              <div>
+                <div class="text-sm font-medium text-slate-100 group-hover:text-emerald-300 transition">記述式</div>
+                <div class="text-[11px] text-slate-400 font-light mt-0.5">キーボード入力で答える形式</div>
               </div>
             </div>
             <span class="text-slate-500 group-hover:text-amber-400 transition text-sm">→</span>
