@@ -934,6 +934,7 @@
     let currentRound = null;
     let currentPhysiologyMode = 'past';
     let currentAnatomyMode = 'basic';
+    let currentAnatomyFormat = 'choice';
     let currentPublicHealthMode = 'past';
     let currentPHNMode = 'basic';
     let currentNursingMode = 'rounds';
@@ -4282,6 +4283,21 @@
 
     function selectAnatomyMode(mode) {
       currentAnatomyMode = mode;
+      if (currentSemester === '2026_autumn') {
+        showAnatomyFormatSelectionScreen();
+      } else {
+        showStartScreen();
+      }
+    }
+
+    function showAnatomyFormatSelectionScreen() {
+      hideAllScreens();
+      document.getElementById('screen-anatomy-format-select').classList.remove('hidden');
+      updateStudyBreadcrumb();
+    }
+
+    function selectAnatomyFormat(format) {
+      currentAnatomyFormat = format === 'written' ? 'written' : 'choice';
       showStartScreen();
     }
 
@@ -4479,13 +4495,14 @@
         countContainer.classList.add('hidden');
 
       } else if (currentSubject.id === 'anatomy' || currentSubject.hasAnatomyModes) {
-        backBtn.onclick = () => showAnatomyModeSelectionScreen();
+        backBtn.onclick = () => currentSemester === '2026_autumn' ? showAnatomyFormatSelectionScreen() : showAnatomyModeSelectionScreen();
         const modeTitle = currentSemester === '2026_autumn'
           ? (currentAnatomyMode === 'quiz' ? '小テスト' : currentAnatomyMode === 'integrated' ? '統合問題' : '練習問題')
           : (currentAnatomyMode === 'practice' || currentAnatomyMode === 'applied' ? '応用問題' : '練習問題');
-        titleEl.textContent = `${currentSubject.name} - ${modeTitle}`;
-        headingEl.textContent = `${currentSubject.name}（${modeTitle}）`;
-        descEl.textContent = `${currentSubject.name}の${modeTitle}が出題されます。`;
+        const anatomyFormatLabel = currentSemester === '2026_autumn' && currentAnatomyFormat === 'written' ? '記述式' : '選択式';
+        titleEl.textContent = `${currentSubject.name} - ${modeTitle}（${anatomyFormatLabel}）`;
+        headingEl.textContent = `${currentSubject.name}（${modeTitle}・${anatomyFormatLabel}）`;
+        descEl.textContent = `${currentSubject.name}の${modeTitle}・${anatomyFormatLabel}問題が出題されます。`;
         countContainer.classList.add('hidden');
 
       } else if (currentSubject.id === 'public_health' || currentSubject.hasPublicHealthModes) {
