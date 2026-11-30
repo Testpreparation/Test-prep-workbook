@@ -262,6 +262,11 @@
           <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 font-mono text-amber-400 text-[10px] font-bold">2P</span>
           <span class="font-medium">早押し対戦（2人マルチ）</span>
         </button>
+        <button type="button" onclick="closeNavDrawer(); window.MyVocabulary && window.MyVocabulary.open();" class="w-full text-left px-4 py-3 rounded-xl bg-violet-500/10 hover:bg-violet-500/20 border border-violet-400/25 text-violet-200 text-xs transition flex items-center gap-3 group">
+          <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-violet-500/20 text-violet-300" aria-hidden="true">▤</span>
+          <span class="font-medium">マイ単語帳</span>
+          <span class="ml-auto text-[10px] text-violet-300/70">MY WORDS</span>
+        </button>
         <details id="drawer-settings-accordion" class="drawer-settings-accordion">
           <summary id="drawer-settings-toggle" aria-expanded="false" aria-controls="drawer-settings-content" onclick="toggleDrawerSettings(event)" class="list-none cursor-pointer w-full text-left px-4 py-3 rounded-xl bg-slate-800/40 hover:bg-slate-800/80 border border-slate-700/50 text-slate-200 text-xs transition flex items-center gap-3 group"><span class="flex h-6 w-6 items-center justify-center rounded-lg bg-violet-500/15 text-violet-300" aria-hidden="true">⚙</span><span class="font-medium flex-1">設定</span><span id="drawer-settings-chevron" class="text-slate-400 transition-transform duration-300" aria-hidden="true">⌄</span></summary>
           <div id="drawer-settings-content" class="drawer-settings-dropdown" aria-hidden="true"></div>
