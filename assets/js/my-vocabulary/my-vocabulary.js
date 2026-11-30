@@ -11,9 +11,57 @@ const storageKey=()=>auth()?KEY+'_account_'+(localStorage.getItem('nurse_line_us
 const book=()=>data.books.find(b=>b.id===bookId);
 function norm(){if(!Array.isArray(data.books))data={books:[]};data.books.forEach(b=>{b.words=Array.isArray(b.words)?b.words:[];b.settings=Object.assign({types:['choice'],direction:'term',target:'all',count:'10',threshold:3,memoryCounts:false},b.settings||{});b.design=Object.assign({bg:'#ffffff',fg:'#253047',accent:'#7662a8',radius:18},b.design||{});b.words.forEach(w=>{w.weak=!!w.weak;w.mastery=Object.assign({streak:0,status:'未習得'},w.mastery||{});});});}
 function localSave(mark=true){if(mark)data.updatedAt=Date.now();localStorage.setItem(storageKey(),JSON.stringify(data));}
-async function api(method,payload){const r=await fetch(API,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth()},...(payload?{body:JSON.stringify(payload)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.message||'同期できませんでした');return d;}
-async function load(){const isLogged=!!auth();let anonymous={books:[]};try{anonymous=JSON.parse(localStorage.getItem(KEY)||'null')||anonymous;}catch(e){}try{data=JSON.parse(localStorage.getItem(storageKey())||'null')||{books:[]};}catch(e){data={books:[]};}norm();if(!isLogged){syncState='local';syncMessage='ログインするとアカウント間で同期できます。';localSave(false);return;}try{const remoteData=(await api('GET')).data||{books:[]};const cache=data;const cacheIsNewer=Number(cache.updatedAt||0)>Number(remoteData.updatedAt||0);const remoteBooks=Array.isArray(remoteData.books)?remoteData.books:[];data=cacheIsNewer?cache:{version:1,books:remoteBooks,updatedAt:remoteData.updatedAt||0};const ids=new Set(data.books.map(x=>x.id));const incoming=(anonymous.books||[]).filter(x=>!ids.has(x.id));if(incoming.length)data.books.push(...incoming);if(cacheIsNewer||incoming.length){const saved=await api('PUT',data);data.updatedAt=saved.updatedAt||Date.now();}if(anonymous.books?.length)localStorage.removeItem(KEY);syncState='synced';syncMessage='クラウドと同期済み';}catch(e){syncState='error';syncMessage=e.message||'通信に失敗しました';console.warn('My Vocabulary sync:',e.message);}norm();localSave(false);}
-async function save(){localSave();if(!auth()){syncState='local';syncMessage='この端末に保存しました。ログインすると同期できます。';return;}try{const saved=await api('PUT',data);data.updatedAt=saved.updatedAt||data.updatedAt;localSave(false);syncState='synced';syncMessage='クラウドと同期済み';}catch(e){syncState='error';syncMessage=e.message||'通信に失敗しました';console.warn('My Vocabulary save:',e.message);msg('端末には保存しましたが、クラウド同期に失敗しました：'+syncMessage);}}
+let firebaseContextPromise=null,firebaseLineUserId='';
+async function firebaseRef(){
+ const lineUserId=localStorage.getItem('nurse_line_user_id')||'';
+ if(!lineUserId)throw Error('LINEユーザー情報を確認できません。再ログインしてください。');
+ if(firebaseContextPromise&&firebaseLineUserId===lineUserId){const ctx=await firebaseContextPromise;return ctx.ref;}
+ firebaseContextPromise=null;firebaseLineUserId=lineUserId;
+ firebaseContextPromise=(async()=>{
+  if(!window.firebase||!firebase.auth||!firebase.database)throw Error('Firebase認証SDKを読み込めませんでした。');
+  const configResponse=await fetch(API+'/firebase-config');
+  const configData=await configResponse.json().catch(()=>({}));
+  if(!configResponse.ok)throw Error(configData.message||'Firebase設定を取得できません。');
+  const appName='nurse-plus-my-vocabulary';
+  let app=firebase.apps.find(item=>item.name===appName);
+  if(!app)app=firebase.initializeApp(configData.config,appName);
+  const authClient=app.auth();
+  if(authClient.currentUser&&authClient.currentUser.uid===lineUserId)return {ref:app.database().ref('my_vocabulary/'+lineUserId)};
+  await authClient.signOut().catch(()=>{});
+  const tokenResponse=await fetch(API+'/firebase-token',{method:'POST',headers:{Authorization:'Bearer '+auth()}});
+  const tokenData=await tokenResponse.json().catch(()=>({}));
+  if(!tokenResponse.ok)throw Error(tokenData.message||'Firebase認証に失敗しました。');
+  await authClient.signInWithCustomToken(tokenData.token);
+  if(!authClient.currentUser||authClient.currentUser.uid!==lineUserId)throw Error('アカウント認証を確認できません。');
+  return {ref:app.database().ref('my_vocabulary/'+lineUserId)};
+ })().catch(error=>{firebaseContextPromise=null;throw error;});
+ const ctx=await firebaseContextPromise;return ctx.ref;
+}
+async function load(){
+ const isLogged=!!auth();let anonymous={books:[]};
+ try{anonymous=JSON.parse(localStorage.getItem(KEY)||'null')||anonymous;}catch(e){}
+ try{data=JSON.parse(localStorage.getItem(storageKey())||'null')||{books:[]};}catch(e){data={books:[]};}
+ norm();
+ if(!isLogged){syncState='local';syncMessage='ログインするとアカウント間で同期できます。';localSave(false);return;}
+ try{
+  const ref=await firebaseRef(),snapshot=await ref.once('value'),remoteData=snapshot.val()||{books:[]};
+  const cache=data,cacheIsNewer=Number(cache.updatedAt||0)>Number(remoteData.updatedAt||0);
+  const remoteBooks=Array.isArray(remoteData.books)?remoteData.books:[];
+  data=cacheIsNewer?cache:{version:1,books:remoteBooks,updatedAt:remoteData.updatedAt||0};
+  const ids=new Set(data.books.map(x=>x.id)),incoming=(anonymous.books||[]).filter(x=>!ids.has(x.id));
+  if(incoming.length)data.books.push(...incoming);
+  if(cacheIsNewer||incoming.length){data.updatedAt=Date.now();await ref.set(data);}
+  if(anonymous.books?.length)localStorage.removeItem(KEY);
+  syncState='synced';syncMessage='Firebaseと同期済み';
+ }catch(e){syncState='error';syncMessage=e.message||'通信に失敗しました';console.warn('My Vocabulary sync:',e.message);}
+ norm();localSave(false);
+}
+async function save(){
+ localSave();
+ if(!auth()){syncState='local';syncMessage='この端末に保存しました。ログインすると同期できます。';return;}
+ try{const ref=await firebaseRef();data.updatedAt=Date.now();await ref.set(data);localSave(false);syncState='synced';syncMessage='Firebaseと同期済み';}
+ catch(e){syncState='error';syncMessage=e.message||'通信に失敗しました';console.warn('My Vocabulary save:',e.message);msg('端末には保存しましたが、クラウド同期に失敗しました：'+syncMessage);}
+}
 async function syncNow(){if(!auth()){syncState='local';syncMessage='同期にはLINEログインが必要です。';home();return;}syncState='syncing';syncMessage='同期しています…';home();await load();home();}
 function root(){return $('#my-vocabulary-root');}
 function shell(title,body){const b=book();const nav=b?'<nav class="mv-top-nav" aria-label="単語帳メニュー"><button data-a="nav-dashboard">ホーム</button><button data-a="nav-cards">単語カード</button><button data-a="nav-test">テスト</button><button data-a="nav-match">ペアマッチ</button><button data-a="nav-list">単語一覧</button><button data-a="nav-settings">設定</button></nav>':'';const mobile=b?'<nav class="mv-bottom-nav" aria-label="学習メニュー"><button data-a="nav-dashboard">⌂<span>ホーム</span></button><button data-a="nav-cards">▤<span>カード</span></button><button data-a="nav-test">✓<span>テスト</span></button><button data-a="nav-list">≡<span>単語一覧</span></button><button data-a="nav-settings">⚙<span>設定</span></button></nav>':'';root().classList.remove('hidden');root().innerHTML='<div class="mv-app"><header class="mv-app-header"><div class="mv-brand"><span class="mv-brand-mark">＋</span><span><b>MY VOCABULARY</b><small>Nurse＋</small></span></div>'+nav+'<div class="mv-header-actions">'+(b?'<button class="mv-book-switch" data-a="library">▤ '+esc(b.title)+'</button>':'<span class="mv-library-label">単語帳ライブラリ</span>')+'<button class="mv-close" data-a="close" aria-label="閉じる">×</button></div></header><main class="mv-main"><div class="mv-page-heading"><div><small>MY VOCABULARY STUDIO</small><h1>'+esc(title)+'</h1></div>'+(b?'<button class="mv-back-link" data-a="library">← 単語帳一覧</button>':'')+'</div><section class="mv-content">'+body+'</section><div id="mv-msg" class="mv-msg" role="status"></div></main>'+mobile+'</div>';}
