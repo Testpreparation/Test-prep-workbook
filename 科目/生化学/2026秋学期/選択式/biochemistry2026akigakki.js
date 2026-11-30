@@ -587,6 +587,12 @@
     return generateRandomizedQuestions();
   };
 
+  // 秋学期用の明示的な取得関数。共通の生化学データ取得処理から
+  // 春学期用関数と取り違えずに呼び出せるようにする。
+  window.getBiochemistryQuestionsAutumn = function() {
+    return generateRandomizedQuestions();
+  };
+
   // 初期値としてもセット
   window.QUIZ_DB.biochemistry = generateRandomizedQuestions();
 })();
