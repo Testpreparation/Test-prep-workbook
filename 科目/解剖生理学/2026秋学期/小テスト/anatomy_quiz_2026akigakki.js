@@ -31,6 +31,9 @@
     { id: 24, category: "神経系", question: "一次運動野はどの脳葉にあるか。", options: ["前頭葉", "頭頂葉", "側頭葉", "後頭葉"], correctIndex: 0, explanation: "一次運動野は前頭葉の中心前回に位置する。" },
     { id: 25, category: "神経系", question: "症状として食行動の異常がみられやすいのはどれか。", options: ["Alzheimer型認知症", "Lewy小体型認知症", "前頭側頭型認知症"], correctIndex: 2, explanation: "前頭側頭型認知症では脱抑制や常同行動とともに食行動の変化がみられることがある。" },
     { id: 26, category: "神経系", question: "運動神経線維と感覚神経線維の両方を含む脳神経はどれか。", options: ["嗅神経", "視神経", "外転神経", "迷走神経"], correctIndex: 3, explanation: "迷走神経は運動・感覚・副交感性線維を含む混合神経である。" }
+    ,
+    { id: 27, category: "感覚器", question: "鼓膜に付く耳小骨はどれか。", options: ["アブミ骨", "ツチ骨", "キヌタ骨"], correctIndex: 1, explanation: "ツチ骨の柄は鼓膜に付着し、振動をキヌタ骨、アブミ骨へ伝える。" },
+    { id: 28, category: "感覚器", question: "平衡感覚の器官が集まっている部分はどれか。", options: ["半規管", "蝸牛", "前庭", "耳石器"], correctIndex: 2, explanation: "前庭には卵形嚢と球形嚢があり、平衡感覚に関与する。半規管も平衡感覚に関わる。" }
   ];
   window.QUIZ_DB = window.QUIZ_DB || {};
   window.QUIZ_DB.anatomy_quiz_2026_autumn = questions;
