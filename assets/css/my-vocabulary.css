@@ -131,3 +131,25 @@
 .mv-content .mv-card-nav{max-width:760px;margin:18px auto}
 @media(max-width:900px){.mv-top-nav{gap:0}.mv-top-nav button{padding:9px 7px;font-size:10px}.mv-brand b{font-size:9px}.mv-study-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){#my-vocabulary-root{font-family:Inter,'Noto Sans JP',sans-serif}.mv-app{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.mv-app-header{min-height:60px;padding:8px 14px;gap:8px}.mv-brand-mark{width:32px;height:32px}.mv-brand b{font-size:9px}.mv-brand small{font-size:8px}.mv-top-nav{display:none}.mv-header-actions{margin-left:auto}.mv-book-switch,.mv-library-label{max-width:125px;padding:8px 10px;font-size:9px}.mv-main{width:calc(100% - 28px);padding:25px 0 30px}.mv-page-heading{margin-bottom:18px}.mv-page-heading h1{font-size:24px}.mv-back-link{font-size:10px}.mv-welcome{padding:20px 16px;border-radius:19px;align-items:center}.mv-welcome h2{font-size:21px}.mv-dash-progress{width:70px;height:70px;border-width:5px}.mv-dash-progress strong{font-size:18px}.mv-dash-progress span{font-size:8px}.mv-stat-grid{gap:7px;margin-bottom:24px}.mv-stat-grid article{padding:12px 10px}.mv-stat-grid strong{font-size:23px}.mv-stat-grid small{font-size:9px}.mv-study-grid{gap:8px}.mv-study-grid>button{min-height:126px;padding:13px}.mv-study-grid b{font-size:12px}.mv-study-grid small{font-size:9px}.mv-home-footer{flex-wrap:wrap}.mv-home-footer .mv-btn{min-width:calc(50% - 6px)}.mv-bottom-nav{position:fixed;z-index:8;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));border-top:1px solid #ece9f0;background:#ffffffed;backdrop-filter:blur(16px)}.mv-bottom-nav button{display:grid;justify-items:center;gap:3px;border:0;background:transparent;color:#827b8e;font-size:17px}.mv-bottom-nav button span{font-size:8px}.mv-bottom-nav button:active{color:#55446f}.mv-pickup{padding:17px}.mv-pickup h3{font-size:21px}.mv-content .mv-grid{grid-template-columns:1fr}.mv-content .mv-toolbar{flex-wrap:wrap}.mv-content .mv-toolbar input{flex-basis:100%}.mv-content .mv-card-nav{gap:5px}.mv-content .mv-card-nav .mv-btn{font-size:11px}}
+
+
+/* Focused improvements for creating a wordbook from the learning home */
+.mv-add-book-area{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;padding:18px 20px;border:1px solid #e9e5ef;border-radius:17px;background:#fff}
+.mv-add-book-area>div{display:grid;gap:5px;min-width:0}
+.mv-add-book-area b{font-size:13px;color:#393348}
+.mv-add-book-area small{font-size:10px;line-height:1.6;color:#898495}
+.mv-add-book-area .mv-btn{flex:none}
+.mv-book-create-intro{display:flex;align-items:center;gap:13px;padding:18px;margin-bottom:18px;border:1px solid #ebe7f0;border-radius:16px;background:#f8f6fa}
+.mv-book-create-icon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:13px;background:#292638;color:#fff;font-size:24px}
+.mv-book-create-intro b{font-size:13px;color:#393348}
+.mv-book-create-intro p{margin:5px 0 0;font-size:11px;line-height:1.7;color:#858092}
+.mv-book-form{max-width:640px;padding:20px;border:1px solid #ece9f0;border-radius:18px;background:#fff}
+.mv-book-form label{gap:8px}
+.mv-book-form label em{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:5px;background:#f5edf0;color:#a05e70;font-size:9px;font-style:normal}
+.mv-book-form label>span{font-size:10px;font-weight:500;color:#9a95a1}
+.mv-book-form label>small{font-size:10px;font-weight:400;color:#9a95a1}
+.mv-book-form input,.mv-book-form textarea{box-sizing:border-box}
+.mv-book-form input:focus,.mv-book-form textarea:focus{outline:2px solid #d9d0e6;border-color:#8c78ad}
+.mv-book-form-actions{display:flex;justify-content:flex-end;gap:9px;padding-top:8px}
+.mv-book-form-actions .mv-btn{min-width:130px}
+@media(max-width:680px){.mv-add-book-area{align-items:stretch;flex-direction:column;padding:15px}.mv-add-book-area .mv-btn{width:100%}.mv-book-form{padding:15px}.mv-book-form-actions{flex-direction:column-reverse}.mv-book-form-actions .mv-btn{width:100%}}
