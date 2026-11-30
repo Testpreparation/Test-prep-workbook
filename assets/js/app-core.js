@@ -2178,11 +2178,27 @@
       if (editingSubjectId === 'biochemistry' || (sub && sub.hasBiochemistryFormats)) {
         modeSelector.classList.remove('hidden');
         modeSelect.innerHTML = `
-          <option value="choice">選択式問題</option>
-          <option value="keyboard">記述式 (キーボード入力) 問題</option>
+          <option value="db:biochemistry">春学期・選択式問題</option>
+          <option value="db:biochemistry_2026_autumn">秋学期・選択式問題</option>
+          <option value="db:biochemistry_keyboard">記述式（キーボード入力）問題</option>
+          <option value="db:biochemistry_fill">穴埋め式問題</option>
         `;
-        editingSelectedRound = 'choice';
-        modeSelect.value = 'choice';
+        editingSelectedRound = 'db:biochemistry_2026_autumn';
+        modeSelect.value = editingSelectedRound;
+      } else if (editingSubjectId === 'anatomy' || (sub && sub.hasAnatomyModes)) {
+        modeSelector.classList.remove('hidden');
+        modeSelect.innerHTML = `
+          <option value="db:anatomy_quiz_2026_autumn">秋学期・小テスト（選択式）</option>
+          <option value="db:anatomy_quiz_2026_autumn_written">秋学期・小テスト（記述式）</option>
+          <option value="db:anatomy_practice_2026_autumn">秋学期・練習問題（選択式）</option>
+          <option value="db:anatomy_practice_2026_autumn_written">秋学期・練習問題（記述式）</option>
+          <option value="db:anatomy_integrated_2026_autumn">秋学期・統合問題（選択式）</option>
+          <option value="db:anatomy_integrated_2026_autumn_written">秋学期・統合問題（記述式）</option>
+          <option value="db:anatomy">春学期・練習問題</option>
+          <option value="db:anatomy_applied">春学期・応用問題</option>
+        `;
+        editingSelectedRound = 'db:anatomy_quiz_2026_autumn';
+        modeSelect.value = editingSelectedRound;
       } else if (editingSubjectId === 'physiology' || (sub && sub.hasPhysiologyModes)) {
         modeSelector.classList.remove('hidden');
         modeSelect.innerHTML = `
@@ -2258,12 +2274,26 @@
 
       let rawData = [];
 
-      if (editingSubjectId === 'biochemistry') {
+      if (editingSelectedRound && editingSelectedRound.startsWith('db:')) {
+        const dbKey = editingSelectedRound.slice(3);
+        rawData = window.QUIZ_DB[dbKey] || [];
+        if (editingSubjectId === 'biochemistry' && dbKey === 'biochemistry_2026_autumn' && rawData.length === 0 && typeof window.getBiochemistryQuestionsAutumn === 'function') {
+          rawData = window.getBiochemistryQuestionsAutumn();
+          if (Array.isArray(rawData) && rawData.length) window.QUIZ_DB[dbKey] = rawData;
+        }
+        const anatomyLoaders = {
+          anatomy_quiz_2026_autumn: 'getAnatomyQuizQuestionsAutumn',
+          anatomy_practice_2026_autumn: 'getAnatomyPracticeQuestionsAutumn',
+          anatomy_integrated_2026_autumn: 'getAnatomyIntegratedQuestionsAutumn'
+        };
+        if (editingSubjectId === 'anatomy' && anatomyLoaders[dbKey] && rawData.length === 0 && typeof window[anatomyLoaders[dbKey]] === 'function') {
+          rawData = window[anatomyLoaders[dbKey]]();
+          if (Array.isArray(rawData) && rawData.length) window.QUIZ_DB[dbKey] = rawData;
+        }
+      } else if (editingSubjectId === 'biochemistry') {
         const dbKey = (editingSelectedRound === 'keyboard') ? 'biochemistry_keyboard' : 'biochemistry';
         rawData = window.QUIZ_DB[dbKey] || [];
-        if (rawData.length === 0 && typeof window.getBiochemistryQuestions === 'function') {
-          rawData = window.getBiochemistryQuestions();
-        }
+        if (rawData.length === 0 && typeof window.getBiochemistryQuestions === 'function') rawData = window.getBiochemistryQuestions();
       } else if (editingSubjectId === 'physiology' && typeof window.getPhysiologyQuestions === 'function') {
         const fetched = window.getPhysiologyQuestions(editingSelectedRound || 'past');
         if (fetched && fetched.length > 0) rawData = fetched;
@@ -2486,7 +2516,9 @@
       }
 
       let saveDbKey = editingSubjectId;
-      if (editingSubjectId === 'biochemistry') {
+      if (editingSelectedRound && editingSelectedRound.startsWith('db:')) {
+        saveDbKey = editingSelectedRound.slice(3);
+      } else if (editingSubjectId === 'biochemistry') {
         saveDbKey = (editingSelectedRound === 'keyboard') ? 'biochemistry_keyboard' : 'biochemistry';
       } else if (editingSubjectId === 'physiology' && editingSelectedRound) {
         saveDbKey = `physiology_${editingSelectedRound}`;
@@ -2498,7 +2530,7 @@
 
       let rawData = window.QUIZ_DB[saveDbKey] || [];
 
-      if (editingSubjectId === 'physiology' || editingSubjectId === 'biochemistry' || editingSubjectId === 'public_health' || editingSubjectId === 'public_health_nursing') {
+      if ((editingSelectedRound && editingSelectedRound.startsWith('db:')) || editingSubjectId === 'physiology' || editingSubjectId === 'biochemistry' || editingSubjectId === 'public_health' || editingSubjectId === 'public_health_nursing') {
         rawData = [...editingQuestionsList];
       } else if (editingSelectedRound) {
         rawData = rawData.filter(q => q.round != editingSelectedRound);
