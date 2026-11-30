@@ -4299,6 +4299,7 @@
       document.getElementById('screen-anatomy-format-select').classList.remove('hidden');
       document.getElementById('screen-anatomy-format-select').style.removeProperty('display');
       updateStudyBreadcrumb();
+      npRefreshQuizStars();
     }
 
     function selectAnatomyFormat(format) {
