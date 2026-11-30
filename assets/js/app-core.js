@@ -3994,7 +3994,7 @@
       const db = window.QUIZ_DB || {};
       const exact = {
         psychology:['psychology'], mind_behavior:['mind_behavior'], medical_intro:['medical_intro'],
-        microbiology:['microbiology'], anatomy: currentSemester === '2026_autumn' ? ['anatomy_quiz_2026_autumn','anatomy_practice_2026_autumn','anatomy_integrated_2026_autumn'] : ['anatomy','anatomy_applied'], physiology:['physiology'],
+        microbiology:['microbiology'], anatomy: currentSemester === '2026_autumn' ? ['anatomy_quiz_2026_autumn','anatomy_quiz_2026_autumn_written','anatomy_practice_2026_autumn','anatomy_integrated_2026_autumn'] : ['anatomy','anatomy_applied'], physiology:['physiology'],
         biochemistry:['biochemistry','biochemistry_keyboard','biochemistry_fill'], nursing_method:['nursing_method'],
         public_health_nursing:['public_health_nursing','public_health_nursing_basic','public_health_nursing_exercise',...Object.keys(db).filter(k=>/^public_health_nursing_/.test(k))],
         public_health:['public_health','public_health_past','public_health_exercise','public_health_national','public_health_selfstudy'],
@@ -4016,6 +4016,8 @@
       const click=button.getAttribute('onclick')||'';
       const semester=currentSemester==='2026_autumn'?'2026_autumn':'2026_spring';
       const modeFrom=(fn)=>{const m=click.match(new RegExp(fn+"\\('([^']+)'\\)"));return m?m[1]:'';};
+      if(click.includes("selectAnatomyFormat('choice')")) return ['anatomy_quiz_2026_autumn'];
+      if(click.includes("selectAnatomyFormat('written')")) return ['anatomy_quiz_2026_autumn_written'];
       if(click.includes("selectBiochemistryFormat('choice')")) return ['biochemistry'];
       if(click.includes("selectBiochemistryFormat('keyboard')")) return ['biochemistry_keyboard'];
       if(click.includes("selectBiochemistryFormat('fill')")) return ['biochemistry_fill'];
@@ -4072,7 +4074,7 @@
         const keys=npQuizKeysForSubject(subject).filter(k=>k.includes(semester)||!/^.*2026_(spring|autumn)/.test(k));
         addStar(button,npHasQuizData(keys));
       });
-      ['screen-physiology-mode-select','screen-anatomy-mode-select','screen-publichealth-mode-select','screen-phn-mode-select','screen-pathology-mode-select','screen-pathology-round-select','screen-pharmacology-mode-select','screen-nursing-method-3-mode-select','screen-nutrition-mode-select','screen-nursing-mode-select','screen-biochemistry-format-select'].forEach(id=>{
+      ['screen-physiology-mode-select','screen-anatomy-mode-select','screen-publichealth-mode-select','screen-phn-mode-select','screen-pathology-mode-select','screen-pathology-round-select','screen-pharmacology-mode-select','screen-nursing-method-3-mode-select','screen-nutrition-mode-select','screen-nursing-mode-select','screen-biochemistry-format-select','screen-anatomy-format-select'].forEach(id=>{
         const screen=document.getElementById(id);
         if(!screen)return;
         screen.querySelectorAll('button[onclick]').forEach(button=>{
