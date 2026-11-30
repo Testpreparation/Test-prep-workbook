@@ -34,6 +34,10 @@
 
     function selectBiochemistryFormat(format) {
       currentBiochemistryFormat = format;
+      // 秋学期の選択式は専用キーへ事前登録し、春学期データとの混在を防ぐ。
+      if (currentSubject && currentSubject.id === 'biochemistry' && currentSemester === '2026_autumn' && format === 'choice') {
+        npPrimeBiochemistryAutumnChoiceData();
+      }
       showStartScreen();
     }
 
@@ -3995,7 +3999,7 @@
       const exact = {
         psychology:['psychology'], mind_behavior:['mind_behavior'], medical_intro:['medical_intro'],
         microbiology:['microbiology'], anatomy: currentSemester === '2026_autumn' ? ['anatomy_quiz_2026_autumn','anatomy_quiz_2026_autumn_written','anatomy_practice_2026_autumn','anatomy_integrated_2026_autumn'] : ['anatomy','anatomy_applied'], physiology:['physiology'],
-        biochemistry:['biochemistry','biochemistry_keyboard','biochemistry_fill'], nursing_method:['nursing_method'],
+        biochemistry:['biochemistry','biochemistry_2026_autumn','biochemistry_keyboard','biochemistry_fill'], nursing_method:['nursing_method'],
         public_health_nursing:['public_health_nursing','public_health_nursing_basic','public_health_nursing_exercise',...Object.keys(db).filter(k=>/^public_health_nursing_/.test(k))],
         public_health:['public_health','public_health_past','public_health_exercise','public_health_national','public_health_selfstudy'],
         nutrition:['nutrition','nutrition_exercise_2026_spring','nutrition_quiz_2026_spring','nutrition_exercise_2026_autumn','nutrition_quiz_2026_autumn'],
@@ -4006,10 +4010,25 @@
       };
       return exact[subjectId] || [subjectId];
     }
+    // 秋学期の生化学選択式データを星判定より前に専用キーへ登録する。
+    function npPrimeBiochemistryAutumnChoiceData() {
+      window.QUIZ_DB = window.QUIZ_DB || {};
+      if (Array.isArray(window.QUIZ_DB.biochemistry_2026_autumn) && window.QUIZ_DB.biochemistry_2026_autumn.length > 0) return;
+      if (typeof window.getBiochemistryQuestionsAutumn !== 'function') return;
+      try {
+        const questions = window.getBiochemistryQuestionsAutumn();
+        if (Array.isArray(questions) && questions.length > 0) {
+          window.QUIZ_DB.biochemistry_2026_autumn = questions;
+        }
+      } catch (error) {
+        console.warn('[Nurse＋] 秋学期生化学の選択式問題を読み込めませんでした:', error);
+      }
+    }
+
     function npHasSubjectQuiz(subjectId) {
-      // ホームの科目カードでも、公衆衛生看護学概論の遅延登録データを
-      // 星判定の前に準備する。モード画面だけで星が出る状態を防ぐ。
+      // 遅延登録される問題データは星判定の前に準備する。
       if (subjectId === 'public_health_nursing') npPrimePublicHealthNursingQuizData();
+      if (subjectId === 'biochemistry' && currentSemester === '2026_autumn') npPrimeBiochemistryAutumnChoiceData();
       return npHasQuizData(npQuizKeysForSubject(subjectId));
     }
     function npQuizKeysForSelection(button) {
@@ -4018,7 +4037,7 @@
       const modeFrom=(fn)=>{const m=click.match(new RegExp(fn+"\\('([^']+)'\\)"));return m?m[1]:'';};
       if(click.includes("selectAnatomyFormat('choice')")) return ['anatomy_quiz_2026_autumn'];
       if(click.includes("selectAnatomyFormat('written')")) return ['anatomy_quiz_2026_autumn_written'];
-      if(click.includes("selectBiochemistryFormat('choice')")) return ['biochemistry'];
+      if(click.includes("selectBiochemistryFormat('choice')")) return currentSemester === '2026_autumn' ? ['biochemistry_2026_autumn'] : ['biochemistry'];
       if(click.includes("selectBiochemistryFormat('keyboard')")) return ['biochemistry_keyboard'];
       if(click.includes("selectBiochemistryFormat('fill')")) return ['biochemistry_fill'];
       if(click.includes('selectPathologyMode(')){
@@ -4965,7 +4984,9 @@
           : 'getBiochemistryQuestions';
         if (typeof window[fnName] === 'function') {
           const bioData = window[fnName]();
-          if (Array.isArray(bioData) && bioData.length > 0) window.QUIZ_DB.biochemistry = bioData;
+          if (Array.isArray(bioData) && bioData.length > 0) {
+            window.QUIZ_DB[isAutumn ? 'biochemistry_2026_autumn' : 'biochemistry'] = bioData;
+          }
         }
       }
 
@@ -5015,6 +5036,8 @@
         targetDbKey = `public_health_nursing_${currentPHNMode}`;
       } else if (currentSubject.id === 'biochemistry' && currentBiochemistryFormat === 'keyboard') {
         targetDbKey = (window.QUIZ_DB.biochemistry_keyboard && window.QUIZ_DB.biochemistry_keyboard.length > 0) ? 'biochemistry_keyboard' : 'biochemistry';
+      } else if (currentSubject.id === 'biochemistry' && isAutumn && currentBiochemistryFormat !== 'fill') {
+        targetDbKey = 'biochemistry_2026_autumn';
       } else if (currentSubject.id === 'biochemistry' && currentBiochemistryFormat === 'fill') {
         targetDbKey = 'biochemistry_fill';
       } else if (currentSubject.id === 'nursing_method_3') {
