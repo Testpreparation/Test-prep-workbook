@@ -1982,7 +1982,7 @@
           });
         }
 
-        const isKeyboardMode = (editingSubjectId === 'biochemistry' && editingSelectedRound === 'keyboard');
+        const isKeyboardMode = (editingSubjectId === 'biochemistry' && (editingSelectedRound === 'keyboard' || editingSelectedRound === 'db:biochemistry_keyboard'));
 
         let responseSchema;
         if (isKeyboardMode) {
@@ -2370,7 +2370,7 @@
         return;
       }
 
-      const isBiochemistryKeyboard = (editingSubjectId === 'biochemistry' && editingSelectedRound === 'keyboard');
+      const isBiochemistryKeyboard = (editingSubjectId === 'biochemistry' && (editingSelectedRound === 'keyboard' || editingSelectedRound === 'db:biochemistry_keyboard'));
 
       container.innerHTML = editingQuestionsList.map((q, idx) => {
         const isKeyboardMode = isBiochemistryKeyboard || q.enableKeyboard;
@@ -2478,7 +2478,7 @@
           visible: true
         });
       } else {
-        const isKeyboard = (editingSubjectId === 'biochemistry' && editingSelectedRound === 'keyboard');
+        const isKeyboard = (editingSubjectId === 'biochemistry' && (editingSelectedRound === 'keyboard' || editingSelectedRound === 'db:biochemistry_keyboard'));
         editingQuestionsList.push({
           q: "新しい問題文を入力してください",
           options: isKeyboard ? [] : ["選択肢1", "選択肢2", "選択肢3", "選択肢4"],
