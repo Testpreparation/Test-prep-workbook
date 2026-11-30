@@ -38,4 +38,4 @@
 .mv-input{margin-bottom:10px}.mv-feedback{margin-top:16px;padding:15px;border-radius:13px;background:#f3f0f8;font-size:13px}.mv-feedback b{color:#67518f}
 .mv-score{text-align:center;padding:20px;background:#f7f4fb;border-radius:18px}.mv-score small{color:#83759a}.mv-score strong{display:block;font-size:48px;color:#6f5b9c}.mv-score p{font-size:13px}
 .mv-msg{min-height:18px;margin-top:12px;color:#a34d59;font-size:12px}
-@media(max-width:560px){#my-vocabulary-launcher{top:auto;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));font-size:12px;padding:10px 13px}.mv-overlay{padding:0;align-items:stretch}.mv-panel{width:100%;max-height:100dvh;border-radius:0;padding:18px 15px calc(18px + env(safe-area-inset-bottom))}.mv-grid{grid-template-columns:1fr}.mv-toolbar{flex-wrap:wrap}.mv-toolbar input{flex-basis:100%}.mv-head h2{font-size:20px}}
+@media(max-width:560px){.mv-overlay{padding:0;align-items:stretch}.mv-panel{width:100%;max-height:100dvh;border-radius:0;padding:18px 15px calc(18px + env(safe-area-inset-bottom))}.mv-grid{grid-template-columns:1fr}.mv-toolbar{flex-wrap:wrap}.mv-toolbar input{flex-basis:100%}.mv-head h2{font-size:20px}}
