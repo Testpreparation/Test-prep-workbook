@@ -593,6 +593,8 @@
     return generateRandomizedQuestions();
   };
 
-  // 初期値としてもセット
-  window.QUIZ_DB.biochemistry = generateRandomizedQuestions();
+  // 初期値として春学期互換キーと秋学期専用キーの両方へ登録する。
+  const initialQuestions = generateRandomizedQuestions();
+  window.QUIZ_DB.biochemistry = initialQuestions;
+  window.QUIZ_DB.biochemistry_2026_autumn = initialQuestions;
 })();
