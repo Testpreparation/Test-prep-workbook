@@ -227,3 +227,54 @@
   html.np-light-theme #user-settings-modal #settings-accordion>details>div{padding:0 .8rem .75rem}
   html.np-light-theme #user-settings-modal #settings-accordion>details>div>.rounded-xl{padding:.75rem;border-radius:.8rem}
   /* テーマ切替は通知設定と共通の .np-toggle-switch を使用するため、旧ボタン用 #np-theme-toggle スタイルは適用しない。 */
+
+
+/* Question editor: complete white-theme coverage */
+html.np-light-theme #modal-questions-editor{
+  background:rgba(241,245,249,.88) !important;
+}
+html.np-light-theme #modal-questions-editor .glass-card{
+  background:rgba(255,255,255,.98) !important;
+  border-color:#e2e8f0 !important;
+  color:#334155 !important;
+}
+html.np-light-theme #modal-questions-editor .bg-slate-950,
+html.np-light-theme #modal-questions-editor .bg-slate-900,
+html.np-light-theme #modal-questions-editor .bg-slate-900\/90,
+html.np-light-theme #modal-questions-editor .bg-slate-900\/80,
+html.np-light-theme #modal-questions-editor .bg-slate-950\/60{
+  background:#f8fafc !important;
+}
+html.np-light-theme #modal-questions-editor .border-slate-700,
+html.np-light-theme #modal-questions-editor .border-slate-800,
+html.np-light-theme #modal-questions-editor .border-slate-700\/60,
+html.np-light-theme #modal-questions-editor .border-slate-800\/50{
+  border-color:#dbe3ee !important;
+}
+html.np-light-theme #modal-questions-editor .text-slate-100,
+html.np-light-theme #modal-questions-editor .text-slate-200,
+html.np-light-theme #modal-questions-editor .text-slate-300,
+html.np-light-theme #modal-questions-editor .text-slate-400{
+  color:#475569 !important;
+}
+html.np-light-theme #modal-questions-editor input:not([type="checkbox"]):not([type="file"]),
+html.np-light-theme #modal-questions-editor textarea,
+html.np-light-theme #modal-questions-editor select{
+  color:#334155 !important;
+  background-color:#fff !important;
+  border-color:#cbd5e1 !important;
+}
+html.np-light-theme #modal-questions-editor input::placeholder,
+html.np-light-theme #modal-questions-editor textarea::placeholder{
+  color:#94a3b8 !important;
+}
+html.np-light-theme #modal-questions-editor input[type="file"]{
+  color:#475569 !important;
+}
+html.np-light-theme #modal-questions-editor .bg-gradient-to-r{
+  background-image:linear-gradient(90deg,#fff7ed,#f8fafc,#fff7ed) !important;
+}
+html.np-light-theme #modal-questions-editor .hover\:bg-slate-700:hover,
+html.np-light-theme #modal-questions-editor .hover\:bg-slate-800:hover{
+  background-color:#e2e8f0 !important;
+}
