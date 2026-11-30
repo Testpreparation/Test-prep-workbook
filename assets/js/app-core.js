@@ -5549,9 +5549,10 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
     }
 
     function quitQuiz() {
-      if (confirm("現在の演習を終了して科目選択画面へ戻りますか？")) {
+      if (confirm("現在の演習を終了してホーム画面へ戻りますか？")) {
         stopQuizTimer();
-        showSubjectScreen();
+        // 保存済みの下部メニューモードに応じたホームを表示する。
+        showDashboard();
       }
     }
 
