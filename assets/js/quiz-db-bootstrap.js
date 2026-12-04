@@ -18,6 +18,7 @@
     window.QUIZ_DB.public_health_past = []; // 公衆衛生学（過去問）
     window.QUIZ_DB.public_health_exercise = []; // 公衆衛生学（演習問題）
     window.QUIZ_DB.public_health_national = []; // 公衆衛生学（模擬国家試験）
+    window.QUIZ_DB.public_health_person = []; // 公衆衛生学（人物問題）
     window.QUIZ_DB.nutrition = []; // 栄養学
     window.QUIZ_DB.nutrition_exercise_2026_spring = [];
     window.QUIZ_DB.nutrition_quiz_2026_spring = [];
