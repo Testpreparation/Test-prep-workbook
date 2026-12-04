@@ -21,7 +21,7 @@ window.QUIZ_DB = window.QUIZ_DB || {};
       question: "保健師が地域の水道水源と水質衛生に関する講習会を担当することになった。水道法に基づき、給水栓における水道水において維持することが義務付けられている管理基準で正しいのはどれか。",
       answerOptions: [
         { text: "遊離残留塩素を $0.01\\text{ mg/L}$ 以上保持する。", isCorrect: false, rationale: "遊離残留塩素の基準値は 0.01 mg/L ではなく 0.1 mg/L 以上である。" },
-        { text: "遊離残留塩素を $0.1\\text{ mg/L}$ 以上保持する。", isCorrect: true, rationale: "水道法施工規則に基づき、衛生上の措置として給水栓における水が遊離残留塩素を 0.1 mg/L（結合残留塩素の場合は 0.4 mg/L）以上保持するよう消毒することが義務付けられている。" },
+        { text: "遊離残留塩素を $0.1\\text{ mg/L}$ 以上保持する。", isCorrect: true, rationale: "水道法施行規則に基づき、衛生上の措置として給水栓における水が遊離残留塩素を 0.1 mg/L（結合残留塩素の場合は 0.4 mg/L）以上保持するよう消毒することが義務付けられている。" },
         { text: "大腸菌が検出されないこと（大腸菌群数が $10\\text{ 個/mL}$ 以下）。", isCorrect: false, rationale: "水道水の水質基準において、大腸菌は「検出されないこと」と定められている（10個/mL以下等の許容量はない）。" },
         { text: "煮沸処理を事前に行った状態で供給する。", isCorrect: false, rationale: "上水道は給水栓でそのまま飲用できるレベルでろ過・塩素消毒等を行い供給される。" }
       ],
@@ -38,7 +38,7 @@ window.QUIZ_DB = window.QUIZ_DB || {};
         { text: "コレラ", isCorrect: false, rationale: "コレラは3類感染症に分類される。" },
         { text: "後天性免疫不全症候群（AIDS）", isCorrect: false, rationale: "後天性免疫不全症候群は5類感染症に分類される。" }
       ],
-      hint: "危険性が最も高く、原則として原則入院等の厳格な措置がとられる7つの感染症（エボラ出血熱、ペスト、南米出血熱、ラッサ熱、マールブルグ病、クリミア・コンゴ出血熱、天然痘）から選びましょう。",
+      hint: "危険性が最も高く、原則入院等の厳格な措置がとられる7つの感染症（エボラ出血熱、ペスト、南米出血熱、ラッサ熱、マールブルグ病、クリミア・コンゴ出血熱、天然痘）から選びましょう。",
       tags: ["感染症対策", "感染症法"]
     },
     {
@@ -143,7 +143,7 @@ window.QUIZ_DB = window.QUIZ_DB || {};
       options,
       answers,
       answer: answers.length === 1 ? answers[0] : answers,
-      exp: correctRationales.join("\\n"),
+      exp: correctRationales.join("\n"),
       hint: item.hint,
       tags: item.tags,
       optionRationales: item.answerOptions.map(option => option.rationale),
