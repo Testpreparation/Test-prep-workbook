@@ -4109,7 +4109,8 @@
         ];
       }
       if(click.includes('selectPharmacologyMode(')){const m=modeFrom('selectPharmacologyMode');return m==='nurse_national_6years'?['pharmacology_nurse_national_6years']:[`pharmacology_${m}_${semester}`, 'pharmacology'];}
-      if(click.includes('selectNutritionMode(')){const m=modeFrom('selectNutritionMode');const modeKey=m==='exercise'?'exercise':'quiz';return [`nutrition_${modeKey}_${semester}`];}
+      if(click.includes('selectNutritionMode(')){const m=modeFrom('selectNutritionMode');if(m==='quiz'&&semester==='2026_autumn')return ['nutrition_quiz_2026_autumn_round1','nutrition_quiz_2026_autumn_round2'];const modeKey=m==='exercise'?'exercise':'quiz';return [`nutrition_${modeKey}_${semester}`];}
+      if(click.includes('selectNutritionRound(')){const round=modeFrom('selectNutritionRound');return [`nutrition_quiz_2026_autumn_round${round}`];}
       if(click.includes('selectNursingMethod3Mode(')){const m=modeFrom('selectNursingMethod3Mode');const modeKey=m==='practice'?'practice':m==='exercise'?'exercise':'quiz';return [`nursing_method_3_${modeKey}_${semester}`];}
       if(click.includes('selectNursingRound(')){const round=modeFrom('selectNursingRound');const questions=typeof window.getNursingQuestions==='function'?window.getNursingQuestions(round):[];return Array.isArray(questions)&&questions.length>0?['nursing_method']:[];}
       if(click.includes('selectSubject(')){const m=click.match(/selectSubject\('([^']+)'\)/);return npQuizKeysForSubject(m?m[1]:'');}
