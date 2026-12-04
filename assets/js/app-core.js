@@ -4136,7 +4136,7 @@
         const keys=npQuizKeysForSubject(subject).filter(k=>k.includes(semester)||!/^.*2026_(spring|autumn)/.test(k));
         addStar(button,npHasQuizData(keys));
       });
-      ['screen-physiology-mode-select','screen-anatomy-mode-select','screen-publichealth-mode-select','screen-phn-mode-select','screen-pathology-mode-select','screen-pathology-round-select','screen-pharmacology-mode-select','screen-nursing-method-3-mode-select','screen-nutrition-mode-select','screen-nursing-mode-select','screen-biochemistry-format-select','screen-anatomy-format-select'].forEach(id=>{
+      ['screen-physiology-mode-select','screen-anatomy-mode-select','screen-publichealth-mode-select','screen-phn-mode-select','screen-pathology-mode-select','screen-pathology-round-select','screen-pharmacology-mode-select','screen-nursing-method-3-mode-select','screen-nutrition-mode-select','screen-nutrition-round-select','screen-nursing-mode-select','screen-biochemistry-format-select','screen-anatomy-format-select'].forEach(id=>{
         const screen=document.getElementById(id);
         if(!screen)return;
         screen.querySelectorAll('button[onclick]').forEach(button=>{
