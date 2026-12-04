@@ -947,6 +947,7 @@
     let currentPathologyRound = null;
     let currentNursingMethod3Mode = 'practice';
     let currentNutritionMode = 'exercise';
+    let currentNutritionRound = '1';
     let currentBiochemistryFormat = 'choice';
     let activeQuestions = [];
     let currentQIndex = 0;
@@ -3983,6 +3984,7 @@
       document.getElementById('screen-nursing-mode-select').classList.add('hidden');
       document.getElementById('screen-nursing-method-3-mode-select').classList.add('hidden');
       document.getElementById('screen-nutrition-mode-select').classList.add('hidden');
+      document.getElementById('screen-nutrition-round-select').classList.add('hidden');
       document.getElementById('screen-biochemistry-format-select').classList.add('hidden');
       document.getElementById('screen-anatomy-format-select').classList.add('hidden');
       document.getElementById('screen-anatomy-format-select').style.setProperty('display', 'none', 'important');
@@ -4034,7 +4036,7 @@
         biochemistry:['biochemistry','biochemistry_2026_autumn','biochemistry_keyboard','biochemistry_fill'], nursing_method:['nursing_method'],
         public_health_nursing:['public_health_nursing','public_health_nursing_basic','public_health_nursing_exercise',...Object.keys(db).filter(k=>/^public_health_nursing_/.test(k))],
         public_health:['public_health','public_health_past','public_health_exercise','public_health_national','public_health_selfstudy'],
-        nutrition:['nutrition','nutrition_exercise_2026_spring','nutrition_quiz_2026_spring','nutrition_exercise_2026_autumn','nutrition_quiz_2026_autumn'],
+        nutrition:['nutrition','nutrition_exercise_2026_spring','nutrition_quiz_2026_spring','nutrition_exercise_2026_autumn','nutrition_quiz_2026_autumn','nutrition_quiz_2026_autumn_round1','nutrition_quiz_2026_autumn_round2'],
         pathology:['pathology',...Object.keys(db).filter(k=>/^pathology_(range|exercise|quiz|practice)_/.test(k))],
         pharmacology:['pharmacology','pharmacology_past_2026_spring','pharmacology_exercise_2026_spring','pharmacology_past_2026_autumn','pharmacology_exercise_2026_autumn','pharmacology_nurse_national_6years'],
         nursing_method_3:['nursing_method_3',...Object.keys(db).filter(k=>/^nursing_method_3_(practice|quiz|exercise)_2026_(spring|autumn)$/.test(k))],
@@ -4454,6 +4456,23 @@
     function selectNutritionMode(mode) {
       currentNutritionMode = mode;
       currentRound = null;
+      if (mode === 'quiz') {
+        showNutritionRoundSelectionScreen();
+        return;
+      }
+      showStartScreen();
+    }
+
+    function showNutritionRoundSelectionScreen() {
+      hideAllScreens();
+      document.getElementById('screen-nutrition-round-select').classList.remove('hidden');
+      updateStudyBreadcrumb();
+      npRefreshQuizStars();
+    }
+
+    function selectNutritionRound(round) {
+      currentNutritionRound = String(round);
+      currentRound = currentNutritionRound;
       showStartScreen();
     }
 
@@ -4614,8 +4633,8 @@
         countContainer.classList.add('hidden');
 
       } else if (currentSubject.id === 'nutrition') {
-        backBtn.onclick = () => showNutritionModeSelectionScreen();
-        const modeTitle = currentNutritionMode === 'exercise' ? '演習問題' : '小テスト';
+        backBtn.onclick = () => currentNutritionMode === 'quiz' ? showNutritionRoundSelectionScreen() : showNutritionModeSelectionScreen();
+        const modeTitle = currentNutritionMode === 'exercise' ? '演習問題' : `小テスト・第${currentNutritionRound}回`;
         titleEl.textContent = `${currentSubject.name} - ${modeTitle}`;
         headingEl.textContent = `${currentSubject.name}（${modeTitle}）`;
         descEl.textContent = `${currentSubject.name}の${modeTitle}が出題されます。`;
@@ -4982,7 +5001,9 @@
       }
 
       if (currentSubject.id === 'nutrition') {
-        const key = `nutrition_${currentNutritionMode}_${isAutumn ? '2026_autumn' : '2026_spring'}`;
+        const key = currentNutritionMode === 'quiz' && isAutumn
+          ? `nutrition_quiz_2026_autumn_round${currentNutritionRound}`
+          : `nutrition_${currentNutritionMode}_${isAutumn ? '2026_autumn' : '2026_spring'}`;
         if (Array.isArray(window.QUIZ_DB[key])) {
           window.QUIZ_DB.nutrition = window.QUIZ_DB[key];
         }
