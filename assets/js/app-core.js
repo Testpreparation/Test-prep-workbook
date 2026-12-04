@@ -2200,6 +2200,14 @@
         `;
         editingSelectedRound = 'db:anatomy_quiz_2026_autumn';
         modeSelect.value = editingSelectedRound;
+      } else if (editingSubjectId === 'nutrition') {
+        modeSelector.classList.remove('hidden');
+        modeSelect.innerHTML = `
+          <option value="db:nutrition_quiz_2026_autumn_round1">秋学期・小テスト 第1回</option>
+          <option value="db:nutrition_quiz_2026_autumn_round2">秋学期・小テスト 第2回</option>
+        `;
+        editingSelectedRound = 'db:nutrition_quiz_2026_autumn_round1';
+        modeSelect.value = editingSelectedRound;
       } else if (editingSubjectId === 'physiology' || (sub && sub.hasPhysiologyModes)) {
         modeSelector.classList.remove('hidden');
         modeSelect.innerHTML = `
