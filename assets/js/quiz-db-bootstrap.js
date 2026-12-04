@@ -23,6 +23,8 @@
     window.QUIZ_DB.nutrition_quiz_2026_spring = [];
     window.QUIZ_DB.nutrition_exercise_2026_autumn = [];
     window.QUIZ_DB.nutrition_quiz_2026_autumn = [];
+    window.QUIZ_DB.nutrition_quiz_2026_autumn_round1 = [];
+    window.QUIZ_DB.nutrition_quiz_2026_autumn_round2 = [];
     window.QUIZ_DB.pathology = []; // 病理学
     window.QUIZ_DB.medical_welfare = []; // 医療福祉概論
     window.QUIZ_DB.constitution = []; // 日本国憲法
