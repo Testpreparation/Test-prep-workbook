@@ -20,6 +20,14 @@
     if (state.clock) clearInterval(state.clock);
     state.poll = state.clock = null;
   }
+  function saveSession() {
+    try { sessionStorage.setItem('np_knowledge_race_session', JSON.stringify({ code:state.code, token:state.token, playerId:state.playerId })); } catch (_) {}
+  }
+  function clearSavedSession() { try { sessionStorage.removeItem('np_knowledge_race_session'); } catch (_) {} }
+  function restoreSession() {
+    try { const saved=JSON.parse(sessionStorage.getItem('np_knowledge_race_session')||'null'); if(saved&&/^\\d{6}$/.test(saved.code)&&saved.token&&saved.playerId){state.code=saved.code;state.token=saved.token;state.playerId=saved.playerId;return true;} } catch (_) {}
+    return false;
+  }
   function closeGame() {
     stopPolling();
     const root = $('np-battle-overlay');
@@ -59,7 +67,7 @@
       if (!subjectId) return showMessage('対戦する科目を選択してください。');
       $('np-battle-create').disabled = true;
       const data = await request('/rooms', { subjectId, name:playerName() });
-      state.code=data.code; state.token=data.token; state.playerId=data.playerId;
+      state.code=data.code; state.token=data.token; state.playerId=data.playerId; saveSession();
       startPolling();
       await refreshRoom();
     } catch(e) { showMessage(e.message); if ($('np-battle-create')) $('np-battle-create').disabled=false; }
@@ -70,7 +78,7 @@
       if (!/^\d{6}$/.test(code)) return showMessage('6桁のルーム番号を入力してください。');
       $('np-battle-join').disabled = true;
       const data = await request('/rooms/' + code + '/join', { name:playerName() });
-      state.code=data.code; state.token=data.token; state.playerId=data.playerId;
+      state.code=data.code; state.token=data.token; state.playerId=data.playerId; saveSession();
       startPolling();
       await refreshRoom();
     } catch(e) { showMessage(e.message); if ($('np-battle-join')) $('np-battle-join').disabled=false; }
@@ -160,10 +168,12 @@
     const win=room.result.winner===state.playerId;
     const content=$('np-battle-content');
     content.innerHTML='<div class="np-battle-result"><div class="np-battle-result-mark">' + (win?'🏆':'📘') + '</div><h3>' + (win?'あなたの勝利！':room.result.winner?'対戦終了':'引き分け') + '</h3><p>' + escapeHtml(room.subject.name) + '</p><div class="np-battle-result-score"><div><strong>' + room.result.ownScore + '</strong><span>あなた</span></div><div><strong>' + room.result.opponentScore + '</strong><span>相手</span></div></div></div><h3 class="np-battle-review-title">間違えた問題の復習（' + room.result.wrongQuestions.length + '問）</h3>' + (room.result.wrongQuestions.length?room.result.wrongQuestions.map((q,i)=>'<article class="np-battle-review"><strong>Q'+(i+1)+'. '+escapeHtml(q.q)+'</strong><p>正解：'+q.correctAnswers.map(n=>escapeHtml(q.options[n])).join('、')+'</p>'+(q.exp?'<p>'+escapeHtml(q.exp)+'</p>':'')+'</article>').join(''):'<p class="np-battle-note">間違えた問題はありません。全問正解です！</p>')+'<button type="button" class="np-battle-primary" id="np-battle-finish">閉じる</button>';
-    $('np-battle-finish').addEventListener('click',closeGame);
+    $('np-battle-finish').addEventListener('click',()=>{clearSavedSession();closeGame();});
   }
   async function openGame() {
     createOverlay();
+    $('np-battle-content').innerHTML='<p class="np-battle-loading">対戦状況を確認しています…</p>';
+    if (restoreSession()) { startPolling(); await refreshRoom(); return; }
     $('np-battle-content').innerHTML='<p class="np-battle-loading">対戦できる科目を読み込んでいます…</p>';
     try { await loadSubjects(); renderHome(); }
     catch(e){$('np-battle-content').innerHTML='<p class="np-battle-message">'+escapeHtml(e.message)+'</p><button type="button" class="np-battle-secondary" id="np-battle-retry">再試行</button>';$('np-battle-retry')?.addEventListener('click',openGame);}
