@@ -177,10 +177,16 @@
         const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/admin/presence', {
           headers: { Authorization: 'Bearer ' + adminToken }, cache: 'no-store'
         });
-        if (!response.ok) return;
-        const result = await response.json();
         const onlineEl = document.getElementById('admin-current-online-count');
         const todayEl = document.getElementById('admin-today-visitor-count');
+        if (!response.ok) {
+          if (onlineEl) onlineEl.textContent = '取得失敗';
+          if (todayEl) todayEl.textContent = '取得失敗';
+          const detail = await response.json().catch(() => ({}));
+          console.warn('[Nurse＋] アクセス状況APIが応答しません:', response.status, detail.message || '');
+          return;
+        }
+        const result = await response.json();
         if (onlineEl) onlineEl.textContent = (Number(result.onlineCount) || 0) + ' 人';
         if (todayEl) todayEl.textContent = (Number(result.todayCount) || 0) + ' 人';
         nurseLastVisitorHistoryData = result.history || {};
@@ -194,13 +200,17 @@
       const requestHeaders = { 'Content-Type': 'application/json' };
       if (lineSession) requestHeaders.Authorization = 'Bearer ' + lineSession;
       fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/presence/visit', {
-        method: 'POST', headers: requestHeaders, body: JSON.stringify({ visitorId: myPlayerId }), keepalive: true
+        method: 'POST', headers: requestHeaders, body: JSON.stringify({ visitorId: myPlayerId }), keepalive: true, cache: 'no-store'
+      }).then(response => {
+        if (!response.ok) console.warn('[Nurse＋] 閲覧記録APIが応答しません:', response.status);
       }).catch(error => console.warn('[Nurse＋] 閲覧記録を送信できませんでした:', error));
       if (!presenceHeartbeatTimer) {
         presenceHeartbeatTimer = setInterval(() => {
           fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/presence/heartbeat', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitorId: myPlayerId })
-          }).catch(() => {});
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitorId: myPlayerId }), keepalive: true, cache: 'no-store'
+          }).then(response => {
+            if (!response.ok) console.warn('[Nurse＋] オンライン状態の更新に失敗:', response.status);
+          }).catch(error => console.warn('[Nurse＋] オンライン状態を更新できませんでした:', error));
         }, 30000);
       }
       if (sessionStorage.getItem('nurse_line_admin_session')) {
@@ -6053,7 +6063,12 @@ async function loadPastExamAdminList() {
   if (!container) return;
   container.innerHTML = '<div class="text-[10px] text-slate-500 text-center py-2">読み込み中...</div>';
   try {
-    await fetchPastExamList();
+    const response = await fetch(getPastExamApiBase() + '/api/admin/past-exams', {
+      method: 'GET', cache: 'no-store', headers: getPastExamAdminHeaders()
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.message || '過去問一覧を取得できませんでした。');
+    nursePastExamItems = Array.isArray(data.items) ? data.items : [];
     if (!nursePastExamItems.length) {
       container.innerHTML = '<div class="text-[10px] text-slate-500 text-center py-3">登録済みの過去問はありません。</div>';
       return;
