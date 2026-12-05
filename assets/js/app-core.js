@@ -1829,7 +1829,7 @@
       ).catch(error => {
         console.error('[Nurse＋] 科目データの保存に失敗:', error);
         alert(error.message || '科目データの保存に失敗しました。');
-        throw error;
+        return null;
       });
       return subjectsSaveQueue;
     }
