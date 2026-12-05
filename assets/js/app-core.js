@@ -6076,6 +6076,8 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
 // 一覧は全科目共通。PDF本体・メタデータはサーバーAPI経由で取得。
 // =========================================================
 let nursePastExamItems = [];
+let nursePastExamPreviewParent = null;
+let nursePastExamPreviewNextSibling = null;
 
 function escapePastExamHtml(value) {
   return String(value == null ? '' : value)
@@ -6174,7 +6176,12 @@ function previewPastExam(id) {
   if (!item || !panel || !frame || !download) return;
   const fileUrl = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id) + '/file';
   if (title) title.textContent = item.title || 'PDFプレビュー';
-  frame.src = fileUrl;
+  frame.src = 'about:blank';
+  if (panel.parentElement !== document.body) {
+    nursePastExamPreviewParent = panel.parentElement;
+    nursePastExamPreviewNextSibling = panel.nextSibling;
+    document.body.appendChild(panel);
+  }
   download.href = fileUrl;
   download.target = '_blank';
   download.rel = 'noopener';
@@ -6183,6 +6190,7 @@ function previewPastExam(id) {
   panel.style.display = 'flex';
   document.body.style.overflow = 'hidden';
   document.documentElement.style.overflow = 'hidden';
+  requestAnimationFrame(() => { frame.src = fileUrl; });
   const closeButton = panel.querySelector('button[onclick="closePastExamPreview()"]');
   if (closeButton) closeButton.focus({ preventScroll: true });
 }
@@ -6194,6 +6202,11 @@ function closePastExamPreview() {
   if (panel) {
     panel.classList.add('hidden');
     panel.style.display = 'none';
+    if (nursePastExamPreviewParent) {
+      nursePastExamPreviewParent.insertBefore(panel, nursePastExamPreviewNextSibling);
+      nursePastExamPreviewParent = null;
+      nursePastExamPreviewNextSibling = null;
+    }
   }
   document.body.style.overflow = '';
   document.documentElement.style.overflow = '';
