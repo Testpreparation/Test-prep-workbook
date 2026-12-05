@@ -758,7 +758,7 @@
         } else {
           await callNurseLineApi('/api/generate-notice', { title, content, url: 'https://testpreparation.github.io/Test-prep-workbook/?openExternalBrowser=1' });
         }
-        await db.ref('notices').push(noticeData);
+        await callNurseLineApi('/api/admin/notices', noticeData);
         recordAdminOperation('お知らせ投稿', scheduledAt ? 'LINE配信予約：' + new Date(scheduledAt).toLocaleString('ja-JP') : '即時配信');
 
         alert(scheduledAt
@@ -860,9 +860,9 @@
             const result = await callNurseLineApi(`/api/notices/${encodeURIComponent(item.lineNoticeId)}`, {
               title, content, scheduledAt: newScheduledAt.toISOString()
             }, 'PATCH');
-            await db.ref(`notices/${noticeId}`).update({
-              title, content, scheduledAt: newScheduledAt.toISOString(), updatedAt: Date.now()
-            });
+            await callNurseLineApi(`/api/admin/notices/${encodeURIComponent(noticeId)}`, {
+              title, content, scheduledAt: newScheduledAt.toISOString()
+            }, 'PATCH');
             recordAdminOperation('お知らせ編集', 'LINE配信予約を更新：' + new Date(newScheduledAt).toLocaleString('ja-JP'));
             closeAdminNoticeEditor();
             alert(result.message || 'お知らせとLINE配信予約を更新しました。');
@@ -880,15 +880,15 @@
       }
     }
 
-    function deleteAdminNotice(noticeId) {
+    async function deleteAdminNotice(noticeId) {
       if (!confirm("このお知らせを消去しますか？")) return;
-
-      db.ref(`notices/${noticeId}`).remove().then(() => {
+      try {
+        await callNurseLineApi(`/api/admin/notices/${encodeURIComponent(noticeId)}`, null, 'DELETE');
         alert("お知らせを削除しました。");
-      }).catch(err => {
+      } catch (err) {
         console.error("お知らせの削除に失敗しました:", err);
-        alert("削除に失敗しました。");
-      });
+        alert(err.message || "削除に失敗しました。");
+      }
     }
 
     // ---------------------------------------------------------
@@ -1822,7 +1822,10 @@
 
     function saveSubjectsToStorage() {
       try { localStorage.setItem(SUBJECTS_CACHE_KEY, JSON.stringify(subjects)); } catch (_) {}
-      db.ref('subjects').set(subjects);
+      callNurseLineApi('/api/admin/subjects', { subjects }, 'PUT').catch(error => {
+        console.error('[Nurse＋] 科目データの保存に失敗:', error);
+        alert(error.message || '科目データの保存に失敗しました。');
+      });
     }
 
     // 管理者メニュー一覧レンダリング
@@ -1914,8 +1917,13 @@
         saveSubjectsToStorage();
         recordAdminOperation('科目削除', targetSubject.name || targetSubject.id);
 
-        db.ref(`quiz_db/${subId}`).remove();
-        db.ref(`flashcard_db/${subId}`).remove();
+        Promise.all([
+          callNurseLineApi(`/api/admin/quiz_db/${encodeURIComponent(subId)}`, null, 'DELETE'),
+          callNurseLineApi(`/api/admin/flashcard_db/${encodeURIComponent(subId)}`, null, 'DELETE')
+        ]).catch(error => {
+          console.error('[Nurse＋] 科目データの削除に失敗:', error);
+          alert(error.message || '科目データの削除に失敗しました。');
+        });
         if (window.QUIZ_DB[subId]) delete window.QUIZ_DB[subId];
         if (window.FLASHCARD_DB[subId]) delete window.FLASHCARD_DB[subId];
 
@@ -2571,7 +2579,7 @@
 
       if (editingCategory === 'flashcard') {
         window.FLASHCARD_DB[editingSubjectId] = [...editingQuestionsList];
-        db.ref(`flashcard_db/${editingSubjectId}`).set(editingQuestionsList).then(() => {
+        callNurseLineApi(`/api/admin/flashcard_db/${encodeURIComponent(editingSubjectId)}`, { data: editingQuestionsList }, 'PUT').then(() => {
           alert("暗記カードデータをFirebaseに保存しました。");
           closeQuestionsEditorModal();
         }).catch(err => {
@@ -2609,7 +2617,7 @@
       npScheduleQuizStarRefresh();
       npRefreshQuizStars();
       renderSubjectList();
-      db.ref(`quiz_db/${saveDbKey}`).set(rawData).then(() => {
+      callNurseLineApi(`/api/admin/quiz_db/${encodeURIComponent(saveDbKey)}`, { data: rawData }, 'PUT').then(() => {
         npRefreshQuizStars();
         renderSubjectList();
         alert("演習テスト問題をFirebaseに保存しました。");
