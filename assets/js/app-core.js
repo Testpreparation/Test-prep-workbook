@@ -6169,30 +6169,14 @@ function filterPastExams() {
 
 function previewPastExam(id) {
   const item = nursePastExamItems.find(row => row.id === id);
-  const panel = document.getElementById('past-exam-preview');
-  const frame = document.getElementById('past-exam-preview-frame');
-  const title = document.getElementById('past-exam-preview-title');
-  const download = document.getElementById('past-exam-preview-download');
-  if (!item || !panel || !frame || !download) return;
+  if (!item) return;
+
+  // Nurse＋独自のプレビュー画面は使わず、ブラウザ標準のPDFビューアで開く
   const fileUrl = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id) + '/file';
-  if (title) title.textContent = item.title || 'PDFプレビュー';
-  frame.src = 'about:blank';
-  if (panel.parentElement !== document.body) {
-    nursePastExamPreviewParent = panel.parentElement;
-    nursePastExamPreviewNextSibling = panel.nextSibling;
-    document.body.appendChild(panel);
-  }
-  download.href = fileUrl;
-  download.target = '_blank';
-  download.rel = 'noopener';
-  download.removeAttribute('download');
-  panel.classList.remove('hidden');
-  panel.style.display = 'flex';
-  document.body.style.overflow = 'hidden';
-  document.documentElement.style.overflow = 'hidden';
-  requestAnimationFrame(() => { frame.src = fileUrl; });
-  const closeButton = panel.querySelector('button[onclick="closePastExamPreview()"]');
-  if (closeButton) closeButton.focus({ preventScroll: true });
+  const opened = window.open(fileUrl, '_blank', 'noopener,noreferrer');
+
+  // ポップアップがブロックされた場合は同じタブで開く
+  if (!opened) window.location.assign(fileUrl);
 }
 
 function closePastExamPreview() {
