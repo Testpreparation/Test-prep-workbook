@@ -368,20 +368,20 @@
       </div>
 
       <!-- 過去問ダウンロード：全科目を一つの一覧に表示 -->
-      <section id="screen-past-exams" class="hidden space-y-5 rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-sm text-slate-950">
-        <div class="pb-4">
-          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">過去問ダウンロード</h2>
+      <section id="screen-past-exams" class="hidden space-y-5 rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm text-slate-950">
+        <div class="pb-2">
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-950">過去問ダウンロード</h2>
         </div>
         <label class="block relative">
           <span class="sr-only">過去問を検索</span>
-          <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-7 h-7 text-slate-600 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg>
-          <input id="past-exam-search" type="search" oninput="filterPastExams()" placeholder="過去問を検索" class="w-full min-h-[58px] pl-14 pr-4 py-4 rounded-2xl bg-slate-100 border border-transparent text-slate-950 text-base sm:text-lg placeholder:text-slate-500 focus:outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-500/20">
+          <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-7 h-7 text-slate-500 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg>
+          <input id="past-exam-search" type="search" oninput="filterPastExams()" placeholder="過去問を検索" class="w-full min-h-[54px] pl-14 pr-4 py-3 rounded-2xl bg-slate-100 border border-slate-200 text-slate-950 text-base placeholder:text-slate-500 focus:outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-500/15">
         </label>
         <div class="flex items-center justify-between gap-2 pt-1">
-          <span class="text-lg sm:text-xl font-bold text-slate-950">登録済みの過去問</span>
-          <span id="past-exam-count" class="text-sm sm:text-base text-slate-600">新しい順</span>
+          <span class="text-base sm:text-lg font-bold text-slate-950">登録済みの過去問</span>
+          <span id="past-exam-count" class="text-sm text-slate-500">新しい順</span>
         </div>
-        <div id="past-exam-list" class="divide-y divide-slate-200">
+        <div id="past-exam-list" class="space-y-3">
           <div class="text-center py-10 text-sm text-slate-500">過去問を読み込んでいます...</div>
         </div>
         <section id="past-exam-preview" role="dialog" aria-modal="true" aria-labelledby="past-exam-preview-title" class="hidden fixed inset-0 z-[10000] w-screen h-[100dvh] overflow-hidden flex-col" style="background:linear-gradient(145deg,#fffdfd 0%,#f8f3ff 58%,#f0f9f6 100%);">
@@ -409,6 +409,7 @@
             </div>
           </footer>
         </section>
+      </section>
       </section>
 
       <!-- 下部メニューモード：暗記カード専用科目一覧 -->
