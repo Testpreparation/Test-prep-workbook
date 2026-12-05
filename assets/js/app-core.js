@@ -1797,6 +1797,7 @@
       loadLineSendMode();
       loadSupportMessages();
       if (typeof loadPastExamAdminList === 'function') loadPastExamAdminList();
+      if (typeof loadSecurePastExamHistory === 'function') loadSecurePastExamHistory();
     }
 
     function closeAdminModal() {
