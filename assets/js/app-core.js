@@ -6131,28 +6131,33 @@ function renderPastExamList() {
   const filtered = nursePastExamItems.filter(item =>
     [item.title, item.subject, item.year, item.semester].join(' ').toLocaleLowerCase().includes(query)
   );
-  if (count) count.textContent = query ? filtered.length + ' / ' + nursePastExamItems.length + '件' : nursePastExamItems.length + '件';
+  if (count) count.textContent = '新しい順';
   if (!filtered.length) {
-    list.innerHTML = '<div class="rounded-xl border border-slate-700/70 bg-slate-900/50 p-7 text-center text-xs text-slate-500">' +
+    list.innerHTML = '<div class="rounded-xl border border-slate-200 bg-white p-7 text-center text-sm text-slate-500">' +
       (nursePastExamItems.length ? '検索条件に一致する過去問はありません。' : '過去問はまだ登録されていません。') +
       '</div>';
     return;
   }
-  list.innerHTML = filtered.map(item => {
+  list.innerHTML = filtered.map((item, index) => {
     const id = escapePastExamHtml(item.id);
     const title = escapePastExamHtml(item.title);
     const subject = escapePastExamHtml(item.subject);
     const period = escapePastExamHtml([item.year, item.semester].filter(Boolean).join(' ・ '));
-    return '<article class="rounded-xl border border-slate-700/70 bg-slate-900/65 p-3 sm:p-4 space-y-3">' +
-      '<div class="flex items-start gap-3">' +
-        '<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-400/20 bg-rose-500/10 text-rose-300 text-xs font-bold">PDF</div>' +
-        '<div class="min-w-0 flex-1"><h3 class="text-sm font-semibold text-slate-100 break-words">' + title + '</h3>' +
-          '<p class="mt-1 text-[11px] text-slate-400">' + subject + (period ? ' ・ ' + period : '') + '</p></div>' +
+    const fileUrl = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(item.id) + '/file?download=1';
+    return '<article class="bg-white border-b border-slate-200 last:border-b-0">' +
+      '<div class="flex items-center gap-3 sm:gap-4 py-5 sm:py-6">' +
+        '<button type="button" onclick="previewPastExam(\'' + id + '\')" aria-label="' + title + 'を開く" class="min-w-0 flex-1 flex items-center gap-3 sm:gap-4 text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500">' +
+          '<svg class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 text-red-800" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l6 6v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.8V9h5.2"/></svg>' +
+          '<span class="min-w-0 flex-1 block">' +
+            '<span class="block text-base sm:text-lg font-bold text-slate-950 leading-snug break-words">' + title + '</span>' +
+            '<span class="block mt-1 text-sm sm:text-base text-slate-600">' + subject + (period ? ' ・ ' + period : '') + ' ・ PDF</span>' +
+          '</span>' +
+        '</button>' +
+        '<a href="' + fileUrl + '" aria-label="' + title + 'をダウンロード" class="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500" download>' +
+          '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>' +
+        '</a>' +
       '</div>' +
-      '<div class="grid grid-cols-2 gap-2">' +
-        '<button type="button" onclick="previewPastExam(\'' + id + '\')" class="py-2 rounded-lg border border-violet-400/30 bg-violet-500/10 text-violet-200 text-xs font-medium hover:bg-violet-500/20 transition">プレビュー</button>' +
-        '<a href="' + getPastExamApiBase() + '/api/past-exams/' + id + '/file?download=1" class="py-2 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-center text-amber-50 text-xs font-semibold transition" download>ダウンロード</a>' +
-      '</div></article>';
+    '</article>';
   }).join('');
 }
 
