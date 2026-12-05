@@ -6088,7 +6088,7 @@ function getPastExamApiBase() {
   return NURSE_LINE_API_BASE_URL.replace(/\/$/, '');
 }
 
-async function fetchPastExamList() {
+async async function fetchPastExamList() {
   const response = await fetch(getPastExamApiBase() + '/api/past-exams', { method: 'GET', cache: 'no-store' });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.success) throw new Error(data.message || '過去問一覧を取得できませんでした。');
