@@ -167,48 +167,46 @@
       }).join('');
     }
 
-    function initVisitorTracking() {
-      const now = new Date();
-      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      const deviceName = getVisitorDeviceName();
-      const lineName = localStorage.getItem('nurse_line_user_name') || null;
-      const visitorRecord = {
-        visitorId: myPlayerId,
-        deviceName,
-        ...(lineName ? { lineName } : {}),
-        timestamp: firebase.database.ServerValue.TIMESTAMP
-      };
-
-      const onlineRef = db.ref(`presence/online/${myPlayerId}`);
-      const connectedRef = db.ref('.info/connected');
-
-      connectedRef.on('value', (snap) => {
-        if (snap.val() === true) {
-          onlineRef.onDisconnect().remove();
-          onlineRef.set(true);
-        }
-      });
-
-      db.ref(`presence/daily/${todayStr}/${myPlayerId}`).set(true);
-      // 訪問履歴はpush形式で1回だけ登録する（ID固定保存との二重登録を防止）。
-      db.ref('presence/history').push(visitorRecord);
-
-      db.ref('presence/online').on('value', (snap) => {
-        const count = snap.val() ? Object.keys(snap.val()).length : 0;
-        const el = document.getElementById('admin-current-online-count');
-        if (el) el.textContent = `${count} 人`;
-      });
-
-      db.ref(`presence/daily/${todayStr}`).on('value', (snap) => {
-        const count = snap.val() ? Object.keys(snap.val()).length : 0;
-        const el = document.getElementById('admin-today-visitor-count');
-        if (el) el.textContent = `${count} 人`;
-      });
-
-      db.ref('presence/history').on('value', (snap) => {
-        nurseLastVisitorHistoryData = snap.val() || {};
+    let presenceHeartbeatTimer = null;
+    let presenceAdminRefreshTimer = null;
+    async function refreshAdminPresence() {
+      const adminToken = sessionStorage.getItem('nurse_line_admin_session');
+      if (!adminToken) return;
+      if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 30000);
+      try {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/admin/presence', {
+          headers: { Authorization: 'Bearer ' + adminToken }, cache: 'no-store'
+        });
+        if (!response.ok) return;
+        const result = await response.json();
+        const onlineEl = document.getElementById('admin-current-online-count');
+        const todayEl = document.getElementById('admin-today-visitor-count');
+        if (onlineEl) onlineEl.textContent = (Number(result.onlineCount) || 0) + ' 人';
+        if (todayEl) todayEl.textContent = (Number(result.todayCount) || 0) + ' 人';
+        nurseLastVisitorHistoryData = result.history || {};
         renderVisitorHistory(nurseLastVisitorHistoryData);
-      });
+      } catch (error) {
+        console.warn('[Nurse＋] 閲覧状況の取得に失敗:', error);
+      }
+    }
+    function initVisitorTracking() {
+      const lineSession = localStorage.getItem('nurse_line_user_session') || '';
+      const requestHeaders = { 'Content-Type': 'application/json' };
+      if (lineSession) requestHeaders.Authorization = 'Bearer ' + lineSession;
+      fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/presence/visit', {
+        method: 'POST', headers: requestHeaders, body: JSON.stringify({ visitorId: myPlayerId }), keepalive: true
+      }).catch(error => console.warn('[Nurse＋] 閲覧記録を送信できませんでした:', error));
+      if (!presenceHeartbeatTimer) {
+        presenceHeartbeatTimer = setInterval(() => {
+          fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/presence/heartbeat', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitorId: myPlayerId })
+          }).catch(() => {});
+        }, 30000);
+      }
+      if (sessionStorage.getItem('nurse_line_admin_session')) {
+        refreshAdminPresence();
+        if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 30000);
+      }
       loadSecurePastExamHistory();
     }
 
@@ -760,7 +758,7 @@
         } else {
           await callNurseLineApi('/api/generate-notice', { title, content, url: 'https://testpreparation.github.io/Test-prep-workbook/?openExternalBrowser=1' });
         }
-        await db.ref('notices').push(noticeData);
+        await callNurseLineApi('/api/admin/notices', noticeData);
         recordAdminOperation('お知らせ投稿', scheduledAt ? 'LINE配信予約：' + new Date(scheduledAt).toLocaleString('ja-JP') : '即時配信');
 
         alert(scheduledAt
@@ -782,8 +780,8 @@
 
     async function editAdminNotice(noticeId) {
       try {
-        const snapshot = await db.ref(`notices/${noticeId}`).once('value');
-        const item = snapshot.val();
+        const noticeResult = await callNurseLineApi(`/api/admin/notices/${encodeURIComponent(noticeId)}`, null, 'GET');
+        const item = noticeResult.item;
         if (!item || !item.lineNoticeId || !item.scheduledAt) {
           alert('LINE配信予約IDがないため、このお知らせは安全に編集できません。');
           return;
@@ -862,9 +860,9 @@
             const result = await callNurseLineApi(`/api/notices/${encodeURIComponent(item.lineNoticeId)}`, {
               title, content, scheduledAt: newScheduledAt.toISOString()
             }, 'PATCH');
-            await db.ref(`notices/${noticeId}`).update({
-              title, content, scheduledAt: newScheduledAt.toISOString(), updatedAt: Date.now()
-            });
+            await callNurseLineApi(`/api/admin/notices/${encodeURIComponent(noticeId)}`, {
+              title, content, scheduledAt: newScheduledAt.toISOString()
+            }, 'PATCH');
             recordAdminOperation('お知らせ編集', 'LINE配信予約を更新：' + new Date(newScheduledAt).toLocaleString('ja-JP'));
             closeAdminNoticeEditor();
             alert(result.message || 'お知らせとLINE配信予約を更新しました。');
@@ -882,15 +880,15 @@
       }
     }
 
-    function deleteAdminNotice(noticeId) {
+    async function deleteAdminNotice(noticeId) {
       if (!confirm("このお知らせを消去しますか？")) return;
-
-      db.ref(`notices/${noticeId}`).remove().then(() => {
+      try {
+        await callNurseLineApi(`/api/admin/notices/${encodeURIComponent(noticeId)}`, null, 'DELETE');
         alert("お知らせを削除しました。");
-      }).catch(err => {
+      } catch (err) {
         console.error("お知らせの削除に失敗しました:", err);
-        alert("削除に失敗しました。");
-      });
+        alert(err.message || "削除に失敗しました。");
+      }
     }
 
     // ---------------------------------------------------------
@@ -1016,11 +1014,6 @@
     let studySessionStartedAt = 0;
     let timeLeft = 30;
     let QUIZ_LIMIT_TIME = 30;
-
-    let currentRoomCode = null;
-    let isHost = false;
-    let roomRef = null;
-    let roomData = null;
 
     let editingSubjectId = null;
     let editingCategory = 'quiz'; // 'quiz' か 'flashcard'
@@ -1812,6 +1805,7 @@
       renderAdminOperationLog();
       loadLineSendMode();
       loadSupportMessages();
+      if (typeof refreshAdminPresence === 'function') refreshAdminPresence();
       if (typeof loadPastExamAdminList === 'function') loadPastExamAdminList();
       if (typeof loadSecurePastExamHistory === 'function') loadSecurePastExamHistory();
       if (typeof protectPastExamMetadata === 'function') protectPastExamMetadata();
@@ -1821,9 +1815,18 @@
       document.getElementById('modal-admin').classList.add('hidden');
     }
 
+    let subjectsSaveQueue = Promise.resolve();
     function saveSubjectsToStorage() {
       try { localStorage.setItem(SUBJECTS_CACHE_KEY, JSON.stringify(subjects)); } catch (_) {}
-      db.ref('subjects').set(subjects);
+      const snapshot = subjects.map(subject => ({ ...subject }));
+      subjectsSaveQueue = subjectsSaveQueue.catch(() => {}).then(() =>
+        callNurseLineApi('/api/admin/subjects', { subjects: snapshot }, 'PUT')
+      ).catch(error => {
+        console.error('[Nurse＋] 科目データの保存に失敗:', error);
+        alert(error.message || '科目データの保存に失敗しました。');
+        return null;
+      });
+      return subjectsSaveQueue;
     }
 
     // 管理者メニュー一覧レンダリング
@@ -1915,8 +1918,13 @@
         saveSubjectsToStorage();
         recordAdminOperation('科目削除', targetSubject.name || targetSubject.id);
 
-        db.ref(`quiz_db/${subId}`).remove();
-        db.ref(`flashcard_db/${subId}`).remove();
+        Promise.all([
+          callNurseLineApi(`/api/admin/quiz_db/${encodeURIComponent(subId)}`, null, 'DELETE'),
+          callNurseLineApi(`/api/admin/flashcard_db/${encodeURIComponent(subId)}`, null, 'DELETE')
+        ]).catch(error => {
+          console.error('[Nurse＋] 科目データの削除に失敗:', error);
+          alert(error.message || '科目データの削除に失敗しました。');
+        });
         if (window.QUIZ_DB[subId]) delete window.QUIZ_DB[subId];
         if (window.FLASHCARD_DB[subId]) delete window.FLASHCARD_DB[subId];
 
@@ -2572,7 +2580,7 @@
 
       if (editingCategory === 'flashcard') {
         window.FLASHCARD_DB[editingSubjectId] = [...editingQuestionsList];
-        db.ref(`flashcard_db/${editingSubjectId}`).set(editingQuestionsList).then(() => {
+        callNurseLineApi(`/api/admin/flashcard_db/${encodeURIComponent(editingSubjectId)}`, { data: editingQuestionsList }, 'PUT').then(() => {
           alert("暗記カードデータをFirebaseに保存しました。");
           closeQuestionsEditorModal();
         }).catch(err => {
@@ -2610,7 +2618,7 @@
       npScheduleQuizStarRefresh();
       npRefreshQuizStars();
       renderSubjectList();
-      db.ref(`quiz_db/${saveDbKey}`).set(rawData).then(() => {
+      callNurseLineApi(`/api/admin/quiz_db/${encodeURIComponent(saveDbKey)}`, { data: rawData }, 'PUT').then(() => {
         npRefreshQuizStars();
         renderSubjectList();
         alert("演習テスト問題をFirebaseに保存しました。");
@@ -4061,9 +4069,6 @@
       document.getElementById('screen-quiz-start').classList.add('hidden');
       document.getElementById('screen-quiz-play').classList.add('hidden');
       document.getElementById('screen-quiz-result').classList.add('hidden');
-      document.getElementById('screen-multi-lobby').classList.add('hidden');
-      document.getElementById('screen-multi-room').classList.add('hidden');
-      document.getElementById('screen-multi-play').classList.add('hidden');
     }
 
     function showSubjectScreen() {
@@ -5842,291 +5847,6 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
         `).join('');
       }
     }
-
-    // =========================================================
-    //  2人マルチプレイ (早押し対戦) ロジック
-    // =========================================================
-    function showMultiplayerLobby() {
-      hideAllScreens();
-      document.getElementById('screen-multi-lobby').classList.remove('hidden');
-    }
-
-    function createMultiRoom() {
-      const roomCode = Math.floor(1000 + Math.random() * 9000).toString();
-      currentRoomCode = roomCode;
-      isHost = true;
-
-      roomRef = db.ref(`multi_rooms/${roomCode}`);
-      roomRef.set({
-        hostId: myPlayerId,
-        status: 'waiting',
-        subjectId: subjects[0]?.id || 'psychology',
-        questionCount: 10,
-        players: {
-          p1: { id: myPlayerId, score: 0 },
-          p2: null
-        },
-        currentQIndex: 0,
-        questions: [],
-        buzzPlayer: null,
-        created: Date.now()
-      }).then(() => {
-        enterMultiRoomView();
-      });
-    }
-
-    function joinMultiRoom() {
-      const code = document.getElementById('join-code-input').value.trim();
-      if (!code || code.length !== 4) {
-        alert("4桁の部屋コードを入力してください。");
-        return;
-      }
-
-      const targetRef = db.ref(`multi_rooms/${code}`);
-      targetRef.once('value', (snap) => {
-        const val = snap.val();
-        if (!val) {
-          alert("該当する部屋が見つかりません。コードを確認してください。");
-          return;
-        }
-        if (val.players && val.players.p2 && val.players.p2.id !== myPlayerId) {
-          alert("この部屋は既に満員です。");
-          return;
-        }
-
-        currentRoomCode = code;
-        isHost = false;
-        roomRef = targetRef;
-
-        roomRef.child('players/p2').set({
-          id: myPlayerId,
-          score: 0
-        }).then(() => {
-          enterMultiRoomView();
-        });
-      });
-    }
-
-    function enterMultiRoomView() {
-      hideAllScreens();
-      document.getElementById('screen-multi-room').classList.remove('hidden');
-
-      document.getElementById('multi-room-code-display').textContent = currentRoomCode;
-      document.getElementById('multi-room-code-large').textContent = currentRoomCode;
-
-      const hostSettings = document.getElementById('host-settings-area');
-      const guestMsg = document.getElementById('guest-waiting-msg');
-      
-      if (isHost) {
-        hostSettings.classList.remove('hidden');
-        guestMsg.classList.add('hidden');
-
-        const selectEl = document.getElementById('multi-subject-select');
-        selectEl.innerHTML = subjects.filter(s => s.status !== 'preparing' && s.visible !== false).map(s => `
-          <option value="${s.id}">${s.name}</option>
-        `).join('');
-      } else {
-        hostSettings.classList.add('hidden');
-        guestMsg.remove('hidden');
-      }
-
-      listenToRoomUpdates();
-    }
-
-    function listenToRoomUpdates() {
-      if (!roomRef) return;
-
-      roomRef.on('value', (snap) => {
-        roomData = snap.val();
-        if (!roomData) return;
-
-        const p1Status = document.getElementById('p1-status');
-        const p2Status = document.getElementById('p2-status');
-        const startBtn = document.getElementById('multi-start-btn');
-
-        if (roomData.players && roomData.players.p1) {
-          p1Status.textContent = roomData.players.p1.id === myPlayerId ? "あなた (接続完了)" : "接続中";
-        } else {
-          p1Status.textContent = "待機中...";
-        }
-
-        if (roomData.players && roomData.players.p2) {
-          p2Status.textContent = roomData.players.p2.id === myPlayerId ? "あなた (接続完了)" : "対戦相手 (参加済)";
-        } else {
-          p2Status.textContent = "待機中...";
-        }
-
-        if (isHost) {
-          if (roomData.players && roomData.players.p1 && roomData.players.p2) {
-            startBtn.disabled = false;
-            startBtn.textContent = "対戦を開始する！";
-          } else {
-            startBtn.disabled = true;
-            startBtn.textContent = "相手の参加を待っています...";
-          }
-        }
-
-        if (roomData.status === 'playing') {
-          if (document.getElementById('screen-multi-play').classList.contains('hidden')) {
-            hideAllScreens();
-            document.getElementById('screen-multi-play').classList.remove('hidden');
-          }
-          renderMultiPlayView();
-        }
-      });
-    }
-
-    function startMultiGame() {
-      if (!isHost || !roomRef) return;
-
-      const selectedSubId = document.getElementById('multi-subject-select').value;
-      const count = parseInt(document.getElementById('multi-count-slider').value, 10);
-
-      let rawData = window.QUIZ_DB[selectedSubId] || [];
-      if (rawData.length === 0) {
-        alert("選択された科目に問題がありません。");
-        return;
-      }
-
-      let qList = rawData.map(q => normalizeQuestion(q)).filter(Boolean);
-      qList = qList.sort(() => Math.random() - 0.5).slice(0, Math.min(count, qList.length));
-
-      roomRef.update({
-        status: 'playing',
-        subjectId: selectedSubId,
-        questionCount: qList.length,
-        questions: qList,
-        currentQIndex: 0,
-        buzzPlayer: null,
-        answeredChoice: null
-      });
-    }
-
-    function renderMultiPlayView() {
-      if (!roomData || !roomData.questions) return;
-
-      const qIndex = roomData.currentQIndex || 0;
-      const q = roomData.questions[qIndex];
-      const total = roomData.questions.length;
-
-      document.getElementById('multi-progress-text').textContent = `QUESTION ${qIndex + 1} / ${total}`;
-      
-      const isP1 = (roomData.players.p1.id === myPlayerId);
-      const myScore = isP1 ? roomData.players.p1.score : (roomData.players.p2 ? roomData.players.p2.score : 0);
-      const oppScore = isP1 ? (roomData.players.p2 ? roomData.players.p2.score : 0) : roomData.players.p1.score;
-
-      document.getElementById('multi-my-score').textContent = myScore;
-      document.getElementById('multi-opp-score').textContent = oppScore;
-
-      document.getElementById('multi-q-num').textContent = `Q${qIndex + 1}`;
-      document.getElementById('multi-q-text').textContent = q.q;
-
-      const imgContainer = document.getElementById('multi-image-container');
-      const imgEl = document.getElementById('multi-image');
-      if (q.image) {
-        imgEl.src = q.image;
-        imgContainer.classList.remove('hidden');
-      } else {
-        imgEl.src = '';
-        imgContainer.classList.add('hidden');
-      }
-
-      const banner = document.getElementById('buzz-status-banner');
-      const container = document.getElementById('multi-options-container');
-      const nextBtnWrap = document.getElementById('multi-next-btn-wrap');
-
-      if (roomData.buzzPlayer) {
-        const isMeBuzz = (roomData.buzzPlayer === myPlayerId);
-        const isCorrect = roomData.isBuzzCorrect;
-
-        if (isCorrect) {
-          banner.textContent = isMeBuzz ? "🎉 あなたが正解しました！ (+1pt)" : "相手が正解しました！";
-          banner.className = isMeBuzz ? "p-3 rounded-xl bg-emerald-900/90 border border-emerald-500 text-emerald-200 text-xs font-bold text-center" : "p-3 rounded-xl bg-rose-900/90 border border-rose-500 text-rose-200 text-xs font-bold text-center";
-        } else {
-          banner.textContent = isMeBuzz ? "❌ 残念！不正解です..." : "相手が不正解でした！";
-          banner.className = "p-3 rounded-xl bg-rose-900/90 border border-rose-500 text-rose-200 text-xs font-bold text-center";
-        }
-
-        if (isHost) {
-          nextBtnWrap.classList.remove('hidden');
-        }
-      } else {
-        banner.textContent = "正しい選択肢を先に押してください！";
-        banner.className = "p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-center text-xs font-bold transition";
-        nextBtnWrap.classList.add('hidden');
-      }
-
-      container.innerHTML = (q.options || []).map((opt, idx) => {
-        const isChosen = (roomData.answeredChoice === idx);
-        const isTargetCorrect = q.answers.includes(idx);
-        let btnStyle = "bg-slate-900/80 border-slate-700/60 text-slate-200 hover:bg-slate-800";
-
-        if (roomData.buzzPlayer) {
-          if (isTargetCorrect) {
-            btnStyle = "bg-emerald-950/80 border-emerald-500/80 text-emerald-200";
-          } else if (isChosen && !isTargetCorrect) {
-            btnStyle = "bg-rose-950/80 border-rose-500/80 text-rose-200";
-          } else {
-            btnStyle = "bg-slate-950/40 border-slate-800 text-slate-600";
-          }
-        }
-
-        return `
-          <button onclick="handleMultiChoiceClick(${idx})" ${roomData.buzzPlayer ? 'disabled' : ''} class="w-full p-4 rounded-xl border ${btnStyle} text-xs font-medium text-left transition shadow flex justify-between items-center">
-            <span>${opt}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    function handleMultiChoiceClick(choiceIdx) {
-      if (!roomRef || !roomData || roomData.buzzPlayer) return;
-
-      const qIndex = roomData.currentQIndex || 0;
-      const q = roomData.questions[qIndex];
-      const isCorrect = q.answers.includes(choiceIdx);
-
-      const isP1 = (roomData.players.p1.id === myPlayerId);
-      const playerKey = isP1 ? 'p1' : 'p2';
-      const currentScore = isP1 ? roomData.players.p1.score : roomData.players.p2.score;
-
-      const updates = {};
-      updates['buzzPlayer'] = myPlayerId;
-      updates['answeredChoice'] = choiceIdx;
-      updates['isBuzzCorrect'] = isCorrect;
-
-      if (isCorrect) {
-        updates[`players/${playerKey}/score`] = currentScore + 1;
-      }
-
-      roomRef.update(updates);
-    }
-
-    function nextMultiQuestionHost() {
-      if (!isHost || !roomRef || !roomData) return;
-
-      const nextIndex = (roomData.currentQIndex || 0) + 1;
-      if (nextIndex >= roomData.questions.length) {
-        alert("全問題が終了しました！ロビーに戻ります。");
-        roomRef.update({ status: 'finished' });
-        showSubjectScreen();
-      } else {
-        roomRef.update({
-          currentQIndex: nextIndex,
-          buzzPlayer: null,
-          answeredChoice: null,
-          isBuzzCorrect: null
-        });
-      }
-    }
-
-    function leaveMultiRoom() {
-      if (roomRef) {
-        roomRef.off();
-      }
-      showSubjectScreen();
-    }
-  
 
 // =========================================================
 // Nurse＋ 過去問ダウンロード
