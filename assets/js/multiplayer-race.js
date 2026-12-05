@@ -19,12 +19,36 @@
   function error(e){content.insertAdjacentHTML('afterbegin','<div style="padding:10px 12px;border-radius:12px;background:#fff1f2;color:#be123c;font-size:12px;margin-bottom:12px">'+esc(e.message)+'</div>');}
   async function open(){overlay.style.display='flex';restore();if(session){try{state=await getState();render();poll();return;}catch(_){session=null;save();}}home();}
   function close(){overlay.style.display='none';}
+  const SUBJECT_LABELS={psychology:'心理学',mind_behavior:'こころと行動',medical_intro:'医療概論',physiology:'生理学',biochemistry:'生化学',microbiology:'微生物学',anatomy:'解剖学',nursing_method:'看護学方法論Ⅰ',public_health_nursing:'公衆衛生看護学概論',public_health:'公衆衛生学',nutrition:'栄養学',pathology:'病理学',medical_welfare:'医療福祉概論',constitution:'日本国憲法',pharmacology:'薬理学',statistics:'統計学',nursing_method_3:'看護学方法論Ⅲ',nursing_method_4:'看護学方法論Ⅳ'};
+  const SUBJECT_KEYS=Object.keys(SUBJECT_LABELS).sort((a,b)=>b.length-a.length);
+  let localSubjectBanks=new Map();
+  function canonicalSubject(key){return SUBJECT_KEYS.find(id=>key===id||key.startsWith(id+'_')||key.startsWith(id+'-'))||key;}
+  function getLocalSubjectBanks(){
+    const db=window.QUIZ_DB&&typeof window.QUIZ_DB==='object'?window.QUIZ_DB:{};
+    const banks=new Map();
+    Object.entries(db).forEach(([key,questions])=>{
+      if(!Array.isArray(questions)||!questions.length)return;
+      const id=canonicalSubject(key);
+      const bank=banks.get(id)||{id,name:SUBJECT_LABELS[id]||id,questionCount:0,data:{}};
+      bank.data[key]=questions;
+      bank.questionCount+=questions.length;
+      banks.set(id,bank);
+    });
+    return [...banks.values()].filter(item=>item.questionCount>=2).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+  }
   async function home(){
     show('<div style="text-align:center;margin:3px 0 20px"><div style="font-size:13px;color:#74648d">友達と看護の問題で競争しよう</div><div class="np-race-muted" style="margin-top:5px">2人対戦・1問20秒・先に10問正解で勝利</div></div><div style="display:grid;gap:12px"><div style="padding:15px;border:1px solid #e9e1f1;border-radius:16px"><div style="font-weight:800;font-size:14px;margin-bottom:10px">ルームを作成</div><label class="np-race-muted">対戦する科目</label><select id="np-race-subject" class="np-race-select" style="margin-top:6px"><option>読み込み中...</option></select><button id="np-race-create" class="np-race-btn np-race-primary" style="margin-top:12px">ルームを作成する</button></div><div style="padding:15px;border:1px solid #e9e1f1;border-radius:16px"><div style="font-weight:800;font-size:14px;margin-bottom:10px">ルームに参加</div><input id="np-race-code" class="np-race-input" inputmode="numeric" maxlength="6" placeholder="6桁の部屋番号"><button id="np-race-join" class="np-race-btn np-race-secondary" style="margin-top:10px">参加する</button></div></div>');
-    try{const d=await api('/api/multiplayer/race/subjects');const sel=content.querySelector('#np-race-subject');if(!d.subjects.length){sel.innerHTML='<option value="">対戦可能な問題がありません</option>';content.querySelector('#np-race-create').disabled=true;}else sel.innerHTML=d.subjects.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'（'+Number(s.questionCount||0)+'問）</option>').join('');}catch(e){content.querySelector('#np-race-subject').innerHTML='<option value="">科目を取得できません</option>';content.querySelector('#np-race-create').disabled=true;error(e);}
+    const sel=content.querySelector('#np-race-subject');
+    localSubjectBanks=getLocalSubjectBanks();
+    if(localSubjectBanks.length){
+      sel.innerHTML=localSubjectBanks.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.name)+'（'+Number(item.questionCount)+'問）</option>').join('');
+    }else{
+      try{const d=await api('/api/multiplayer/race/subjects');if(!d.subjects?.length)throw new Error('対戦できる問題がありません。');sel.innerHTML=d.subjects.map(item=>'<option value="'+esc(item.id)+'">'+esc(item.name)+'（'+Number(item.questionCount||0)+'問）</option>').join('');}
+      catch(e){sel.innerHTML='<option value="">問題データを取得できません</option>';content.querySelector('#np-race-create').disabled=true;error(new Error('問題データを読み込めませんでした。アプリを再読み込みしてください。'));}
+    }
     content.querySelector('#np-race-create').addEventListener('click',createRoom);content.querySelector('#np-race-join').addEventListener('click',joinRoom);
   }
-  async function createRoom(){if(busy)return;busy=true;const b=content.querySelector('#np-race-create');b.disabled=true;try{const d=await api('/api/multiplayer/race/rooms',{method:'POST',body:JSON.stringify({subjectId:content.querySelector('#np-race-subject').value})});session={code:d.code,token:d.token,role:d.role};save();state=d.room;render();poll();}catch(e){error(e);b.disabled=false;}finally{busy=false;}}
+  async function createRoom(){if(busy)return;busy=true;const b=content.querySelector('#np-race-create');b.disabled=true;try{const subjectId=content.querySelector('#np-race-subject').value;const bank=localSubjectBanks.find(item=>item.id===subjectId);const d=await api('/api/multiplayer/race/rooms',{method:'POST',body:JSON.stringify({subjectId,questionData:bank?.data||{}})});session={code:d.code,token:d.token,role:d.role};save();state=d.room;render();poll();}catch(e){error(e);b.disabled=false;}finally{busy=false;}}
   async function joinRoom(){if(busy)return;const code=content.querySelector('#np-race-code').value.trim();if(!/^\d{6}$/.test(code)){error(new Error('6桁の部屋番号を入力してください。'));return;}busy=true;const b=content.querySelector('#np-race-join');b.disabled=true;try{const d=await api('/api/multiplayer/race/rooms/'+code+'/join',{method:'POST',body:'{}'});session={code:d.code,token:d.token,role:d.role};save();state=d.room;render();poll();}catch(e){error(e);b.disabled=false;}finally{busy=false;}}
   async function getState(){return api('/api/multiplayer/race/rooms/'+session.code,{headers:headers()});}
   async function ready(){if(busy)return;busy=true;try{state=await api('/api/multiplayer/race/rooms/'+session.code+'/ready',{method:'POST',headers:headers(),body:'{}'});render();poll();}catch(e){error(e);}finally{busy=false;}}
@@ -54,7 +78,6 @@
   async function answer(questionId,selectedIndex){if(busy)return;busy=true;content.querySelectorAll('[data-answer]').forEach(b=>b.disabled=true);try{state=await api('/api/multiplayer/race/rooms/'+session.code+'/answer',{method:'POST',headers:headers(),body:JSON.stringify({questionId,selectedIndex})});render();}catch(e){error(e);try{state=await getState();render();}catch(_){}}finally{busy=false;}}
   closeButton.onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)getState().then(s=>{state=s;render();}).catch(()=>{});});
-  function addButtons(){document.querySelectorAll('button[onclick="openPastExamsScreen()"]').forEach((b,i)=>{if(b.parentElement.querySelector('[data-open-race]'))return;const x=document.createElement('button');x.type='button';x.dataset.openRace='1';x.className=b.className;x.classList.remove('mt-2','mt-3');x.classList.add(i===0?'mt-2':'mt-3');x.style.background=i===0?'rgba(124,96,165,.12)':'#f1eafa';x.style.borderColor='#dfd2ee';x.style.color='#6c568e';x.innerHTML='<span aria-hidden="true">⚡</span><span>2人対戦・正解数レース</span>'+(i===0?'':'<span aria-hidden="true">→</span>');x.onclick=open;b.insertAdjacentElement('afterend',x);});}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButtons);else addButtons();
+  // 対戦の起動ボタンはハンバーガーメニュー内にのみ配置する。
   window.NursePlusMultiplayerRace={open,close};
 })();

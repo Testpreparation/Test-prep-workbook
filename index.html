@@ -250,6 +250,10 @@
           <span class="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 font-mono text-amber-400 text-[10px] font-bold">SOLO</span>
           <span class="font-medium">個人演習（科目一覧）</span>
         </button>
+        <button type="button" onclick="closeNavDrawer(); window.NursePlusMultiplayerRace && window.NursePlusMultiplayerRace.open();" class="w-full text-left px-4 py-3 rounded-xl bg-violet-500/10 hover:bg-violet-500/20 border border-violet-400/30 text-violet-200 text-xs transition flex items-center gap-3">
+          <span class="px-2 py-0.5 rounded bg-violet-500/20 border border-violet-400/40 font-mono text-violet-200 text-[10px] font-bold">VS</span>
+          <span class="font-medium">2人対戦・正解数レース</span>
+        </button>
         <button type="button" onclick="closeNavDrawer(); window.MyVocabulary && window.MyVocabulary.open();" class="w-full text-left px-4 py-3 rounded-xl bg-violet-500/10 hover:bg-violet-500/20 border border-violet-400/25 text-violet-200 text-xs transition flex items-center gap-3 group">
           <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-violet-500/20 text-violet-300" aria-hidden="true">▤</span>
           <span class="font-medium">マイ単語帳</span>
@@ -1726,7 +1730,7 @@
   </div>
 
   <script id="${s.id}" src="./assets/js/app-core.js?v=20261205-past-exams-14" defer></script>
-  <script id="nurse-plus-multiplayer-race" src="./assets/js/multiplayer-race.js?v=20261206-race-1" defer></script>
+  <script id="nurse-plus-multiplayer-race" src="./assets/js/multiplayer-race.js?v=20261206-race-2" defer></script>
 
   <!-- LINE連携：Render側から戻された表示名を保存（識別・認証の根拠にはしない） -->
   <script id="nurse-line-link-integration" src="./assets/js/line-link-integration.js" defer></script>
