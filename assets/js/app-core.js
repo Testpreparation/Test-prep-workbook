@@ -172,6 +172,7 @@
     async function refreshAdminPresence() {
       const adminToken = sessionStorage.getItem('nurse_line_admin_session');
       if (!adminToken) return;
+      if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 30000);
       try {
         const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/admin/presence', {
           headers: { Authorization: 'Bearer ' + adminToken }, cache: 'no-store'
