@@ -6196,7 +6196,7 @@ async function downloadPastExam(id) {
     const objectUrl = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = objectUrl;
-    anchor.download = (item?.fileName || item?.title || 'past-exam') + '.pdf';
+    anchor.download = item?.fileName || ((item?.title || 'past-exam') + '.pdf');
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
