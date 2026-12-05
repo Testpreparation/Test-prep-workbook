@@ -780,8 +780,8 @@
 
     async function editAdminNotice(noticeId) {
       try {
-        const snapshot = await db.ref(`notices/${noticeId}`).once('value');
-        const item = snapshot.val();
+        const noticeResult = await callNurseLineApi(`/api/admin/notices/${encodeURIComponent(noticeId)}`, null, 'GET');
+        const item = noticeResult.item;
         if (!item || !item.lineNoticeId || !item.scheduledAt) {
           alert('LINE配信予約IDがないため、このお知らせは安全に編集できません。');
           return;
@@ -1820,12 +1820,18 @@
       document.getElementById('modal-admin').classList.add('hidden');
     }
 
+    let subjectsSaveQueue = Promise.resolve();
     function saveSubjectsToStorage() {
       try { localStorage.setItem(SUBJECTS_CACHE_KEY, JSON.stringify(subjects)); } catch (_) {}
-      callNurseLineApi('/api/admin/subjects', { subjects }, 'PUT').catch(error => {
+      const snapshot = subjects.map(subject => ({ ...subject }));
+      subjectsSaveQueue = subjectsSaveQueue.catch(() => {}).then(() =>
+        callNurseLineApi('/api/admin/subjects', { subjects: snapshot }, 'PUT')
+      ).catch(error => {
         console.error('[Nurse＋] 科目データの保存に失敗:', error);
         alert(error.message || '科目データの保存に失敗しました。');
+        throw error;
       });
+      return subjectsSaveQueue;
     }
 
     // 管理者メニュー一覧レンダリング
