@@ -6138,26 +6138,26 @@ function renderPastExamList() {
       '</div>';
     return;
   }
-  list.innerHTML = filtered.map((item) => {
+  list.innerHTML = filtered.map(item => {
     const id = escapePastExamHtml(item.id);
     const title = escapePastExamHtml(item.title);
     const subject = escapePastExamHtml(item.subject);
     const period = escapePastExamHtml([item.year, item.semester].filter(Boolean).join(' ・ '));
     const fileUrl = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(item.id) + '/file?download=1';
-    return '<article class="rounded-3xl bg-white border border-slate-100 shadow-[0_8px_28px_rgba(31,41,55,.06)]">' +
-      '<div class="flex items-center gap-3 sm:gap-6 px-3 py-4 sm:px-5 sm:py-5">' +
-        '<button type="button" onclick="previewPastExam(\\'' + id + '\\')" aria-label="' + title + 'を開く" class="min-w-0 flex-1 flex items-center gap-3 sm:gap-6 text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">' +
-          '<svg class="w-12 h-14 sm:w-[76px] sm:h-[88px] shrink-0 text-[#a21f20]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l6 6v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.8V9h5.2"/></svg>' +
-          '<span class="min-w-0 flex-1 block">' +
-            '<span class="block text-base sm:text-[27px] font-bold text-slate-950 leading-snug break-words">' + title + '</span>' +
-            '<span class="block mt-1 text-sm sm:text-[21px] text-[#9a8ba5] leading-snug">' + subject + (period ? ' ・ ' + period : '') + ' ・ PDF</span>' +
-          '</span>' +
-        '</button>' +
-        '<a href="' + fileUrl + '" aria-label="' + title + 'をダウンロード" class="w-11 h-11 sm:w-16 sm:h-16 shrink-0 inline-flex items-center justify-center rounded-full text-[#9a8ba5] hover:bg-violet-50 hover:text-[#786687] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400" download>' +
-          '<svg class="w-8 h-8 sm:w-12 sm:h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>' +
-        '</a>' +
-      '</div>' +
-    '</article>';
+    return `<article class="w-full min-w-0 rounded-2xl bg-white border border-slate-100 shadow-sm">
+      <div class="flex w-full min-w-0 items-center gap-3 px-3 py-4 sm:gap-4 sm:px-4 sm:py-5">
+        <button type="button" data-exam-id="${id}" onclick="previewPastExam(this.dataset.examId)" aria-label="${title}を開く" class="min-w-0 flex-1 flex items-center gap-3 text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+          <svg class="w-12 h-14 sm:w-14 sm:h-16 shrink-0 text-[#a21f20]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h8l6 6v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.8V9h5.2"/></svg>
+          <span class="min-w-0 flex-1 block">
+            <span class="block text-base sm:text-xl font-bold text-slate-950 leading-snug break-words">${title}</span>
+            <span class="block mt-1 text-sm sm:text-base text-[#95869f] leading-snug break-words">${subject}${period ? ' ・ ' + period : ''} ・ PDF</span>
+          </span>
+        </button>
+        <a href="${fileUrl}" aria-label="${title}をダウンロード" class="w-10 h-10 sm:w-12 sm:h-12 shrink-0 inline-flex items-center justify-center rounded-full text-[#95869f] hover:bg-violet-50 hover:text-[#786687] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400" download>
+          <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+        </a>
+      </div>
+    </article>`;
   }).join('');
 }
 
