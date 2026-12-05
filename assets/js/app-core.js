@@ -107,8 +107,14 @@
         const lineName = v.lineName ? escapeVisitorHistoryText(v.lineName) : '';
         const deviceName = escapeVisitorHistoryText(v.deviceName || '不明な端末');
         const visitorId = escapeVisitorHistoryText(v.visitorId || '');
+        const downloadTitle = v.eventType === 'past_exam_download'
+          ? escapeVisitorHistoryText(v.examTitle || '過去問')
+          : '';
+        const downloadDetail = downloadTitle
+          ? `<div class="text-[9px] text-violet-300 truncate">ダウンロード：${downloadTitle}${v.examSubject ? ' ・ ' + escapeVisitorHistoryText(v.examSubject) : ''}</div>`
+          : '';
         return `<div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-          <div class="min-w-0"><div class="text-[11px] text-slate-200 truncate">${lineName || deviceName}</div>${lineName ? `<div class="text-[9px] text-slate-500 truncate">${deviceName}</div>` : ''}<div class="text-[9px] text-slate-600 font-mono truncate">${visitorId}</div></div>
+          <div class="min-w-0"><div class="text-[11px] text-slate-200 truncate">${lineName || deviceName}</div>${lineName ? `<div class="text-[9px] text-slate-500 truncate">${deviceName}</div>` : ''}${downloadDetail}<div class="text-[9px] text-slate-600 font-mono truncate">${visitorId}</div></div>
           <div class="text-[9px] text-slate-500 whitespace-nowrap">${time}</div>
         </div>`;
       }).join('');
@@ -6155,7 +6161,7 @@ function renderPastExamList() {
             <span class="block mt-0.5 text-xs sm:text-sm text-[#95869f] leading-snug break-words">${subject}${period ? ' ・ ' + period : ''} ・ PDF</span>
           </span>
         </button>
-        <a href="${fileUrl}" target="_blank" rel="noopener" aria-label="${title}を開く" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 inline-flex items-center justify-center rounded-full text-[#95869f] hover:bg-violet-50 hover:text-[#786687] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+        <a href="${fileUrl}" data-exam-id="${id}" onclick="recordPastExamDownload(this.dataset.examId)" target="_blank" rel="noopener" aria-label="${title}をダウンロード" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 inline-flex items-center justify-center rounded-full text-[#95869f] hover:bg-violet-50 hover:text-[#786687] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
           <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
         </a>
       </div>
@@ -6165,6 +6171,31 @@ function renderPastExamList() {
 
 function filterPastExams() {
   renderPastExamList();
+}
+
+// ダウンロード操作を既存の閲覧履歴に記録する。プレビュー操作では記録しない。
+function recordPastExamDownload(id) {
+  const item = nursePastExamItems.find(row => row.id === id);
+  if (!item) return;
+
+  try {
+    const record = {
+      visitorId: myPlayerId,
+      deviceName: getVisitorDeviceName(),
+      lineName: localStorage.getItem('nurse_line_user_name') || null,
+      eventType: 'past_exam_download',
+      examTitle: item.title || '過去問',
+      examSubject: item.subject || '',
+      examYear: item.year || '',
+      examSemester: item.semester || '',
+      timestamp: firebase.database.ServerValue.TIMESTAMP
+    };
+    db.ref('presence/history').push(record).catch(error => {
+      console.warn('[Nurse＋] 過去問ダウンロード履歴の記録に失敗:', error);
+    });
+  } catch (error) {
+    console.warn('[Nurse＋] 過去問ダウンロード履歴を記録できませんでした:', error);
+  }
 }
 
 function previewPastExam(id) {
