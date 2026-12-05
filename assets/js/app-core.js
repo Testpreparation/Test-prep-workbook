@@ -167,48 +167,44 @@
       }).join('');
     }
 
-    function initVisitorTracking() {
-      const now = new Date();
-      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      const deviceName = getVisitorDeviceName();
-      const lineName = localStorage.getItem('nurse_line_user_name') || null;
-      const visitorRecord = {
-        visitorId: myPlayerId,
-        deviceName,
-        ...(lineName ? { lineName } : {}),
-        timestamp: firebase.database.ServerValue.TIMESTAMP
-      };
-
-      const onlineRef = db.ref(`presence/online/${myPlayerId}`);
-      const connectedRef = db.ref('.info/connected');
-
-      connectedRef.on('value', (snap) => {
-        if (snap.val() === true) {
-          onlineRef.onDisconnect().remove();
-          onlineRef.set(true);
-        }
-      });
-
-      db.ref(`presence/daily/${todayStr}/${myPlayerId}`).set(true);
-      // 訪問履歴はpush形式で1回だけ登録する（ID固定保存との二重登録を防止）。
-      db.ref('presence/history').push(visitorRecord);
-
-      db.ref('presence/online').on('value', (snap) => {
-        const count = snap.val() ? Object.keys(snap.val()).length : 0;
-        const el = document.getElementById('admin-current-online-count');
-        if (el) el.textContent = `${count} 人`;
-      });
-
-      db.ref(`presence/daily/${todayStr}`).on('value', (snap) => {
-        const count = snap.val() ? Object.keys(snap.val()).length : 0;
-        const el = document.getElementById('admin-today-visitor-count');
-        if (el) el.textContent = `${count} 人`;
-      });
-
-      db.ref('presence/history').on('value', (snap) => {
-        nurseLastVisitorHistoryData = snap.val() || {};
+    let presenceHeartbeatTimer = null;
+    let presenceAdminRefreshTimer = null;
+    async function refreshAdminPresence() {
+      const adminToken = sessionStorage.getItem('nurse_line_admin_session');
+      if (!adminToken) return;
+      try {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/admin/presence', {
+          headers: { Authorization: 'Bearer ' + adminToken }, cache: 'no-store'
+        });
+        if (!response.ok) return;
+        const result = await response.json();
+        const onlineEl = document.getElementById('admin-current-online-count');
+        const todayEl = document.getElementById('admin-today-visitor-count');
+        if (onlineEl) onlineEl.textContent = (Number(result.onlineCount) || 0) + ' 人';
+        if (todayEl) todayEl.textContent = (Number(result.todayCount) || 0) + ' 人';
+        nurseLastVisitorHistoryData = result.history || {};
         renderVisitorHistory(nurseLastVisitorHistoryData);
-      });
+      } catch (error) {
+        console.warn('[Nurse＋] 閲覧状況の取得に失敗:', error);
+      }
+    }
+    function initVisitorTracking() {
+      const lineName = localStorage.getItem('nurse_line_user_name') || '';
+      const payload = { visitorId: myPlayerId, lineName };
+      fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/presence/visit', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true
+      }).catch(error => console.warn('[Nurse＋] 閲覧記録を送信できませんでした:', error));
+      if (!presenceHeartbeatTimer) {
+        presenceHeartbeatTimer = setInterval(() => {
+          fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/presence/heartbeat', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitorId: myPlayerId })
+          }).catch(() => {});
+        }, 30000);
+      }
+      if (sessionStorage.getItem('nurse_line_admin_session')) {
+        refreshAdminPresence();
+        if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 30000);
+      }
       loadSecurePastExamHistory();
     }
 
@@ -1812,6 +1808,7 @@
       renderAdminOperationLog();
       loadLineSendMode();
       loadSupportMessages();
+      if (typeof refreshAdminPresence === 'function') refreshAdminPresence();
       if (typeof loadPastExamAdminList === 'function') loadPastExamAdminList();
       if (typeof loadSecurePastExamHistory === 'function') loadSecurePastExamHistory();
       if (typeof protectPastExamMetadata === 'function') protectPastExamMetadata();
