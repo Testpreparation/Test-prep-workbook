@@ -47,43 +47,8 @@
           window.NURSE_LINE_USER_NAME = savedName;
           console.info('保存済みLINE表示名:', savedName);
 
-          // LINEログイン後、訪問履歴の該当レコードを更新する。
-          // お知らせ機能には触れず、presence/history のみを扱う。
-          const updateLineNameInVisitorHistory = async () => {
-            try {
-              if (typeof db === 'undefined' || !db || typeof myPlayerId === 'undefined') return;
-              const historyRef = db.ref('presence/history');
-              const snap = await historyRef.once('value');
-              const history = snap.val() || {};
-              const updates = {};
-              // 現在のアクセスに対応する直近の記録だけを更新する。
-              // 過去の訪問記録まで現在のLINE名で上書きしない。
-              const recentCutoff = Date.now() - 5 * 60 * 1000;
-              const recentRecords = Object.entries(history)
-                .filter(([, record]) => record &&
-                  record.visitorId === myPlayerId &&
-                  typeof record.timestamp === 'number' &&
-                  record.timestamp >= recentCutoff)
-                .sort((a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0));
-              const latestRecord = recentRecords[0];
-              if (latestRecord && latestRecord[1].lineName !== savedName) {
-                updates[`${latestRecord[0]}/lineName`] = savedName;
-              }
-              if (Object.keys(updates).length) await historyRef.update(updates);
-
-              // この端末の履歴を再描画
-              const refreshed = await historyRef.once('value');
-              if (typeof renderVisitorHistory === 'function') renderVisitorHistory(refreshed.val());
-              console.info('LINE表示名を訪問履歴に反映しました。');
-            } catch (error) {
-              console.warn('訪問履歴のLINE表示名更新に失敗:', error);
-            }
-          };
-          if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', updateLineNameInVisitorHistory, { once: true });
-          } else {
-            updateLineNameInVisitorHistory();
-          }
+          // 訪問履歴の表示名は、次回の閲覧記録送信時にサーバーが
+          // 署名検証済みLINEセッションから取得して保存する。Firebaseへ直接アクセスしない。
         }
 
         // 初回アクセス時、LINE未ログインならログイン案内を表示する。
