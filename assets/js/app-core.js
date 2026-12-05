@@ -87,6 +87,22 @@
 
     let nurseSecurePastExamHistory = [];
     let nurseLastVisitorHistoryData = {};
+    let pastExamMetadataProtectionRequested = false;
+    async function protectPastExamMetadata() {
+      const adminToken = sessionStorage.getItem('nurse_line_admin_session');
+      if (!adminToken || pastExamMetadataProtectionRequested) return;
+      pastExamMetadataProtectionRequested = true;
+      try {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/admin/past-exams/protect-metadata', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + adminToken }, cache: 'no-store'
+        });
+        if (!response.ok) pastExamMetadataProtectionRequested = false;
+      } catch (error) {
+        pastExamMetadataProtectionRequested = false;
+        console.warn('[Nurse＋] 過去問保存情報の保護に失敗:', error);
+      }
+    }
     async function loadSecurePastExamHistory() {
       const adminToken = sessionStorage.getItem('nurse_line_admin_session');
       if (!adminToken) return;
@@ -1798,6 +1814,7 @@
       loadSupportMessages();
       if (typeof loadPastExamAdminList === 'function') loadPastExamAdminList();
       if (typeof loadSecurePastExamHistory === 'function') loadSecurePastExamHistory();
+      if (typeof protectPastExamMetadata === 'function') protectPastExamMetadata();
     }
 
     function closeAdminModal() {
