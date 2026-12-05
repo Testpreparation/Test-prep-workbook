@@ -54,7 +54,6 @@
   async function answer(questionId,selectedIndex){if(busy)return;busy=true;content.querySelectorAll('[data-answer]').forEach(b=>b.disabled=true);try{state=await api('/api/multiplayer/race/rooms/'+session.code+'/answer',{method:'POST',headers:headers(),body:JSON.stringify({questionId,selectedIndex})});render();}catch(e){error(e);try{state=await getState();render();}catch(_){}}finally{busy=false;}}
   closeButton.onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)getState().then(s=>{state=s;render();}).catch(()=>{});});
-  function addButtons(){document.querySelectorAll('button[onclick="openPastExamsScreen()"]').forEach((b,i)=>{if(b.parentElement.querySelector('[data-open-race]'))return;const x=document.createElement('button');x.type='button';x.dataset.openRace='1';x.className=b.className;x.classList.remove('mt-2','mt-3');x.classList.add(i===0?'mt-2':'mt-3');x.style.background=i===0?'rgba(124,96,165,.12)':'#f1eafa';x.style.borderColor='#dfd2ee';x.style.color='#6c568e';x.innerHTML='<span aria-hidden="true">⚡</span><span>2人対戦・正解数レース</span>'+(i===0?'':'<span aria-hidden="true">→</span>');x.onclick=open;b.insertAdjacentElement('afterend',x);});}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButtons);else addButtons();
+  // 対戦ボタンはハンバーガーメニュー内に静的配置する。ホーム側には追加しない。
   window.NursePlusMultiplayerRace={open,close};
 })();
