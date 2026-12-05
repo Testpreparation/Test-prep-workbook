@@ -384,13 +384,15 @@
         <div id="past-exam-list" class="divide-y divide-slate-200">
           <div class="text-center py-10 text-sm text-slate-500">過去問を読み込んでいます...</div>
         </div>
-        <section id="past-exam-preview" class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <h3 id="past-exam-preview-title" class="text-base font-bold text-slate-950">PDFプレビュー</h3>
-            <button type="button" onclick="closePastExamPreview()" class="px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-200">閉じる ✕</button>
+        <section id="past-exam-preview" role="dialog" aria-modal="true" aria-labelledby="past-exam-preview-title" class="hidden fixed inset-0 z-[10000] w-screen h-[100dvh] bg-white flex-col gap-0 overflow-hidden">
+          <div class="shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 bg-white shadow-sm">
+            <h3 id="past-exam-preview-title" class="min-w-0 flex-1 text-base sm:text-lg font-bold text-slate-950 truncate">PDFプレビュー</h3>
+            <button type="button" onclick="closePastExamPreview()" class="shrink-0 px-4 py-2 rounded-full border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-100">閉じる ✕</button>
           </div>
-          <iframe id="past-exam-preview-frame" title="過去問PDFプレビュー" class="w-full rounded-lg bg-white" style="height:min(70vh,720px);border:1px solid #e2e8f0"></iframe>
-          <a id="past-exam-preview-download" href="#" class="block text-center py-3 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-sm font-bold">PDFをダウンロード</a>
+          <iframe id="past-exam-preview-frame" title="過去問PDFプレビュー" class="block w-full flex-1 min-h-0 bg-slate-100 border-0"></iframe>
+          <div class="shrink-0 p-3 sm:p-4 border-t border-slate-200 bg-white" style="padding-bottom:max(12px, env(safe-area-inset-bottom))">
+            <a id="past-exam-preview-download" href="#" class="block w-full text-center py-3.5 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-sm font-bold">PDFをダウンロード</a>
+          </div>
         </section>
       </section>
 
