@@ -190,10 +190,11 @@
       }
     }
     function initVisitorTracking() {
-      const lineName = localStorage.getItem('nurse_line_user_name') || '';
-      const payload = { visitorId: myPlayerId, lineName };
+      const lineSession = localStorage.getItem('nurse_line_user_session') || '';
+      const requestHeaders = { 'Content-Type': 'application/json' };
+      if (lineSession) requestHeaders.Authorization = 'Bearer ' + lineSession;
       fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/presence/visit', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true
+        method: 'POST', headers: requestHeaders, body: JSON.stringify({ visitorId: myPlayerId }), keepalive: true
       }).catch(error => console.warn('[Nurse＋] 閲覧記録を送信できませんでした:', error));
       if (!presenceHeartbeatTimer) {
         presenceHeartbeatTimer = setInterval(() => {
