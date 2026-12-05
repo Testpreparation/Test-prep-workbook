@@ -6177,6 +6177,7 @@ function previewPastExam(id) {
   frame.src = fileUrl;
   download.href = fileUrl + '?download=1';
   panel.classList.remove('hidden');
+  panel.style.display = 'flex';
   document.body.style.overflow = 'hidden';
   document.documentElement.style.overflow = 'hidden';
   const closeButton = panel.querySelector('button[onclick="closePastExamPreview()"]');
@@ -6187,7 +6188,10 @@ function closePastExamPreview() {
   const panel = document.getElementById('past-exam-preview');
   const frame = document.getElementById('past-exam-preview-frame');
   if (frame) frame.src = 'about:blank';
-  if (panel) panel.classList.add('hidden');
+  if (panel) {
+    panel.classList.add('hidden');
+    panel.style.display = 'none';
+  }
   document.body.style.overflow = '';
   document.documentElement.style.overflow = '';
 }
