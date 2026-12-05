@@ -146,16 +146,6 @@
   <!-- 栄養学の暗記カード専用JSを読み込み -->
   <script src="./科目/栄養学/暗記カード/nutrition_flashcard_data.js" onerror="console.log('nutrition_flashcard_data.js 未検出。')" defer></script>
 
-  <script>
-    // アプリ本体の遅延読み込み完了後に起動画面の解除タイマーを開始する。
-    document.addEventListener('DOMContentLoaded', function () {
-      window.setTimeout(function () {
-        var startup = document.getElementById('np-pwa-startup');
-        if (startup) startup.classList.add('is-hidden');
-      }, 2200);
-    }, { once: true });
-  </script>
-
   <!-- 左上 ハンバーガーボタン -->
   <div class="fixed top-4 left-4 sm:top-6 sm:left-6 z-40">
     <button onclick="toggleNavDrawer()" class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white transition backdrop-blur-md shadow-lg" aria-label="メニューを開く">
@@ -1863,7 +1853,7 @@
   <link rel="stylesheet" href="./assets/css/pwa-experience.css" id="nurse-plus-pwa-experience-style">
   <link rel="stylesheet" href="./assets/css/data-analysis-polish.css">
 
-  <script id="nurse-plus-pwa-experience" src="./assets/js/pwa-experience.js" defer></script>
+  <script id="nurse-plus-pwa-experience" src="./assets/js/pwa-experience.js?v=20261205-render-wake-restore-1" defer></script>
 
 
   <script id="nurse-plus-theme-toggle" src="./assets/js/theme-toggle.js" defer></script>
