@@ -1757,6 +1757,7 @@
       renderAdminOperationLog();
       loadLineSendMode();
       loadSupportMessages();
+      if (typeof loadPastExamAdminList === 'function') loadPastExamAdminList();
     }
 
     function closeAdminModal() {
@@ -3970,6 +3971,7 @@
     }
 
     function hideAllScreens() {
+      document.getElementById('screen-past-exams')?.classList.add('hidden');
       document.getElementById('study-breadcrumbs')?.classList.add('hidden');
       stopQuizTimer();
       const dashboard = document.getElementById('screen-dashboard');
@@ -6068,3 +6070,253 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
       showSubjectScreen();
     }
   
+
+// =========================================================
+// Nurse＋ 過去問ダウンロード
+// 一覧は全科目共通。PDF本体・メタデータはサーバーAPI経由で取得。
+// =========================================================
+let nursePastExamItems = [];
+
+function escapePastExamHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getPastExamApiBase() {
+  return NURSE_LINE_API_BASE_URL.replace(/\/$/, '');
+}
+
+async function fetchPastExamList() {
+  const response = await fetch(getPastExamApiBase() + '/api/past-exams', { method: 'GET', cache: 'no-store' });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.success) throw new Error(data.message || '過去問一覧を取得できませんでした。');
+  nursePastExamItems = Array.isArray(data.items) ? data.items : [];
+  return nursePastExamItems;
+}
+
+function openPastExamsScreen() {
+  hideAllScreens();
+  closeAdminModal();
+  const screen = document.getElementById('screen-past-exams');
+  if (screen) screen.classList.remove('hidden');
+  const search = document.getElementById('past-exam-search');
+  if (search) search.value = '';
+  closePastExamPreview();
+  loadPastExamList();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+async function loadPastExamList() {
+  const list = document.getElementById('past-exam-list');
+  const count = document.getElementById('past-exam-count');
+  if (!list) return;
+  list.innerHTML = '<div class="text-center py-10 text-xs text-slate-500">過去問を読み込んでいます...</div>';
+  if (count) count.textContent = '読み込み中...';
+  try {
+    await fetchPastExamList();
+    renderPastExamList();
+  } catch (error) {
+    list.innerHTML = '<div class="rounded-xl border border-rose-500/20 bg-rose-950/20 p-4 text-center text-xs text-rose-300">' + escapePastExamHtml(error.message) + '</div>';
+    if (count) count.textContent = '取得できません';
+  }
+}
+
+function renderPastExamList() {
+  const list = document.getElementById('past-exam-list');
+  const count = document.getElementById('past-exam-count');
+  if (!list) return;
+  const query = (document.getElementById('past-exam-search')?.value || '').trim().toLocaleLowerCase();
+  const filtered = nursePastExamItems.filter(item =>
+    [item.title, item.subject, item.year, item.semester].join(' ').toLocaleLowerCase().includes(query)
+  );
+  if (count) count.textContent = query ? filtered.length + ' / ' + nursePastExamItems.length + '件' : nursePastExamItems.length + '件';
+  if (!filtered.length) {
+    list.innerHTML = '<div class="rounded-xl border border-slate-700/70 bg-slate-900/50 p-7 text-center text-xs text-slate-500">' +
+      (nursePastExamItems.length ? '検索条件に一致する過去問はありません。' : '過去問はまだ登録されていません。') +
+      '</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(item => {
+    const id = escapePastExamHtml(item.id);
+    const title = escapePastExamHtml(item.title);
+    const subject = escapePastExamHtml(item.subject);
+    const period = escapePastExamHtml([item.year, item.semester].filter(Boolean).join(' ・ '));
+    return '<article class="rounded-xl border border-slate-700/70 bg-slate-900/65 p-3 sm:p-4 space-y-3">' +
+      '<div class="flex items-start gap-3">' +
+        '<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-400/20 bg-rose-500/10 text-rose-300 text-xs font-bold">PDF</div>' +
+        '<div class="min-w-0 flex-1"><h3 class="text-sm font-semibold text-slate-100 break-words">' + title + '</h3>' +
+          '<p class="mt-1 text-[11px] text-slate-400">' + subject + (period ? ' ・ ' + period : '') + '</p></div>' +
+      '</div>' +
+      '<div class="grid grid-cols-2 gap-2">' +
+        '<button type="button" onclick="previewPastExam(\'' + id + '\')" class="py-2 rounded-lg border border-violet-400/30 bg-violet-500/10 text-violet-200 text-xs font-medium hover:bg-violet-500/20 transition">プレビュー</button>' +
+        '<a href="' + getPastExamApiBase() + '/api/past-exams/' + id + '/file?download=1" class="py-2 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-center text-amber-50 text-xs font-semibold transition" download>ダウンロード</a>' +
+      '</div></article>';
+  }).join('');
+}
+
+function filterPastExams() {
+  renderPastExamList();
+}
+
+function previewPastExam(id) {
+  const item = nursePastExamItems.find(row => row.id === id);
+  const panel = document.getElementById('past-exam-preview');
+  const frame = document.getElementById('past-exam-preview-frame');
+  const title = document.getElementById('past-exam-preview-title');
+  const download = document.getElementById('past-exam-preview-download');
+  if (!item || !panel || !frame || !download) return;
+  const fileUrl = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id) + '/file';
+  if (title) title.textContent = item.title || 'PDFプレビュー';
+  frame.src = fileUrl;
+  download.href = fileUrl + '?download=1';
+  panel.classList.remove('hidden');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function closePastExamPreview() {
+  const panel = document.getElementById('past-exam-preview');
+  const frame = document.getElementById('past-exam-preview-frame');
+  if (frame) frame.src = 'about:blank';
+  if (panel) panel.classList.add('hidden');
+}
+
+function getPastExamAdminHeaders() {
+  const token = sessionStorage.getItem('nurse_line_admin_session');
+  if (!token) throw new Error('管理者認証の有効期限が切れています。再度ログインしてください。');
+  return { Authorization: 'Bearer ' + token };
+}
+
+async function loadPastExamAdminList() {
+  const container = document.getElementById('admin-past-exam-list');
+  if (!container) return;
+  container.innerHTML = '<div class="text-[10px] text-slate-500 text-center py-2">読み込み中...</div>';
+  try {
+    await fetchPastExamList();
+    if (!nursePastExamItems.length) {
+      container.innerHTML = '<div class="text-[10px] text-slate-500 text-center py-3">登録済みの過去問はありません。</div>';
+      return;
+    }
+    container.innerHTML = nursePastExamItems.map(item => {
+      const id = escapePastExamHtml(item.id);
+      const title = escapePastExamHtml(item.title);
+      const detail = escapePastExamHtml([item.subject, item.year, item.semester].filter(Boolean).join(' ・ '));
+      return '<div class="rounded-lg border border-slate-800 bg-slate-950/80 p-3 space-y-2">' +
+        '<div class="text-xs font-medium text-slate-100 break-words">' + title + '</div>' +
+        '<div class="text-[10px] text-slate-500">' + detail + '</div>' +
+        '<div class="flex flex-wrap gap-2">' +
+          '<button type="button" onclick="editPastExam(\'' + id + '\')" class="px-2.5 py-1.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">情報編集</button>' +
+          '<button type="button" onclick="replacePastExamPdf(\'' + id + '\')" class="px-2.5 py-1.5 rounded-md bg-violet-900/40 border border-violet-700/40 text-violet-200 text-[10px]">PDF差し替え</button>' +
+          '<button type="button" onclick="deletePastExam(\'' + id + '\')" class="px-2.5 py-1.5 rounded-md bg-rose-950/40 border border-rose-800/40 text-rose-300 text-[10px]">削除</button>' +
+        '</div></div>';
+    }).join('');
+  } catch (error) {
+    container.innerHTML = '<div class="text-[10px] text-rose-300 text-center py-2">' + escapePastExamHtml(error.message) + '</div>';
+  }
+}
+
+async function uploadPastExam() {
+  const title = document.getElementById('past-exam-title')?.value.trim() || '';
+  const subject = document.getElementById('past-exam-subject')?.value.trim() || '';
+  const year = document.getElementById('past-exam-year')?.value.trim() || '';
+  const semester = document.getElementById('past-exam-semester')?.value.trim() || '';
+  const fileInput = document.getElementById('past-exam-file');
+  const file = fileInput?.files?.[0];
+  const status = document.getElementById('past-exam-admin-status');
+  const button = document.getElementById('past-exam-upload-btn');
+  if (!title || !subject || !year || !semester || !file) {
+    if (status) status.textContent = 'タイトル・科目・年度・学期・PDFをすべて指定してください。';
+    return;
+  }
+  if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
+    if (status) status.textContent = 'PDFファイルを選択してください。';
+    return;
+  }
+  if (file.size > 20 * 1024 * 1024) {
+    if (status) status.textContent = 'PDFは20MB以下にしてください。';
+    return;
+  }
+  if (button) { button.disabled = true; button.textContent = '登録中...'; }
+  if (status) status.textContent = 'PDFを保存しています...';
+  try {
+    const headers = getPastExamAdminHeaders();
+    headers['Content-Type'] = 'application/pdf';
+    headers['X-Exam-Title'] = encodeURIComponent(title);
+    headers['X-Exam-Subject'] = encodeURIComponent(subject);
+    headers['X-Exam-Year'] = encodeURIComponent(year);
+    headers['X-Exam-Semester'] = encodeURIComponent(semester);
+    const response = await fetch(getPastExamApiBase() + '/api/past-exams', { method: 'POST', headers, body: file });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.message || 'PDFの登録に失敗しました。');
+    ['past-exam-title','past-exam-subject','past-exam-year','past-exam-semester'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    if (fileInput) fileInput.value = '';
+    if (status) status.textContent = '登録しました。利用者の一覧にも反映されます。';
+    await loadPastExamAdminList();
+  } catch (error) {
+    if (status) status.textContent = error.message;
+  } finally {
+    if (button) { button.disabled = false; button.textContent = '＋ PDFを登録する'; }
+  }
+}
+
+async function editPastExam(id) {
+  const item = nursePastExamItems.find(row => row.id === id);
+  if (!item) return;
+  const title = prompt('過去問タイトル', item.title || '');
+  if (title === null) return;
+  const subject = prompt('科目名', item.subject || '');
+  if (subject === null) return;
+  const year = prompt('年度', item.year || '');
+  if (year === null) return;
+  const semester = prompt('学期', item.semester || '');
+  if (semester === null) return;
+  try {
+    const headers = getPastExamAdminHeaders();
+    headers['Content-Type'] = 'application/json';
+    const response = await fetch(getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id), {
+      method: 'PATCH', headers, body: JSON.stringify({ title, subject, year, semester })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.message || '情報を更新できませんでした。');
+    await loadPastExamAdminList();
+  } catch (error) { alert(error.message); }
+}
+
+function replacePastExamPdf(id) {
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = 'application/pdf,.pdf';
+  picker.onchange = async () => {
+    const file = picker.files?.[0];
+    if (!file) return;
+    if ((file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) || file.size > 20 * 1024 * 1024) {
+      alert('20MB以下のPDFファイルを選択してください。');
+      return;
+    }
+    if (!confirm('この過去問のPDFを差し替えますか？')) return;
+    try {
+      const headers = getPastExamAdminHeaders();
+      headers['Content-Type'] = 'application/pdf';
+      const response = await fetch(getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id) + '/file', { method: 'PUT', headers, body: file });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.message || 'PDFの差し替えに失敗しました。');
+      await loadPastExamAdminList();
+      alert('PDFを差し替えました。');
+    } catch (error) { alert(error.message); }
+  };
+  picker.click();
+}
+
+async function deletePastExam(id) {
+  const item = nursePastExamItems.find(row => row.id === id);
+  if (!item || !confirm('「' + item.title + '」を削除しますか？利用者の一覧からも削除されます。')) return;
+  try {
+    const headers = getPastExamAdminHeaders();
+    const response = await fetch(getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id), { method: 'DELETE', headers });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.message || '削除に失敗しました。');
+    await loadPastExamAdminList();
+  } catch (error) { alert(error.message); }
+}
+
