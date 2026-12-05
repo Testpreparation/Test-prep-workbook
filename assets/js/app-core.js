@@ -85,10 +85,41 @@
         .replace(/'/g, '&#39;');
     }
 
+    let nurseSecurePastExamHistory = [];
+    let nurseLastVisitorHistoryData = {};
+    async function loadSecurePastExamHistory() {
+      const adminToken = sessionStorage.getItem('nurse_line_admin_session');
+      if (!adminToken) return;
+      try {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/admin/past-exam-history', {
+          headers: { Authorization: 'Bearer ' + adminToken }, cache: 'no-store'
+        });
+        if (!response.ok) return;
+        const result = await response.json();
+        nurseSecurePastExamHistory = Array.isArray(result.items) ? result.items : [];
+        renderVisitorHistory(nurseLastVisitorHistoryData);
+      } catch (error) {
+        console.warn('[Nurse＋] 過去問履歴の取得に失敗:', error);
+      }
+    }
+
     function renderVisitorHistory(data) {
       const el = document.getElementById('admin-visitor-history');
       if (!el) return;
-      const allRows = Object.entries(data || {}).map(([id, v]) => ({id, ...v}));
+      nurseLastVisitorHistoryData = data || {};
+      const allRows = [
+        ...Object.entries(data || {}).map(([id, v]) => ({id, ...v})),
+        ...nurseSecurePastExamHistory.map((v, index) => ({
+          id: 'secure-past-exam-' + index,
+          visitorId: v.studentNumber || '',
+          lineName: v.name || '',
+          deviceName: '過去問ダウンロード',
+          eventType: 'past_exam_download',
+          examTitle: v.examTitle || '過去問',
+          examSubject: v.examSubject || '',
+          timestamp: v.timestamp || 0
+        }))
+      ];
       // 旧実装で作られた「visitorIdをキーにした記録」とpush記録が重複する場合、
       // push記録を残し、同じ訪問者の旧形式レコードだけ表示対象から除外する。
       const visitorIdsWithPushRecords = new Set(
@@ -159,8 +190,10 @@
       });
 
       db.ref('presence/history').on('value', (snap) => {
-        renderVisitorHistory(snap.val());
+        nurseLastVisitorHistoryData = snap.val() || {};
+        renderVisitorHistory(nurseLastVisitorHistoryData);
       });
+      loadSecurePastExamHistory();
     }
 
     // ---------------------------------------------------------
