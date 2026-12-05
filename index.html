@@ -358,11 +358,11 @@
       <div id="screen-dashboard-bottom-menu" class="hidden space-y-4" data-np-bottom-menu-dashboard="true">
         <div id="bottom-menu-subject-list-container" class="grid grid-cols-2 md:grid-cols-3 gap-3 pt-1 max-h-[72vh] overflow-y-auto pr-1.5 custom-scrollbar"></div>
         <div class="pt-2 border-t border-slate-700/50">
-          <button type="button" onclick="window.MyVocabulary && window.MyVocabulary.open()" class="w-full min-h-[68px] py-4 px-4 rounded-xl bg-violet-800 hover:bg-violet-700 border border-violet-600 text-white text-base font-bold transition flex items-center justify-center gap-3 shadow-lg shadow-violet-950/15">
-            <span aria-hidden="true" class="text-xl">▤</span><span>マイ単語帳</span><span class="text-xs text-violet-100 font-semibold">MY WORDS →</span>
+          <button type="button" onclick="window.MyVocabulary && window.MyVocabulary.open()" class="w-full min-h-[60px] py-3 px-4 rounded-xl bg-gradient-to-r from-violet-800 to-purple-700 hover:from-violet-700 hover:to-purple-600 border border-violet-500/80 text-white text-base font-bold transition flex items-center justify-center gap-3 shadow-md shadow-violet-900/10">
+            <span aria-hidden="true" class="text-lg">▤</span><span>マイ単語帳</span><span class="text-xs text-violet-100 font-semibold">MY WORDS →</span>
           </button>
-          <button type="button" onclick="openPastExamsScreen()" class="w-full min-h-[68px] mt-3 py-4 px-4 rounded-xl bg-indigo-700 hover:bg-indigo-600 border border-indigo-500 text-white text-base font-bold transition flex items-center justify-center gap-3 shadow-lg shadow-indigo-950/15">
-            <span aria-hidden="true" class="text-2xl font-bold leading-none">↓</span><span>過去問ダウンロード</span>
+          <button type="button" onclick="openPastExamsScreen()" class="w-full min-h-[60px] mt-3 py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-700 to-blue-700 hover:from-indigo-600 hover:to-blue-600 border border-indigo-500/80 text-white text-base font-bold transition flex items-center justify-center gap-3 shadow-md shadow-indigo-900/10">
+            <span aria-hidden="true" class="text-xl font-semibold leading-none">↓</span><span>過去問ダウンロード</span>
           </button>
         </div>
       </div>
@@ -392,9 +392,6 @@
           <iframe id="past-exam-preview-frame" title="過去問PDFプレビュー" class="w-full rounded-lg bg-white" style="height:min(70vh,720px);border:1px solid #e2e8f0"></iframe>
           <a id="past-exam-preview-download" href="#" class="block text-center py-3 rounded-xl bg-violet-700 hover:bg-violet-800 text-white text-sm font-bold">PDFをダウンロード</a>
         </section>
-        <button type="button" onclick="showDashboard()" class="w-full py-3 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">ホームに戻る</button>
-      </section>
-        <button type="button" onclick="showDashboard()" class="w-full py-3 rounded-xl border border-slate-700 bg-slate-800/80 text-slate-300 text-xs hover:bg-slate-700 transition">ホームに戻る</button>
       </section>
 
       <!-- 下部メニューモード：暗記カード専用科目一覧 -->
@@ -1840,7 +1837,7 @@
     </div>
   </div>
 
-  <script id="${s.id}" src="./assets/js/app-core.js?v=20261205-past-exams-3" defer></script>
+  <script id="${s.id}" src="./assets/js/app-core.js?v=20261205-past-exams-4" defer></script>
 
   <!-- LINE連携：Render側から戻された表示名を保存（識別・認証の根拠にはしない） -->
   <script id="nurse-line-link-integration" src="./assets/js/line-link-integration.js" defer></script>
