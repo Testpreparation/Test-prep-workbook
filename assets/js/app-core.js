@@ -6088,7 +6088,7 @@ function getPastExamApiBase() {
   return NURSE_LINE_API_BASE_URL.replace(/\/$/, '');
 }
 
-async async function fetchPastExamList() {
+async function fetchPastExamList() {
   const response = await fetch(getPastExamApiBase() + '/api/past-exams', { method: 'GET', cache: 'no-store' });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.success) throw new Error(data.message || '過去問一覧を取得できませんでした。');
@@ -6143,7 +6143,7 @@ function renderPastExamList() {
     const title = escapePastExamHtml(item.title);
     const subject = escapePastExamHtml(item.subject);
     const period = escapePastExamHtml([item.year, item.semester].filter(Boolean).join(' ・ '));
-    const fileUrl = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(item.id) + '/file?download=1';
+    const fileUrl = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(item.id) + '/file';
     return `<article class="w-full min-w-0 rounded-2xl bg-white border border-slate-100 shadow-sm">
       <div class="flex w-full min-w-0 items-center gap-2.5 px-3 py-3 sm:gap-3 sm:px-4 sm:py-3.5">
         <button type="button" data-exam-id="${id}" onclick="previewPastExam(this.dataset.examId)" aria-label="${title}を開く" class="!bg-transparent !border-0 !shadow-none appearance-none min-w-0 flex-1 flex items-center gap-2.5 p-0 m-0 text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
@@ -6153,7 +6153,7 @@ function renderPastExamList() {
             <span class="block mt-0.5 text-xs sm:text-sm text-[#95869f] leading-snug break-words">${subject}${period ? ' ・ ' + period : ''} ・ PDF</span>
           </span>
         </button>
-        <a href="${fileUrl}" aria-label="${title}をダウンロード" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 inline-flex items-center justify-center rounded-full text-[#95869f] hover:bg-violet-50 hover:text-[#786687] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400" download>
+        <a href="${fileUrl}" target="_blank" rel="noopener" aria-label="${title}を開く" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 inline-flex items-center justify-center rounded-full text-[#95869f] hover:bg-violet-50 hover:text-[#786687] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
           <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
         </a>
       </div>
@@ -6175,7 +6175,10 @@ function previewPastExam(id) {
   const fileUrl = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id) + '/file';
   if (title) title.textContent = item.title || 'PDFプレビュー';
   frame.src = fileUrl;
-  download.href = fileUrl + '?download=1';
+  download.href = fileUrl;
+  download.target = '_blank';
+  download.rel = 'noopener';
+  download.removeAttribute('download');
   panel.classList.remove('hidden');
   panel.style.display = 'flex';
   document.body.style.overflow = 'hidden';
