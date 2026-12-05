@@ -6096,8 +6096,70 @@ function getPastExamApiBase() {
   return NURSE_LINE_API_BASE_URL.replace(/\/$/, '');
 }
 
+let pastExamAuthToken = sessionStorage.getItem('nurse_past_exam_token') || '';
+let pastExamAuthExpiresAt = Number(sessionStorage.getItem('nurse_past_exam_expires_at') || 0);
+
+async function ensurePastExamAuthenticated() {
+  if (pastExamAuthToken && pastExamAuthExpiresAt > Date.now() + 30000) return pastExamAuthToken;
+  pastExamAuthToken = '';
+  pastExamAuthExpiresAt = 0;
+  sessionStorage.removeItem('nurse_past_exam_token');
+  sessionStorage.removeItem('nurse_past_exam_expires_at');
+
+  const studentNumber = window.prompt('学籍番号を入力してください。');
+  if (studentNumber === null) throw new Error('認証をキャンセルしました。');
+  const response = await fetch(getPastExamApiBase() + '/api/past-exams/auth', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ studentNumber: studentNumber.trim() }),
+    cache: 'no-store'
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.success || !data.token) throw new Error(data.message || '学籍番号が一致しません。');
+  pastExamAuthToken = data.token;
+  pastExamAuthExpiresAt = Number(data.expiresAt) || (Date.now() + 8 * 60 * 60 * 1000);
+  sessionStorage.setItem('nurse_past_exam_token', pastExamAuthToken);
+  sessionStorage.setItem('nurse_past_exam_expires_at', String(pastExamAuthExpiresAt));
+  return pastExamAuthToken;
+}
+
+async function fetchPastExamFile(id, download) {
+  const token = await ensurePastExamAuthenticated();
+  const url = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id) + '/file' + (download ? '?download=1' : '');
+  const response = await fetch(url, { method: 'GET', headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
+  if (response.status === 401) {
+    pastExamAuthToken = '';
+    pastExamAuthExpiresAt = 0;
+    sessionStorage.removeItem('nurse_past_exam_token');
+    sessionStorage.removeItem('nurse_past_exam_expires_at');
+    throw new Error('認証の有効期限が切れました。もう一度お試しください。');
+  }
+  if (!response.ok) throw new Error('PDFを取得できませんでした。');
+  return response.blob();
+}
+
+async function downloadPastExam(id) {
+  try {
+    const blob = await fetchPastExamFile(id, true);
+    const item = nursePastExamItems.find(row => row.id === id);
+    const objectUrl = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = (item?.fileName || item?.title || 'past-exam') + '.pdf';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+  } catch (error) {
+    alert(error.message || 'ダウンロードできませんでした。');
+  }
+}
+
 async function fetchPastExamList() {
-  const response = await fetch(getPastExamApiBase() + '/api/past-exams', { method: 'GET', cache: 'no-store' });
+  const token = await ensurePastExamAuthenticated();
+  const response = await fetch(getPastExamApiBase() + '/api/past-exams', {
+    method: 'GET', cache: 'no-store', headers: { Authorization: 'Bearer ' + token }
+  });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.success) throw new Error(data.message || '過去問一覧を取得できませんでした。');
   nursePastExamItems = Array.isArray(data.items) ? data.items : [];
@@ -6161,9 +6223,9 @@ function renderPastExamList() {
             <span class="block mt-0.5 text-xs sm:text-sm text-[#95869f] leading-snug break-words">${subject}${period ? ' ・ ' + period : ''} ・ PDF</span>
           </span>
         </button>
-        <a href="${fileUrl}" data-exam-id="${id}" onclick="recordPastExamDownload(this.dataset.examId)" target="_blank" rel="noopener" aria-label="${title}をダウンロード" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 inline-flex items-center justify-center rounded-full text-[#95869f] hover:bg-violet-50 hover:text-[#786687] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+        <button type="button" data-exam-id="${id}" onclick="downloadPastExam(this.dataset.examId)" aria-label="${title}をダウンロード" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 inline-flex items-center justify-center rounded-full text-[#95869f] hover:bg-violet-50 hover:text-[#786687] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
           <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
-        </a>
+        </button>
       </div>
     </article>`;
   }).join('');
@@ -6173,41 +6235,23 @@ function filterPastExams() {
   renderPastExamList();
 }
 
-// ダウンロード操作を既存の閲覧履歴に記録する。プレビュー操作では記録しない。
-function recordPastExamDownload(id) {
+// ダウンロード履歴は認証済みPDF取得API側で暗号化して記録する。
+function recordPastExamDownload() {}
+
+async function previewPastExam(id) {
   const item = nursePastExamItems.find(row => row.id === id);
   if (!item) return;
-
+  const opened = window.open('about:blank', '_blank');
   try {
-    const record = {
-      visitorId: myPlayerId,
-      deviceName: getVisitorDeviceName(),
-      lineName: localStorage.getItem('nurse_line_user_name') || null,
-      eventType: 'past_exam_download',
-      examTitle: item.title || '過去問',
-      examSubject: item.subject || '',
-      examYear: item.year || '',
-      examSemester: item.semester || '',
-      timestamp: firebase.database.ServerValue.TIMESTAMP
-    };
-    db.ref('presence/history').push(record).catch(error => {
-      console.warn('[Nurse＋] 過去問ダウンロード履歴の記録に失敗:', error);
-    });
+    const blob = await fetchPastExamFile(id, false);
+    const objectUrl = URL.createObjectURL(blob);
+    if (opened) opened.location.href = objectUrl;
+    else window.location.href = objectUrl;
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 10 * 60 * 1000);
   } catch (error) {
-    console.warn('[Nurse＋] 過去問ダウンロード履歴を記録できませんでした:', error);
+    if (opened) opened.close();
+    alert(error.message || 'PDFを開けませんでした。');
   }
-}
-
-function previewPastExam(id) {
-  const item = nursePastExamItems.find(row => row.id === id);
-  if (!item) return;
-
-  // Nurse＋独自のプレビュー画面は使わず、ブラウザ標準のPDFビューアで開く
-  const fileUrl = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id) + '/file';
-  const opened = window.open(fileUrl, '_blank', 'noopener,noreferrer');
-
-  // ポップアップがブロックされた場合は同じタブで開く
-  if (!opened) window.location.assign(fileUrl);
 }
 
 function closePastExamPreview() {
