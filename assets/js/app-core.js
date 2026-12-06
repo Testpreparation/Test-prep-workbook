@@ -5926,7 +5926,8 @@ async function downloadPastExam(id) {
     const objectUrl = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = objectUrl;
-    anchor.download = item?.fileName || ((item?.title || 'past-exam') + '.pdf');
+    const downloadTitle = String(item?.title || '過去問').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\.pdf$/i, '');
+    anchor.download = (downloadTitle || '過去問') + '.pdf';
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
