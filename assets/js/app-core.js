@@ -6078,9 +6078,14 @@ async function loadPastExamAdminList() {
       const id = escapePastExamHtml(item.id);
       const title = escapePastExamHtml(item.title);
       const detail = escapePastExamHtml([item.subject, item.year, item.semester].filter(Boolean).join(' ・ '));
+      const statusLabel = item.status === 'scheduled' ? '予約中' : item.status === 'publishing' ? '公開処理中' : '公開済み';
+      const statusDetail = item.status === 'scheduled' && item.scheduledAt
+        ? '公開予定：' + escapePastExamHtml(new Date(item.scheduledAt).toLocaleString('ja-JP'))
+        : statusLabel;
       return '<div class="rounded-lg border border-slate-800 bg-slate-950/80 p-3 space-y-2">' +
-        '<div class="text-xs font-medium text-slate-100 break-words">' + title + '</div>' +
+        '<div class="flex items-center justify-between gap-2"><div class="text-xs font-medium text-slate-100 break-words">' + title + '</div><span class="shrink-0 rounded-full px-2 py-1 text-[9px] ' + (item.status === 'scheduled' ? 'bg-cyan-950/60 text-cyan-200 border border-cyan-800/50' : item.status === 'publishing' ? 'bg-amber-950/60 text-amber-200 border border-amber-800/50' : 'bg-emerald-950/50 text-emerald-200 border border-emerald-800/40') + '">' + statusLabel + '</span></div>' +
         '<div class="text-[10px] text-slate-500">' + detail + '</div>' +
+        '<div class="text-[10px] text-cyan-200">' + statusDetail + '</div>' +
         '<div class="flex flex-wrap gap-2">' +
           '<button type="button" onclick="editPastExam(\'' + id + '\')" class="px-2.5 py-1.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">情報編集</button>' +
           '<button type="button" onclick="replacePastExamPdf(\'' + id + '\')" class="px-2.5 py-1.5 rounded-md bg-violet-900/40 border border-violet-700/40 text-violet-200 text-[10px]">PDF差し替え</button>' +
@@ -6097,6 +6102,9 @@ async function uploadPastExam() {
   const subject = document.getElementById('past-exam-subject')?.value.trim() || '';
   const year = document.getElementById('past-exam-year')?.value.trim() || '';
   const semester = document.getElementById('past-exam-semester')?.value.trim() || '';
+  const scheduledAtInput = document.getElementById('past-exam-scheduled-at');
+  const scheduledAtValue = scheduledAtInput?.value || '';
+  const scheduledAt = scheduledAtValue ? new Date(scheduledAtValue) : null;
   const fileInput = document.getElementById('past-exam-file');
   const file = fileInput?.files?.[0];
   const status = document.getElementById('past-exam-admin-status');
@@ -6113,11 +6121,16 @@ async function uploadPastExam() {
     if (status) status.textContent = 'PDFは20MB以下にしてください。';
     return;
   }
-  if (button) { button.disabled = true; button.textContent = '登録中...'; }
-  if (status) status.textContent = 'PDFを保存しています...';
+  if (scheduledAtValue && (!scheduledAt || !Number.isFinite(scheduledAt.getTime()) || scheduledAt.getTime() <= Date.now())) {
+    if (status) status.textContent = '公開予約日時は現在より後の日時を指定してください。';
+    return;
+  }
+  if (button) { button.disabled = true; button.textContent = scheduledAt ? '予約登録中...' : '登録中...'; }
+  if (status) status.textContent = scheduledAt ? 'PDFを保存し、公開予約を登録しています...' : 'PDFを保存しています...';
   try {
     const headers = getPastExamAdminHeaders();
     headers['Content-Type'] = 'application/pdf';
+    if (scheduledAt) headers['X-Scheduled-At'] = scheduledAt.toISOString();
     headers['X-Exam-Title'] = encodeURIComponent(title);
     headers['X-Exam-Subject'] = encodeURIComponent(subject);
     headers['X-Exam-Year'] = encodeURIComponent(year);
@@ -6125,9 +6138,11 @@ async function uploadPastExam() {
     const response = await fetch(getPastExamApiBase() + '/api/past-exams', { method: 'POST', headers, body: file });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) throw new Error(data.message || 'PDFの登録に失敗しました。');
-    ['past-exam-title','past-exam-subject','past-exam-year','past-exam-semester'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    ['past-exam-title','past-exam-subject','past-exam-year','past-exam-semester','past-exam-scheduled-at'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     if (fileInput) fileInput.value = '';
-    if (status) status.textContent = '登録しました。利用者の一覧にも反映されます。';
+    if (status) status.textContent = scheduledAt
+      ? '公開予約を登録しました。指定日時に公開し、LINE通知を送信します。'
+      : '登録しました。利用者の一覧にも反映され、LINE通知を送信しました。';
     await loadPastExamAdminList();
   } catch (error) {
     if (status) status.textContent = error.message;
