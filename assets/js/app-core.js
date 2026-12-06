@@ -5186,7 +5186,7 @@
     targetDbKey = `pathology_exercise_${isAutumn ? '2026_autumn' : '2026_spring'}_round${currentPathologyRound}`;
   
   } else {
-    targetDbKey = `pathology_${currentPathologyMode}_${isAutumn ? '2026_autumn' : '2026_spring'}`;
+    targetDbKey = `pathology_${currentPathologyMode}_${isAutumn ? '2026_autumn' : '2026_spring'}_round${currentPathologyRound}`;
   }
 
       } else if (currentSubject.id === 'pharmacology' && currentPharmacologyMode === 'nurse_national_6years') {
