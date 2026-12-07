@@ -5639,13 +5639,15 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
       bar.style.opacity = '1';
       bar.style.visibility = 'visible';
 
+      // Tailwindクラスの動的切り替えに依存せず、3段階の色を直接指定する。
+      // 特に初期の緑色がCSSの生成・優先順位で消える問題を防ぐ。
       bar.classList.remove('bg-rose-500', 'bg-amber-500', 'bg-emerald-500');
       if (percentage <= 16.6) {
-        bar.classList.add('bg-rose-500');
+        bar.style.backgroundColor = '#f43f5e';
       } else if (percentage <= 33.3) {
-        bar.classList.add('bg-amber-500');
+        bar.style.backgroundColor = '#f59e0b';
       } else {
-        bar.classList.add('bg-emerald-500');
+        bar.style.backgroundColor = '#10b981';
       }
     }
 
