@@ -214,7 +214,7 @@
       };
       const headers = { 'Content-Type': 'application/json' };
       if (lineSession) headers.Authorization = 'Bearer ' + lineSession;
-      fetch(NURSE_LINE_API_BASE_URL.replace(/\\/$/, '') + '/api/presence/event', {
+      fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/presence/event', {
         method: 'POST', headers, body: JSON.stringify(payload), keepalive: true, cache: 'no-store'
       }).then(response => {
         if (!response.ok) console.warn('[Nurse＋] 操作履歴の保存に失敗:', response.status);
