@@ -6016,9 +6016,11 @@ async function fetchPastExamFile(id, download) {
 }
 
 async function downloadPastExam(id) {
+  const item = nursePastExamItems.find(row => row.id === id);
+  if (!item) return;
+  if (item.showTeacherWarning && !window.confirm('現在の担当教員と異なります。閲覧しますか？')) return;
   try {
     const blob = await fetchPastExamFile(id, true);
-    const item = nursePastExamItems.find(row => row.id === id);
     const objectUrl = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = objectUrl;
@@ -6119,6 +6121,7 @@ function recordPastExamDownload() {}
 async function previewPastExam(id) {
   const item = nursePastExamItems.find(row => row.id === id);
   if (!item) return;
+  if (item.showTeacherWarning && !window.confirm('現在の担当教員と異なります。閲覧しますか？')) return;
   const opened = window.open('about:blank', '_blank');
   try {
     const blob = await fetchPastExamFile(id, false);
@@ -6231,10 +6234,13 @@ async function uploadPastExam() {
     headers['X-Exam-Subject'] = encodeURIComponent(subject);
     headers['X-Exam-Year'] = encodeURIComponent(year);
     headers['X-Exam-Semester'] = encodeURIComponent(semester);
+    headers['X-Show-Teacher-Warning'] = document.getElementById('past-exam-show-teacher-warning')?.checked ? 'true' : 'false';
     const response = await fetch(getPastExamApiBase() + '/api/past-exams', { method: 'POST', headers, body: file });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) throw new Error(data.message || 'PDFの登録に失敗しました。');
     ['past-exam-title','past-exam-subject','past-exam-year','past-exam-semester','past-exam-scheduled-at'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    const warningCheckbox = document.getElementById('past-exam-show-teacher-warning');
+    if (warningCheckbox) warningCheckbox.checked = false;
     if (fileInput) fileInput.value = '';
     if (status) status.textContent = scheduledAt
       ? '公開予約を登録しました。指定日時に公開し、LINE通知を送信します。'
