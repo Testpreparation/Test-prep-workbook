@@ -5922,6 +5922,60 @@ function getPastExamApiBase() {
 let pastExamAuthToken = sessionStorage.getItem('nurse_past_exam_token') || '';
 let pastExamAuthExpiresAt = Number(sessionStorage.getItem('nurse_past_exam_expires_at') || 0);
 
+function showPastExamStudentNumberDialog() {
+  return new Promise((resolve) => {
+    const overlay = document.createElement('div');
+    overlay.id = 'np-past-exam-auth-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.42);';
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', 'np-past-exam-auth-title');
+    dialog.style.cssText = 'box-sizing:border-box;width:min(100%,340px);padding:22px 20px 16px;border-radius:12px;background:#fff;color:#202124;box-shadow:0 8px 28px rgba(0,0,0,.24);font-family:Arial,sans-serif;';
+    const title = document.createElement('div');
+    title.id = 'np-past-exam-auth-title';
+    title.textContent = '学籍番号を入力してください。';
+    title.style.cssText = 'font-size:16px;line-height:1.5;margin-bottom:18px;color:#202124;';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.autocomplete = 'off';
+    input.setAttribute('aria-label', '学籍番号');
+    input.style.cssText = 'box-sizing:border-box;width:100%;height:38px;padding:6px 8px;border:0;border-bottom:2px solid #777;border-radius:0;background:transparent;color:#202124;font-size:16px;outline:none;';
+    const actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;justify-content:flex-end;gap:8px;margin-top:22px;';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = 'キャンセル';
+    cancel.style.cssText = 'min-width:76px;padding:9px 12px;border:0;border-radius:6px;background:transparent;color:#5f6368;font-size:14px;font-weight:600;';
+    const submit = document.createElement('button');
+    submit.type = 'button';
+    submit.textContent = 'OK';
+    submit.style.cssText = 'min-width:56px;padding:9px 14px;border:0;border-radius:6px;background:#1a73e8;color:#fff;font-size:14px;font-weight:600;';
+    actions.append(cancel, submit);
+    dialog.append(title, input, actions);
+    overlay.appendChild(dialog);
+    document.body.appendChild(overlay);
+    let finished = false;
+    const finish = (value) => {
+      if (finished) return;
+      finished = true;
+      overlay.remove();
+      resolve(value);
+    };
+    cancel.addEventListener('click', () => finish(null));
+    submit.addEventListener('click', () => finish(input.value));
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') { event.preventDefault(); finish(input.value); }
+      if (event.key === 'Escape') { event.preventDefault(); finish(null); }
+    });
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) finish(null);
+    });
+    requestAnimationFrame(() => input.focus());
+  });
+}
+
 async function ensurePastExamAuthenticated() {
   if (pastExamAuthToken && pastExamAuthExpiresAt > Date.now() + 30000) return pastExamAuthToken;
   pastExamAuthToken = '';
@@ -5929,7 +5983,7 @@ async function ensurePastExamAuthenticated() {
   sessionStorage.removeItem('nurse_past_exam_token');
   sessionStorage.removeItem('nurse_past_exam_expires_at');
 
-  const studentNumber = window.prompt('学籍番号を入力してください。');
+  const studentNumber = await showPastExamStudentNumberDialog();
   if (studentNumber === null) throw new Error('認証をキャンセルしました。');
   const response = await fetch(getPastExamApiBase() + '/api/past-exams/auth', {
     method: 'POST',
