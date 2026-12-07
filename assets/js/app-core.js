@@ -4183,6 +4183,7 @@
       const click=button.getAttribute('onclick')||'';
       const semester=currentSemester==='2026_autumn'?'2026_autumn':'2026_spring';
       const modeFrom=(fn)=>{const m=click.match(new RegExp(fn+"\\('([^']+)'\\)"));return m?m[1]:'';};
+      if(click.includes('selectConstitutionMode(')){const m=modeFrom('selectConstitutionMode');return [`constitution_${m}_2026_autumn`];}
       if(click.includes("selectAnatomyFormat('choice')")) return ['anatomy_quiz_2026_autumn'];
       if(click.includes("selectAnatomyFormat('written')")) return ['anatomy_quiz_2026_autumn_written'];
       if(click.includes("selectBiochemistryFormat('choice')")) return currentSemester === '2026_autumn' ? ['biochemistry_2026_autumn'] : ['biochemistry'];
