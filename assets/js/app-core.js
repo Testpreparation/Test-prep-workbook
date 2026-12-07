@@ -6256,51 +6256,33 @@ async function uploadPastExam() {
 async function editPastExam(id) {
   const item = nursePastExamItems.find(row => row.id === id);
   if (!item) return;
-  const previous = document.getElementById('nurse-plus-past-exam-edit-modal');
+  const title = prompt('過去問タイトル', item.title || '');
+  if (title === null) return;
+  const subject = prompt('科目名', item.subject || '');
+  if (subject === null) return;
+  const year = prompt('年度', item.year || '');
+  if (year === null) return;
+  const semester = prompt('学期', item.semester || '');
+  if (semester === null) return;
+
+  const previous = document.getElementById('nurse-plus-past-exam-warning-setting');
   if (previous) previous.remove();
   const overlay = document.createElement('div');
-  overlay.id = 'nurse-plus-past-exam-edit-modal';
-  overlay.className = 'fixed inset-0 z-[99990] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4';
+  overlay.id = 'nurse-plus-past-exam-warning-setting';
+  overlay.className = 'fixed inset-0 z-[99990] flex items-center justify-center bg-slate-950/80 p-4';
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
-  const card = document.createElement('div');
-  card.className = 'w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-3';
-  const heading = document.createElement('h2');
-  heading.className = 'text-sm font-semibold text-slate-100';
-  heading.textContent = '過去問情報編集';
-  card.appendChild(heading);
-  const fields = [
-    ['title', '過去問タイトル', item.title],
-    ['subject', '科目名', item.subject],
-    ['year', '年度', item.year],
-    ['semester', '学期', item.semester]
-  ];
-  const inputs = {};
-  fields.forEach(([key, labelText, value]) => {
-    const wrap = document.createElement('label');
-    wrap.className = 'block space-y-1';
-    const label = document.createElement('span');
-    label.className = 'block text-[10px] text-slate-400';
-    label.textContent = labelText;
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.value = value || '';
-    input.className = 'w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100';
-    input.setAttribute('aria-label', labelText);
-    inputs[key] = input;
-    wrap.append(label, input);
-    card.appendChild(wrap);
-  });
-  const warningLabel = document.createElement('label');
-  warningLabel.className = 'flex items-center gap-2 text-[11px] text-slate-300 pt-1';
-  const warningCheckbox = document.createElement('input');
-  warningCheckbox.type = 'checkbox';
-  warningCheckbox.className = 'accent-amber-500';
-  warningCheckbox.checked = item.showTeacherWarning === true;
-  warningLabel.append(warningCheckbox, document.createTextNode('選択時に担当教員の注意を表示する'));
-  card.appendChild(warningLabel);
+  const panel = document.createElement('div');
+  panel.className = 'w-full max-w-sm rounded-xl border border-slate-700 bg-slate-900 p-4 space-y-4';
+  const label = document.createElement('label');
+  label.className = 'flex items-center gap-2 text-sm text-slate-200';
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.className = 'accent-amber-500';
+  checkbox.checked = item.showTeacherWarning === true;
+  label.append(checkbox, document.createTextNode('選択時に担当教員の注意を表示する'));
   const actions = document.createElement('div');
-  actions.className = 'flex justify-end gap-2 pt-2';
+  actions.className = 'flex justify-end gap-2';
   const cancel = document.createElement('button');
   cancel.type = 'button';
   cancel.className = 'px-3 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs';
@@ -6311,22 +6293,21 @@ async function editPastExam(id) {
   save.className = 'px-3 py-2 rounded-lg bg-cyan-700 text-white text-xs';
   save.textContent = '保存';
   save.addEventListener('click', async () => {
-    const title = inputs.title.value.trim();
-    const subject = inputs.subject.value.trim();
-    const year = inputs.year.value.trim();
-    const semester = inputs.semester.value.trim();
-    if (!title || !subject || !year || !semester) {
-      alert('タイトル・科目・年度・学期をすべて入力してください。');
-      return;
-    }
     save.disabled = true;
     save.textContent = '保存中...';
     try {
       const headers = getPastExamAdminHeaders();
       headers['Content-Type'] = 'application/json';
       const response = await fetch(getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id), {
-        method: 'PATCH', headers,
-        body: JSON.stringify({ title, subject, year, semester, showTeacherWarning: warningCheckbox.checked })
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({
+          title: title.trim(),
+          subject: subject.trim(),
+          year: year.trim(),
+          semester: semester.trim(),
+          showTeacherWarning: checkbox.checked
+        })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success) throw new Error(data.message || '情報を更新できませんでした。');
@@ -6339,13 +6320,13 @@ async function editPastExam(id) {
     }
   });
   actions.append(cancel, save);
-  card.appendChild(actions);
-  overlay.addEventListener('click', event => { if (event.target === overlay) overlay.remove(); });
-  overlay.appendChild(card);
+  panel.append(label, actions);
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay) overlay.remove();
+  });
+  overlay.appendChild(panel);
   document.body.appendChild(overlay);
-  inputs.title.focus();
 }
-
 function replacePastExamPdf(id) {
   const picker = document.createElement('input');
   picker.type = 'file';
