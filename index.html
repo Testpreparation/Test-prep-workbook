@@ -1375,6 +1375,7 @@
             <input id="past-exam-year" type="text" maxlength="20" placeholder="年度（例：2026年度）" class="min-w-0 w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-xs focus:outline-none focus:border-amber-500">
           </div>
           <input id="past-exam-semester" type="text" maxlength="30" placeholder="学期（例：前期・後期・通年）" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-xs focus:outline-none focus:border-amber-500">
+          <label class="flex items-center gap-2 text-[11px] text-slate-300"><input id="past-exam-show-teacher-warning" type="checkbox" class="accent-amber-500">選択時に担当教員の注意を表示する</label>
           <input id="past-exam-file" type="file" accept="application/pdf,.pdf" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-amber-500/15 file:text-amber-300 hover:file:bg-amber-500/25 cursor-pointer">
           <div class="space-y-1.5 rounded-lg border border-slate-800 bg-slate-950/70 p-3">
             <label for="past-exam-scheduled-at" class="block text-[11px] font-medium text-slate-200">公開予約日時（任意）</label>
@@ -1734,7 +1735,7 @@
     </div>
   </div>
 
-  <script id="${s.id}" src="./assets/js/app-core.js?v=20261207-past-exam-auth-dialog-1" defer></script>
+  <script id="${s.id}" src="./assets/js/app-core.js?v=20261207-past-exam-teacher-warning-1" defer></script>
   <script id="nurse-plus-multiplayer-race" src="./assets/js/multiplayer-race.js?v=20261206-drawer-1" defer></script>
 
   <!-- LINE連携：Render側から戻された表示名を保存（識別・認証の根拠にはしない） -->
