@@ -6187,7 +6187,6 @@ async function loadPastExamAdminList() {
         '<div class="text-[10px] text-cyan-200">' + statusDetail + '</div>' +
         '<div class="flex flex-wrap gap-2">' +
           '<button type="button" onclick="editPastExam(\'' + id + '\')" class="px-2.5 py-1.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">情報編集</button>' +
-          '<button type="button" onclick="togglePastExamTeacherWarning(\'' + id + '\')" class="px-2.5 py-1.5 rounded-md ' + (item.showTeacherWarning ? 'bg-amber-900/40 border border-amber-700/40 text-amber-200' : 'bg-slate-800 text-slate-400') + ' text-[10px]">注意表示：' + (item.showTeacherWarning ? 'ON' : 'OFF') + '</button>' +
           '<button type="button" onclick="replacePastExamPdf(\'' + id + '\')" class="px-2.5 py-1.5 rounded-md bg-violet-900/40 border border-violet-700/40 text-violet-200 text-[10px]">PDF差し替え</button>' +
           '<button type="button" onclick="deletePastExam(\'' + id + '\')" class="px-2.5 py-1.5 rounded-md bg-rose-950/40 border border-rose-800/40 text-rose-300 text-[10px]">削除</button>' +
         '</div></div>';
@@ -6254,44 +6253,97 @@ async function uploadPastExam() {
   }
 }
 
-async function togglePastExamTeacherWarning(id) {
-  const item = nursePastExamItems.find(row => row.id === id);
-  if (!item) return;
-  const nextValue = item.showTeacherWarning !== true;
-  if (!confirm('「' + (item.title || 'この過去問') + '」の閲覧時の担当教員注意を' + (nextValue ? '表示' : '非表示') + 'にしますか？')) return;
-  try {
-    const headers = getPastExamAdminHeaders();
-    headers['Content-Type'] = 'application/json';
-    const response = await fetch(getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id), {
-      method: 'PATCH', headers, body: JSON.stringify({ showTeacherWarning: nextValue })
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.success) throw new Error(data.message || '注意設定を更新できませんでした。');
-    await loadPastExamAdminList();
-  } catch (error) { alert(error.message); }
-}
-
 async function editPastExam(id) {
   const item = nursePastExamItems.find(row => row.id === id);
   if (!item) return;
-  const title = prompt('過去問タイトル', item.title || '');
-  if (title === null) return;
-  const subject = prompt('科目名', item.subject || '');
-  if (subject === null) return;
-  const year = prompt('年度', item.year || '');
-  if (year === null) return;
-  const semester = prompt('学期', item.semester || '');
-  if (semester === null) return;
-  try {
-    const headers = getPastExamAdminHeaders();
-    headers['Content-Type'] = 'application/json';
-    const response = await fetch(getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id), {
-      method: 'PATCH', headers, body: JSON.stringify({ title, subject, year, semester })
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.success) throw new Error(data.message || '情報を更新できませんでした。');
-    await loadPastExamAdminList();
-  } catch (error) { alert(error.message); }
+  const previous = document.getElementById('nurse-plus-past-exam-edit-modal');
+  if (previous) previous.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'nurse-plus-past-exam-edit-modal';
+  overlay.className = 'fixed inset-0 z-[99990] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  const card = document.createElement('div');
+  card.className = 'w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl space-y-3';
+  const heading = document.createElement('h2');
+  heading.className = 'text-sm font-semibold text-slate-100';
+  heading.textContent = '過去問情報編集';
+  card.appendChild(heading);
+  const fields = [
+    ['title', '過去問タイトル', item.title],
+    ['subject', '科目名', item.subject],
+    ['year', '年度', item.year],
+    ['semester', '学期', item.semester]
+  ];
+  const inputs = {};
+  fields.forEach(([key, labelText, value]) => {
+    const wrap = document.createElement('label');
+    wrap.className = 'block space-y-1';
+    const label = document.createElement('span');
+    label.className = 'block text-[10px] text-slate-400';
+    label.textContent = labelText;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = value || '';
+    input.className = 'w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100';
+    input.setAttribute('aria-label', labelText);
+    inputs[key] = input;
+    wrap.append(label, input);
+    card.appendChild(wrap);
+  });
+  const warningLabel = document.createElement('label');
+  warningLabel.className = 'flex items-center gap-2 text-[11px] text-slate-300 pt-1';
+  const warningCheckbox = document.createElement('input');
+  warningCheckbox.type = 'checkbox';
+  warningCheckbox.className = 'accent-amber-500';
+  warningCheckbox.checked = item.showTeacherWarning === true;
+  warningLabel.append(warningCheckbox, document.createTextNode('選択時に担当教員の注意を表示する'));
+  card.appendChild(warningLabel);
+  const actions = document.createElement('div');
+  actions.className = 'flex justify-end gap-2 pt-2';
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'px-3 py-2 rounded-lg bg-slate-800 text-slate-300 text-xs';
+  cancel.textContent = 'キャンセル';
+  cancel.addEventListener('click', () => overlay.remove());
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.className = 'px-3 py-2 rounded-lg bg-cyan-700 text-white text-xs';
+  save.textContent = '保存';
+  save.addEventListener('click', async () => {
+    const title = inputs.title.value.trim();
+    const subject = inputs.subject.value.trim();
+    const year = inputs.year.value.trim();
+    const semester = inputs.semester.value.trim();
+    if (!title || !subject || !year || !semester) {
+      alert('タイトル・科目・年度・学期をすべて入力してください。');
+      return;
+    }
+    save.disabled = true;
+    save.textContent = '保存中...';
+    try {
+      const headers = getPastExamAdminHeaders();
+      headers['Content-Type'] = 'application/json';
+      const response = await fetch(getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id), {
+        method: 'PATCH', headers,
+        body: JSON.stringify({ title, subject, year, semester, showTeacherWarning: warningCheckbox.checked })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.message || '情報を更新できませんでした。');
+      overlay.remove();
+      await loadPastExamAdminList();
+    } catch (error) {
+      alert(error.message);
+      save.disabled = false;
+      save.textContent = '保存';
+    }
+  });
+  actions.append(cancel, save);
+  card.appendChild(actions);
+  overlay.addEventListener('click', event => { if (event.target === overlay) overlay.remove(); });
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
+  inputs.title.focus();
 }
 
 function replacePastExamPdf(id) {
