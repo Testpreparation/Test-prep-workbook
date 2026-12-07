@@ -5575,16 +5575,25 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
     function updateTimerBarUI() {
       const bar = document.getElementById('quiz-timer-bar');
       if (!bar) return;
-     
-      const percentage = Math.max(0, (timeLeft / QUIZ_LIMIT_TIME) * 100);
-      bar.style.width = `${percentage}%`;
 
+      const limit = Math.max(0, Number(QUIZ_LIMIT_TIME) || 0);
+      const percentage = limit > 0
+        ? Math.min(100, Math.max(0, (timeLeft / limit) * 100))
+        : 0;
+
+      // 100%幅のバーを横方向に縮小し、幅計算による描画の乱れを防ぐ。
+      bar.style.width = '100%';
+      bar.style.display = 'block';
+      bar.style.transformOrigin = 'left center';
+      bar.style.transform = 'scaleX(' + (percentage / 100) + ')';
+
+      bar.classList.remove('bg-rose-500', 'bg-amber-500', 'bg-emerald-500');
       if (percentage <= 16.6) {
-        bar.className = "h-full bg-rose-500 transition-all duration-100 ease-linear";
+        bar.classList.add('bg-rose-500');
       } else if (percentage <= 33.3) {
-        bar.className = "h-full bg-amber-500 transition-all duration-100 ease-linear";
+        bar.classList.add('bg-amber-500');
       } else {
-        bar.className = "h-full bg-emerald-500 transition-all duration-100 ease-linear";
+        bar.classList.add('bg-emerald-500');
       }
     }
 
