@@ -1008,7 +1008,7 @@
       { id: "nutrition", name: "栄養学", code: "NUT", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null },
       { id: "pathology", name: "病理学", code: "PAT", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null },
       { id: "medical_welfare", name: "医療福祉概論", code: "MWL", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null },
-      { id: "constitution", name: "日本国憲法", code: "CON", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null },
+      { id: "constitution", name: "日本国憲法", code: "CON", visible: true, flashcardVisible: true, semesterSetting: "autumn", status: "available", isFixed: false, hasRounds: false, fixedCount: null },
       { id: "pharmacology", name: "薬理学", code: "PHA", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null },
       { id: "statistics", name: "統計学", code: "STA", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null },
       { id: "nursing_method_3", name: "看護学方法論Ⅲ", code: "NUR Ⅲ", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null },
@@ -1031,6 +1031,7 @@
     let currentAnatomyMode = 'basic';
     let currentAnatomyFormat = 'choice';
     let currentPublicHealthMode = 'exercise';
+    let currentConstitutionMode = 'past';
     let currentPHNMode = 'basic';
     let currentNursingMode = 'rounds';
     let currentPharmacologyMode = 'exercise';
@@ -3975,6 +3976,7 @@
       currentPHNMode = context.phnMode || currentPHNMode;
       currentPharmacologyMode = context.pharmacologyMode || currentPharmacologyMode;
       currentNursingMethod3Mode = context.nursingMethod3Mode || currentNursingMethod3Mode;
+      currentConstitutionMode = context.constitutionMode || currentConstitutionMode;
       activeQuestions = group.map(item => JSON.parse(JSON.stringify(item.question)));
       currentQIndex = 0;
       score = 0;
@@ -3993,6 +3995,7 @@
 
       const screenStages = [
         ['screen-semester-select', '学期選択'],
+        ['screen-constitution-mode-select', 'モード選択'],
         ['screen-physiology-mode-select', 'モード選択'],
         ['screen-anatomy-mode-select', 'モード選択'],
         ['screen-publichealth-mode-select', 'モード選択'],
@@ -4087,6 +4090,7 @@
       if (dataAnalysis) dataAnalysis.classList.add('hidden');
       document.getElementById('screen-subjects').classList.add('hidden');
       document.getElementById('screen-semester-select').classList.add('hidden');
+      document.getElementById('screen-constitution-mode-select').classList.add('hidden');
       document.getElementById('screen-physiology-mode-select').classList.add('hidden');
       document.getElementById('screen-anatomy-mode-select').classList.add('hidden');
       document.getElementById('screen-publichealth-mode-select').classList.add('hidden');
@@ -4150,7 +4154,7 @@
         pathology:['pathology',...Object.keys(db).filter(k=>/^pathology_(range|exercise|quiz|practice)_/.test(k))],
         pharmacology:['pharmacology','pharmacology_past_2026_spring','pharmacology_exercise_2026_spring','pharmacology_past_2026_autumn','pharmacology_exercise_2026_autumn','pharmacology_nurse_national_6years'],
         nursing_method_3:['nursing_method_3',...Object.keys(db).filter(k=>/^nursing_method_3_(practice|quiz|exercise)_2026_(spring|autumn)$/.test(k))],
-        nursing_method_4:['nursing_method_4'], medical_welfare:['medical_welfare'], constitution:['constitution'], statistics:['statistics']
+        nursing_method_4:['nursing_method_4'], medical_welfare:['medical_welfare'], constitution:['constitution_past_2026_autumn','constitution_exercise_2026_autumn'], statistics:['statistics']
       };
       return exact[subjectId] || [subjectId];
     }
@@ -4366,7 +4370,7 @@
       const springBtn = document.getElementById('semester-spring-btn');
       const autumnBtn = document.getElementById('semester-autumn-btn');
 
-      const setting = currentSubject.semesterSetting || 'all';
+      const setting = currentSubject.id === 'constitution' ? 'autumn' : (currentSubject.semesterSetting || 'all');
 
       if (setting === 'spring') {
         springBtn.classList.remove('hidden');
@@ -4381,9 +4385,12 @@
     }
 
     function selectSemester(semester) {
+      if (currentSubject?.id === 'constitution' && semester !== '2026_autumn') return;
       currentSemester = semester;
 
-      if (currentSubject.id === 'physiology' || currentSubject.hasPhysiologyModes) {
+      if (currentSubject.id === 'constitution') {
+        showConstitutionModeSelectionScreen();
+      } else if (currentSubject.id === 'physiology' || currentSubject.hasPhysiologyModes) {
         showPhysiologyModeSelectionScreen();
       } else if (currentSubject.id === 'anatomy' || currentSubject.hasAnatomyModes) {
         showAnatomyModeSelectionScreen();
@@ -4409,6 +4416,18 @@
         currentRound = null;
         showStartScreen();
       }
+    }
+
+    function showConstitutionModeSelectionScreen() {
+      hideAllScreens();
+      document.getElementById('screen-constitution-mode-select').classList.remove('hidden');
+      updateStudyBreadcrumb();
+      npRefreshQuizStars();
+    }
+
+    function selectConstitutionMode(mode) {
+      currentConstitutionMode = mode === 'exercise' ? 'exercise' : 'past';
+      showStartScreen();
     }
 
     function showBiochemistryFormatSelectionScreen() {
@@ -4722,7 +4741,15 @@
       const countContainer = document.getElementById('count-selector-container');
       const backBtn = document.getElementById('start-back-btn');
 
-      if (currentSubject.id === 'biochemistry' || currentSubject.hasBiochemistryFormats) {
+      if (currentSubject.id === 'constitution') {
+        backBtn.onclick = () => showConstitutionModeSelectionScreen();
+        const modeTitle = currentConstitutionMode === 'past' ? '過去問' : '演習問題';
+        titleEl.textContent = `${currentSubject.name} - ${modeTitle}`;
+        headingEl.textContent = `${currentSubject.name}（${modeTitle}）`;
+        descEl.textContent = `日本国憲法の${modeTitle}が出題されます。`;
+        countContainer.classList.add('hidden');
+
+      } else if (currentSubject.id === 'biochemistry' || currentSubject.hasBiochemistryFormats) {
         backBtn.onclick = () => showBiochemistryFormatSelectionScreen();
         const fmtTitle = currentBiochemistryFormat === 'keyboard' ? '記述式' : (currentBiochemistryFormat === 'fill' ? '穴埋式' : '選択式');
         titleEl.textContent = `${currentSubject.name} - ${fmtTitle}`;
@@ -4872,7 +4899,9 @@
       if (currentSemester) {
         modeSuffix += `_${currentSemester}`;
       }
-      if (currentSubject.id === 'biochemistry' || currentSubject.hasBiochemistryFormats) {
+      if (currentSubject.id === 'constitution') {
+        modeSuffix += `_${currentConstitutionMode}`;
+      } else if (currentSubject.id === 'biochemistry' || currentSubject.hasBiochemistryFormats) {
         modeSuffix += `_${currentBiochemistryFormat}`;
       } else if (currentSubject.id === 'physiology' || currentSubject.hasPhysiologyModes) {
         modeSuffix += `_${currentPhysiologyMode}`;
@@ -4932,7 +4961,8 @@
 
     function getQuestionReviewContext() {
       let modeLabel = '通常';
-      if (currentSubject.id === 'biochemistry') modeLabel = currentBiochemistryFormat === 'fill' ? '穴埋め式' : currentBiochemistryFormat === 'keyboard' ? '記述式' : '選択式';
+      if (currentSubject.id === 'constitution') modeLabel = currentConstitutionMode === 'past' ? '過去問' : '演習問題';
+      else if (currentSubject.id === 'biochemistry') modeLabel = currentBiochemistryFormat === 'fill' ? '穴埋め式' : currentBiochemistryFormat === 'keyboard' ? '記述式' : '選択式';
       else if (currentSubject.id === 'physiology' || currentSubject.hasPhysiologyModes) modeLabel = currentPhysiologyMode === 'quiz' ? '小テスト' : '過去問';
       else if (currentSubject.id === 'anatomy' || currentSubject.hasAnatomyModes) modeLabel = currentAnatomyMode === 'applied' ? '応用問題' : '練習問題';
       else if (currentSubject.id === 'public_health' || currentSubject.hasPublicHealthModes) modeLabel = ({past:'過去問',exercise:'演習問題',national:'模擬国家試験'})[currentPublicHealthMode] || '演習';
@@ -4955,7 +4985,8 @@
         publicHealthMode: currentPublicHealthMode,
         phnMode: currentPHNMode,
         pharmacologyMode: currentPharmacologyMode,
-        nursingMethod3Mode: currentNursingMethod3Mode
+        nursingMethod3Mode: currentNursingMethod3Mode,
+        constitutionMode: currentConstitutionMode
       };
     }
 
@@ -5185,6 +5216,18 @@
         }
       }
 
+      if (currentSubject.id === 'constitution' && isAutumn) {
+        const getter = currentConstitutionMode === 'past'
+          ? 'getConstitutionPastQuestionsAutumn'
+          : 'getConstitutionExerciseQuestionsAutumn';
+        if (typeof window[getter] === 'function') {
+          const questions = window[getter]();
+          if (Array.isArray(questions)) {
+            window.QUIZ_DB[`constitution_${currentConstitutionMode}_2026_autumn`] = questions;
+          }
+        }
+      }
+
       if (currentSubject.id === 'public_health') {
         const modeSuffix = currentPublicHealthMode.charAt(0).toUpperCase() + currentPublicHealthMode.slice(1);
         const fnName = isAutumn ? `getPublicHealth${modeSuffix}QuestionsAutumn` : `getPublicHealth${modeSuffix}Questions`;
@@ -5255,7 +5298,9 @@
 
      
       let targetDbKey = currentSubject.id;
-      if (currentSubject.id === 'anatomy') {
+      if (currentSubject.id === 'constitution') {
+        targetDbKey = `constitution_${currentConstitutionMode}_2026_autumn`;
+      } else if (currentSubject.id === 'anatomy') {
         targetDbKey = isAutumn
           ? `anatomy_${currentAnatomyMode}_2026_autumn${currentAnatomyFormat === 'written' ? '_written' : ''}`
           : (currentAnatomyMode === 'practice' || currentAnatomyMode === 'applied' ? 'anatomy_applied' : 'anatomy');
@@ -5813,7 +5858,9 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
       if (currentSemester) {
         modeSuffix += `_${currentSemester}`;
       }
-      if (currentSubject.id === 'biochemistry' || currentSubject.hasBiochemistryFormats) {
+      if (currentSubject.id === 'constitution') {
+        modeSuffix += `_${currentConstitutionMode}`;
+      } else if (currentSubject.id === 'biochemistry' || currentSubject.hasBiochemistryFormats) {
         modeSuffix += `_${currentBiochemistryFormat}`;
       } else if (currentSubject.id === 'physiology' || currentSubject.hasPhysiologyModes) {
         modeSuffix += `_${currentPhysiologyMode}`;
@@ -5901,7 +5948,8 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
       }
 
       let conditionMode = 'all';
-      if (currentSubject.id === 'biochemistry' || currentSubject.hasBiochemistryFormats) conditionMode = `biochemistry_${currentBiochemistryFormat}`;
+      if (currentSubject.id === 'constitution') conditionMode = currentConstitutionMode;
+      else if (currentSubject.id === 'biochemistry' || currentSubject.hasBiochemistryFormats) conditionMode = `biochemistry_${currentBiochemistryFormat}`;
       else if (currentSubject.id === 'physiology' || currentSubject.hasPhysiologyModes) conditionMode = currentPhysiologyMode;
       else if (currentSubject.id === 'anatomy' || currentSubject.hasAnatomyModes) conditionMode = currentAnatomyMode;
       else if (currentSubject.id === 'public_health' || currentSubject.hasPublicHealthModes) conditionMode = currentPublicHealthMode;
