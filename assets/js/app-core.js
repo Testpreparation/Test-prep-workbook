@@ -154,14 +154,20 @@
         const lineName = v.lineName ? escapeVisitorHistoryText(v.lineName) : '';
         const deviceName = escapeVisitorHistoryText(v.deviceName || '不明な端末');
         const visitorId = escapeVisitorHistoryText(v.visitorId || '');
-        const downloadTitle = v.eventType === 'past_exam_download'
-          ? escapeVisitorHistoryText(v.examTitle || '過去問')
-          : '';
-        const downloadDetail = downloadTitle
-          ? `<div class="text-[9px] text-violet-300 truncate">ダウンロード：${downloadTitle}${v.examSubject ? ' ・ ' + escapeVisitorHistoryText(v.examSubject) : ''}</div>`
-          : '';
+        let eventDetail = '';
+        if (v.eventType === 'past_exam_download') {
+          const title = escapeVisitorHistoryText(v.examTitle || '過去問');
+          eventDetail = `<div class="text-[9px] text-violet-300 truncate">ダウンロード：${title}${v.examSubject ? ' ・ ' + escapeVisitorHistoryText(v.examSubject) : ''}</div>`;
+        } else if (v.eventType === 'subject_select') {
+          eventDetail = `<div class="text-[9px] text-sky-300 truncate">科目選択：${escapeVisitorHistoryText(v.subjectName || '科目')}</div>`;
+        } else if (v.eventType === 'quiz_complete') {
+          const subject = escapeVisitorHistoryText(v.subjectName || '科目');
+          const result = Number.isFinite(Number(v.score)) && Number.isFinite(Number(v.total))
+            ? `（${Number(v.total)}問中${Number(v.score)}問正解）` : '';
+          eventDetail = `<div class="text-[9px] text-emerald-300 truncate">演習完了：${subject}${result}</div>`;
+        }
         return `<div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-          <div class="min-w-0"><div class="text-[11px] text-slate-200 truncate">${lineName || deviceName}</div>${lineName ? `<div class="text-[9px] text-slate-500 truncate">${deviceName}</div>` : ''}${downloadDetail}<div class="text-[9px] text-slate-600 font-mono truncate">${visitorId}</div></div>
+          <div class="min-w-0"><div class="text-[11px] text-slate-200 truncate">${lineName || deviceName}</div>${lineName ? `<div class="text-[9px] text-slate-500 truncate">${deviceName}</div>` : ''}${eventDetail}<div class="text-[9px] text-slate-600 font-mono truncate">${visitorId}</div></div>
           <div class="text-[9px] text-slate-500 whitespace-nowrap">${time}</div>
         </div>`;
       }).join('');
@@ -195,6 +201,26 @@
         console.warn('[Nurse＋] 閲覧状況の取得に失敗:', error);
       }
     }
+    function recordPresenceEvent(eventType, details = {}) {
+      const lineSession = localStorage.getItem('nurse_line_user_session') || '';
+      const payload = {
+        visitorId: myPlayerId,
+        eventType,
+        subjectId: String(details.subjectId || '').slice(0, 80),
+        subjectName: String(details.subjectName || '').slice(0, 100),
+        semester: String(details.semester || '').slice(0, 30),
+        score: Number.isFinite(Number(details.score)) ? Number(details.score) : null,
+        total: Number.isFinite(Number(details.total)) ? Number(details.total) : null
+      };
+      const headers = { 'Content-Type': 'application/json' };
+      if (lineSession) headers.Authorization = 'Bearer ' + lineSession;
+      fetch(NURSE_LINE_API_BASE_URL.replace(/\\/$/, '') + '/api/presence/event', {
+        method: 'POST', headers, body: JSON.stringify(payload), keepalive: true, cache: 'no-store'
+      }).then(response => {
+        if (!response.ok) console.warn('[Nurse＋] 操作履歴の保存に失敗:', response.status);
+      }).catch(error => console.warn('[Nurse＋] 操作履歴を送信できませんでした:', error));
+    }
+
     function initVisitorTracking() {
       const lineSession = localStorage.getItem('nurse_line_user_session') || '';
       const requestHeaders = { 'Content-Type': 'application/json' };
@@ -4321,6 +4347,10 @@
       currentSubject = subjects.find(s => s.id === subjectId);
       if (!currentSubject || currentSubject.status === 'preparing') return;
 
+      recordPresenceEvent('subject_select', {
+        subjectId: currentSubject.id,
+        subjectName: currentSubject.name
+      });
       showSemesterSelectionScreen();
     }
 
@@ -5760,6 +5790,16 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
 
       const total = activeQuestions.length;
       const accRate = total > 0 ? Math.round((score / total) * 100) : 0;
+
+      if (currentSubject) {
+        recordPresenceEvent('quiz_complete', {
+          subjectId: currentSubject.id,
+          subjectName: currentSubject.name,
+          semester: currentSemester,
+          score,
+          total
+        });
+      }
 
       document.getElementById('result-score-title').textContent = `全${total}問中 ${score}問正解`;
       // 正答率のカウントアップが完了するまで、結果コメント・演出・効果音の発表を待つ。
