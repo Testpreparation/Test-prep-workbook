@@ -4487,6 +4487,65 @@
       showStartScreen();
     }
 
+    const publicHealthPeopleEntries = [
+      ['エドウィン・チャドウィック','衛生状態に関する報告書を著し、疾病予防は社会の責任と主張'],
+      ['ジョン・スノウ','コレラ流行を調査し、疫学の父と呼ばれる'],
+      ['ウィンスロー','公衆衛生の定義を示した'],
+      ['ジェフリー・ローズ','ポピュレーション・アプローチを提唱'],
+      ['ロベルト・コッホ','結核菌・コレラ菌の発見、コッホの条件'],
+      ['ルイ・パスツール','病原体説・実験医学の発展に貢献'],
+      ['ナイチンゲール','換気や療養環境の改善を重視'],
+      ['マックス・フォン・ペッテンコーフェル','衛生学の創始者'],
+      ['ルドルフ・フィルヒョウ','社会医学を提唱し、衛生・都市環境の改善に尽力'],
+      ['ヨハン・ペーター・フランク','「完全なる医学的警察制度」を論述'],
+      ['アントニ・ファン・レーウェンフック','顕微鏡で微生物を観察'],
+      ['アンドレアス・ヴェサリウス','『ファブリカ（人体構造論）』を著した'],
+      ['アレクサンダー・フレミング','1928年にペニシリンを発見'],
+      ['コロンブス','欧州と南北アメリカの交流に関わった探検家'],
+      ['カリコ／ワイスマン','mRNAワクチンの開発に貢献'],
+      ['ヴィルヘルム・レントゲン','X線を発見'],
+      ['長与専斎','衛生行政の基礎を築き、「衛生」の訳語を用いた'],
+      ['高木兼寛','栄養説に基づく脚気予防を実践'],
+      ['森林太郎（森鴎外）','陸軍軍医。脚気細菌説を主張'],
+      ['呉秀三','私宅監置の実態を調査・報告し、制度を批判'],
+      ['北里柴三郎','破傷風菌の純粋培養、ペスト菌の発見'],
+      ['志賀潔','赤痢菌を発見'],
+      ['鈴木梅太郎','米ぬかからオリザニンを抽出']
+    ];
+
+    function renderPublicHealthPeopleList(query = '') {
+      const list = document.getElementById('public-health-people-list');
+      if (!list) return;
+      const q = String(query || '').trim().toLocaleLowerCase();
+      const entries = publicHealthPeopleEntries.filter(([name, detail]) =>
+        !q || (name + ' ' + detail).toLocaleLowerCase().includes(q)
+      );
+      list.innerHTML = entries.length ? entries.map(([name, detail]) =>
+        '<article class="p-3 rounded-xl bg-slate-900/60 border border-slate-700/70">' +
+        '<h3 class="text-sm font-semibold text-slate-100">' + name + '</h3>' +
+        '<p class="text-xs text-slate-400 mt-1 leading-relaxed">' + detail + '</p></article>'
+      ).join('') : '<p class="text-center text-xs text-slate-500 py-6">該当する人物はありません。</p>';
+    }
+
+    function openPublicHealthPeopleList() {
+      hideAllScreens();
+      const screen = document.getElementById('screen-public-health-people');
+      if (screen) screen.classList.remove('hidden');
+      const search = document.getElementById('public-health-people-search');
+      if (search) search.value = '';
+      renderPublicHealthPeopleList();
+      updateStudyBreadcrumb();
+    }
+
+    function filterPublicHealthPeopleList() {
+      const search = document.getElementById('public-health-people-search');
+      renderPublicHealthPeopleList(search ? search.value : '');
+    }
+
+    function closePublicHealthPeopleList() {
+      showStartScreen();
+    }
+
     function showPHNModeSelectionScreen() {
       hideAllScreens();
       document.getElementById('screen-phn-mode-select').classList.remove('hidden');
@@ -4698,6 +4757,8 @@
 
       } else if (currentSubject.id === 'public_health' || currentSubject.hasPublicHealthModes) {
         backBtn.onclick = () => showPublicHealthModeSelectionScreen();
+        const peopleListButton = document.getElementById('public-health-people-list-btn');
+        if (peopleListButton) peopleListButton.classList.toggle('hidden', currentPublicHealthMode !== 'person');
         const modeTitle = currentPublicHealthMode === 'exercise' ? '演習問題' : (currentPublicHealthMode === 'selfstudy' ? '自習問題' : (currentPublicHealthMode === 'person' ? '人物問題' : '模擬国家試験'));
         titleEl.textContent = `${currentSubject.name} - ${modeTitle}`;
         headingEl.textContent = `${currentSubject.name}（${modeTitle}）`;
