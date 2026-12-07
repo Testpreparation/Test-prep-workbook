@@ -450,3 +450,14 @@ html.np-light-theme #slider-page-2 #fc-step-2-dashboard #fc-mode-toggle-switch:c
   background-color: #8b6ac0;
   border-color: #6d4ca5;
 }
+
+
+/* Keep the timer's remaining-time track visible behind the colored progress fill. */
+#quiz-timer-track {
+  background-color: #334155 !important;
+  border-color: #475569 !important;
+}
+html.np-light-theme #quiz-timer-track {
+  background-color: #e8e1ef !important;
+  border-color: #cdbfe0 !important;
+}
