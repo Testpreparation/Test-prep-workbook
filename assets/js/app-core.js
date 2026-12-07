@@ -6187,6 +6187,7 @@ async function loadPastExamAdminList() {
         '<div class="text-[10px] text-cyan-200">' + statusDetail + '</div>' +
         '<div class="flex flex-wrap gap-2">' +
           '<button type="button" onclick="editPastExam(\'' + id + '\')" class="px-2.5 py-1.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">情報編集</button>' +
+          '<button type="button" onclick="togglePastExamTeacherWarning(\'' + id + '\')" class="px-2.5 py-1.5 rounded-md ' + (item.showTeacherWarning ? 'bg-amber-900/40 border border-amber-700/40 text-amber-200' : 'bg-slate-800 text-slate-400') + ' text-[10px]">注意表示：' + (item.showTeacherWarning ? 'ON' : 'OFF') + '</button>' +
           '<button type="button" onclick="replacePastExamPdf(\'' + id + '\')" class="px-2.5 py-1.5 rounded-md bg-violet-900/40 border border-violet-700/40 text-violet-200 text-[10px]">PDF差し替え</button>' +
           '<button type="button" onclick="deletePastExam(\'' + id + '\')" class="px-2.5 py-1.5 rounded-md bg-rose-950/40 border border-rose-800/40 text-rose-300 text-[10px]">削除</button>' +
         '</div></div>';
@@ -6251,6 +6252,23 @@ async function uploadPastExam() {
   } finally {
     if (button) { button.disabled = false; button.textContent = '＋ PDFを登録する'; }
   }
+}
+
+async function togglePastExamTeacherWarning(id) {
+  const item = nursePastExamItems.find(row => row.id === id);
+  if (!item) return;
+  const nextValue = item.showTeacherWarning !== true;
+  if (!confirm('「' + (item.title || 'この過去問') + '」の閲覧時の担当教員注意を' + (nextValue ? '表示' : '非表示') + 'にしますか？')) return;
+  try {
+    const headers = getPastExamAdminHeaders();
+    headers['Content-Type'] = 'application/json';
+    const response = await fetch(getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id), {
+      method: 'PATCH', headers, body: JSON.stringify({ showTeacherWarning: nextValue })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.message || '注意設定を更新できませんでした。');
+    await loadPastExamAdminList();
+  } catch (error) { alert(error.message); }
 }
 
 async function editPastExam(id) {
