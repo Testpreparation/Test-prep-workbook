@@ -5302,6 +5302,33 @@
       let targetDbKey = currentSubject.id;
       if (currentSubject.id === 'constitution') {
         targetDbKey = `constitution_${currentConstitutionMode}_2026_autumn`;
+        // 日本国憲法の専用データはPDF由来の answerOptions 形式なので、
+        // 共通クイズ形式（q / options / answers）へ変換して登録する。
+        const constitutionGetter = currentConstitutionMode === 'exercise'
+          ? window.getConstitutionExerciseQuestionsAutumn
+          : window.getConstitutionPastQuestionsAutumn;
+        if (typeof constitutionGetter === 'function') {
+          const constitutionData = constitutionGetter();
+          if (Array.isArray(constitutionData)) {
+            window.QUIZ_DB[targetDbKey] = constitutionData.map(item => {
+              const answerOptions = Array.isArray(item.answerOptions) ? item.answerOptions : [];
+              return {
+                ...item,
+                q: item.q || item.question || '',
+                options: answerOptions.length
+                  ? answerOptions.map(option => typeof option === 'string' ? option : String(option.text || ''))
+                  : (Array.isArray(item.options) ? item.options : []),
+                answers: answerOptions.length
+                  ? answerOptions.reduce((indexes, option, index) => {
+                      if (option && option.isCorrect) indexes.push(index);
+                      return indexes;
+                    }, [])
+                  : (Array.isArray(item.answers) ? item.answers : []),
+                exp: answerOptions.map(option => option && option.rationale).filter(Boolean).join('\\n') || item.exp || item.explanation || ''
+              };
+            });
+          }
+        }
       } else if (currentSubject.id === 'anatomy') {
         targetDbKey = isAutumn
           ? `anatomy_${currentAnatomyMode}_2026_autumn${currentAnatomyFormat === 'written' ? '_written' : ''}`
@@ -5581,11 +5608,15 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
         ? Math.min(100, Math.max(0, (timeLeft / limit) * 100))
         : 0;
 
-      // 100%幅のバーを横方向に縮小し、幅計算による描画の乱れを防ぐ。
-      bar.style.width = '100%';
+      // 実際の進捗率を幅へ反映する。transform は親要素や端末の描画条件で
+      // 空バーに見えることがあるため使わず、幅そのものを更新する。
       bar.style.display = 'block';
-      bar.style.transformOrigin = 'left center';
-      bar.style.transform = 'scaleX(' + (percentage / 100) + ')';
+      bar.style.height = '100%';
+      bar.style.minWidth = percentage > 0 ? '1px' : '0';
+      bar.style.width = percentage + '%';
+      bar.style.transform = 'none';
+      bar.style.opacity = '1';
+      bar.style.visibility = 'visible';
 
       bar.classList.remove('bg-rose-500', 'bg-amber-500', 'bg-emerald-500');
       if (percentage <= 16.6) {
