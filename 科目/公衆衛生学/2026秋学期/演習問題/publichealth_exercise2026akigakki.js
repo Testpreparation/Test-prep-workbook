@@ -4031,27 +4031,38 @@ window.QUIZ_DB = window.QUIZ_DB || {};
   }
 ];
 
-  // アプリの共通問題形式に変換。設問文・選択肢テキスト自体は書き換えない。
-  window.QUIZ_DB.public_health_exercise = sourceQuestions.map(item => {
-    const options = item.answerOptions.map(option => option.text);
-    const answers = item.answerOptions
-      .map((option, index) => option.isCorrect ? index : -1)
-      .filter(index => index !== -1);
-    const correctRationales = item.answerOptions
-      .filter(option => option.isCorrect)
-      .map(option => option.rationale);
-    return {
-      id: item.questionNumber,
-      q: item.question,
-      question: item.question,
-      options,
-      answers,
-      answer: answers.length === 1 ? answers[0] : answers,
-      exp: correctRationales.join("\n"),
-      hint: item.hint,
-      tags: item.tags,
-      optionRationales: item.answerOptions.map(option => option.rationale),
-      enableKeyboard: false
-    };
-  });
+  // アプリ共通形式への変換処理。問題文・選択肢・解説の内容は変更しない。
+  // アプリ側の秋学期モード切替から呼び出せる取得関数を公開し、
+  // 既存のQUIZ_DBキーにも登録して従来の読み込み経路との互換性を保つ。
+  function convertPublicHealthExerciseQuestionsAutumn() {
+    return sourceQuestions.map(item => {
+      const options = item.answerOptions.map(option => option.text);
+      const answers = item.answerOptions
+        .map((option, index) => option.isCorrect === true ? index : -1)
+        .filter(index => index !== -1);
+      const correctRationales = item.answerOptions
+        .filter(option => option.isCorrect === true)
+        .map(option => option.rationale || "");
+      return {
+        id: item.questionNumber,
+        q: item.question,
+        question: item.question,
+        options,
+        answers,
+        answer: answers[0],
+        exp: correctRationales.join("\\n"),
+        hint: item.hint || "",
+        tags: Array.isArray(item.tags) ? item.tags.slice() : [],
+        optionRationales: item.answerOptions.map(option => option.rationale || ""),
+        enableKeyboard: false
+      };
+    });
+  }
+
+  // app-core.js が秋学期の演習問題を読み込む際に使用する公開関数。
+  window.getPublicHealthExerciseQuestionsAutumn = convertPublicHealthExerciseQuestionsAutumn;
+
+  // 既存画面・科目一覧との互換性を保つため、従来のキーにも登録する。
+  window.QUIZ_DB = window.QUIZ_DB || {};
+  window.QUIZ_DB.public_health_exercise = window.getPublicHealthExerciseQuestionsAutumn();
 })();
