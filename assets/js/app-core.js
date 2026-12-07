@@ -178,8 +178,10 @@
     async function refreshAdminPresence() {
       const adminToken = sessionStorage.getItem('nurse_line_admin_session');
       if (!adminToken) return;
-      if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 30000);
+      if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 10000);
       try {
+        // 過去問ダウンロード履歴も定期的に再取得し、閲覧履歴一覧へ反映する。
+        await loadSecurePastExamHistory();
         const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/admin/presence', {
           headers: { Authorization: 'Bearer ' + adminToken }, cache: 'no-store'
         });
