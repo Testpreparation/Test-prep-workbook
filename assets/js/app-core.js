@@ -4174,17 +4174,38 @@
       }
     }
 
+    // 日本国憲法は取得関数から問題配列を返すため、星判定前に専用キーへ登録する。
+    function npPrimeConstitutionQuizData(mode) {
+      window.QUIZ_DB = window.QUIZ_DB || {};
+      const modes = mode ? [mode] : ['past', 'exercise'];
+      modes.forEach(selectedMode => {
+        const key = `constitution_${selectedMode}_2026_autumn`;
+        if (Array.isArray(window.QUIZ_DB[key]) && window.QUIZ_DB[key].length > 0) return;
+        const getterName = selectedMode === 'exercise'
+          ? 'getConstitutionExerciseQuestionsAutumn'
+          : 'getConstitutionPastQuestionsAutumn';
+        if (typeof window[getterName] !== 'function') return;
+        try {
+          const questions = window[getterName]();
+          if (Array.isArray(questions)) window.QUIZ_DB[key] = questions;
+        } catch (error) {
+          console.warn('[Nurse＋] 日本国憲法の星判定用データを読み込めませんでした:', error);
+        }
+      });
+    }
+
     function npHasSubjectQuiz(subjectId) {
       // 遅延登録される問題データは星判定の前に準備する。
       if (subjectId === 'public_health_nursing') npPrimePublicHealthNursingQuizData();
       if (subjectId === 'biochemistry' && currentSemester === '2026_autumn') npPrimeBiochemistryAutumnChoiceData();
+      if (subjectId === 'constitution') npPrimeConstitutionQuizData();
       return npHasQuizData(npQuizKeysForSubject(subjectId));
     }
     function npQuizKeysForSelection(button) {
       const click=button.getAttribute('onclick')||'';
       const semester=currentSemester==='2026_autumn'?'2026_autumn':'2026_spring';
       const modeFrom=(fn)=>{const m=click.match(new RegExp(fn+"\\('([^']+)'\\)"));return m?m[1]:'';};
-      if(click.includes('selectConstitutionMode(')){const m=modeFrom('selectConstitutionMode');return [`constitution_${m}_2026_autumn`];}
+      if(click.includes('selectConstitutionMode(')){const m=modeFrom('selectConstitutionMode');npPrimeConstitutionQuizData(m);return [`constitution_${m}_2026_autumn`];}
       if(click.includes("selectAnatomyFormat('choice')")) return ['anatomy_quiz_2026_autumn'];
       if(click.includes("selectAnatomyFormat('written')")) return ['anatomy_quiz_2026_autumn_written'];
       if(click.includes("selectBiochemistryFormat('choice')")) return currentSemester === '2026_autumn' ? ['biochemistry_2026_autumn'] : ['biochemistry'];
@@ -4244,7 +4265,7 @@
         const keys=npQuizKeysForSubject(subject).filter(k=>k.includes(semester)||!/^.*2026_(spring|autumn)/.test(k));
         addStar(button,npHasQuizData(keys));
       });
-      ['screen-physiology-mode-select','screen-anatomy-mode-select','screen-publichealth-mode-select','screen-phn-mode-select','screen-pathology-mode-select','screen-pathology-round-select','screen-pharmacology-mode-select','screen-nursing-method-3-mode-select','screen-nutrition-mode-select','screen-nutrition-round-select','screen-nursing-mode-select','screen-biochemistry-format-select','screen-anatomy-format-select'].forEach(id=>{
+      ['screen-constitution-mode-select','screen-physiology-mode-select','screen-anatomy-mode-select','screen-publichealth-mode-select','screen-phn-mode-select','screen-pathology-mode-select','screen-pathology-round-select','screen-pharmacology-mode-select','screen-nursing-method-3-mode-select','screen-nutrition-mode-select','screen-nutrition-round-select','screen-nursing-mode-select','screen-biochemistry-format-select','screen-anatomy-format-select'].forEach(id=>{
         const screen=document.getElementById(id);
         if(!screen)return;
         screen.querySelectorAll('button[onclick]').forEach(button=>{
