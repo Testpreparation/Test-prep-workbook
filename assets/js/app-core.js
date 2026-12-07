@@ -1050,6 +1050,7 @@
     let dragulaInstance = null;
 
     let quizTimer = null;
+    let quizTimerDeadline = null;
     let studySessionStartedAt = 0;
     let timeLeft = 30;
     let QUIZ_LIMIT_TIME = 30;
@@ -5546,21 +5547,21 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
 
     function startQuizTimer() {
       stopQuizTimer();
-      timeLeft = QUIZ_LIMIT_TIME;
+      timeLeft = Math.max(0, Number(QUIZ_LIMIT_TIME) || 0);
+      quizTimerDeadline = performance.now() + timeLeft * 1000;
       updateTimerBarUI();
 
-      const intervalMs = 100;
+      // 経過回数ではなく単調増加時計の期限から残り時間を算出し、
+      // バックグラウンド復帰時や端末負荷によるタイマーのずれを防ぐ。
       quizTimer = setInterval(() => {
-        timeLeft -= intervalMs / 1000;
+        timeLeft = Math.max(0, (quizTimerDeadline - performance.now()) / 1000);
+        updateTimerBarUI();
+
         if (timeLeft <= 0) {
-          timeLeft = 0;
-          updateTimerBarUI();
           stopQuizTimer();
           handleTimeout();
-        } else {
-          updateTimerBarUI();
         }
-      }, intervalMs);
+      }, 50);
     }
 
     function stopQuizTimer() {
@@ -5568,6 +5569,7 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
         clearInterval(quizTimer);
         quizTimer = null;
       }
+      quizTimerDeadline = null;
     }
 
     function updateTimerBarUI() {
