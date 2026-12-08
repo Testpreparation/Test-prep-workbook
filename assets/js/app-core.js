@@ -6324,7 +6324,7 @@ function getPastExamApiBase() {
 let pastExamAuthToken = sessionStorage.getItem('nurse_past_exam_token') || '';
 let pastExamAuthExpiresAt = Number(sessionStorage.getItem('nurse_past_exam_expires_at') || 0);
 
-function showPastExamStudentNumberDialog() {
+function showPastExamStudentNumberDialog(errorMessage = '') {
   return new Promise((resolve) => {
     const overlay = document.createElement('div');
     overlay.id = 'np-past-exam-auth-overlay';
@@ -6355,7 +6355,14 @@ function showPastExamStudentNumberDialog() {
     submit.textContent = 'OK';
     submit.style.cssText = 'min-width:56px;padding:9px 14px;border:0;border-radius:6px;background:#1a73e8;color:#fff;font-size:14px;font-weight:600;';
     actions.append(cancel, submit);
-    dialog.append(title, input, actions);
+    if (errorMessage) {
+      const error = document.createElement('div');
+      error.textContent = errorMessage;
+      error.style.cssText = 'margin-top:12px;color:#d93025;font-size:13px;line-height:1.4;';
+      dialog.append(title, input, error, actions);
+    } else {
+      dialog.append(title, input, actions);
+    }
     overlay.appendChild(dialog);
     document.body.appendChild(overlay);
     let finished = false;
@@ -6385,23 +6392,31 @@ async function ensurePastExamAuthenticated() {
   sessionStorage.removeItem('nurse_past_exam_token');
   sessionStorage.removeItem('nurse_past_exam_expires_at');
 
-  const studentNumber = await showPastExamStudentNumberDialog();
-  if (studentNumber === null) throw new Error('認証をキャンセルしました。');
-  const response = await fetch(getPastExamApiBase() + '/api/past-exams/auth', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ studentNumber: studentNumber.trim() }),
-    cache: 'no-store'
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || !data.success || !data.token) throw new Error(data.message || '学籍番号が一致しません。');
-  pastExamAuthToken = data.token;
-  pastExamAuthExpiresAt = Number(data.expiresAt) || (Date.now() + 8 * 60 * 60 * 1000);
-  sessionStorage.setItem('nurse_past_exam_token', pastExamAuthToken);
-  sessionStorage.setItem('nurse_past_exam_expires_at', String(pastExamAuthExpiresAt));
-  return pastExamAuthToken;
+  let errorMessage = '';
+  while (true) {
+    const studentNumber = await showPastExamStudentNumberDialog(errorMessage);
+    if (studentNumber === null) throw new Error('認証をキャンセルしました。');
+    const response = await fetch(getPastExamApiBase() + '/api/past-exams/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ studentNumber: studentNumber.trim() }),
+      cache: 'no-store'
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok && data.success && data.token) {
+      pastExamAuthToken = data.token;
+      pastExamAuthExpiresAt = Number(data.expiresAt) || (Date.now() + 8 * 60 * 60 * 1000);
+      sessionStorage.setItem('nurse_past_exam_token', pastExamAuthToken);
+      sessionStorage.setItem('nurse_past_exam_expires_at', String(pastExamAuthExpiresAt));
+      return pastExamAuthToken;
+    }
+    if (response.status === 401) {
+      errorMessage = '学籍番号が間違えています。もう一度入力してください。';
+      continue;
+    }
+    throw new Error(data.message || '認証を利用できません。時間をおいて再度お試しください。');
+  }
 }
-
 async function fetchPastExamFile(id, download) {
   const token = await ensurePastExamAuthenticated();
   const url = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id) + '/file' + (download ? '?download=1' : '');
