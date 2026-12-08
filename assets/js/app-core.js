@@ -2409,9 +2409,16 @@
         const dbKey = (editingSelectedRound === 'keyboard') ? 'biochemistry_keyboard' : 'biochemistry';
         rawData = window.QUIZ_DB[dbKey] || [];
         if (rawData.length === 0 && typeof window.getBiochemistryQuestions === 'function') rawData = window.getBiochemistryQuestions();
-      } else if (editingSubjectId === 'physiology' && typeof window.getPhysiologyQuestions === 'function') {
-        const fetched = window.getPhysiologyQuestions(editingSelectedRound || 'past');
-        if (fetched && fetched.length > 0) rawData = fetched;
+      } else if (editingSubjectId === 'physiology') {
+        const isAutumnPast = editingSelectedRound === 'past';
+        const getter = isAutumnPast ? window.getPhysiologyAutumnPastQuestions : window.getPhysiologyQuestions;
+        const fetched = typeof getter === 'function'
+          ? (isAutumnPast ? getter() : getter(editingSelectedRound || 'past'))
+          : [];
+        if (Array.isArray(fetched) && fetched.length > 0) rawData = fetched;
+        if (isAutumnPast && Array.isArray(window.QUIZ_DB.physiology_past) && window.QUIZ_DB.physiology_past.length > 0) {
+          rawData = window.QUIZ_DB.physiology_past;
+        }
       } else if (editingSubjectId === 'public_health') {
         const dbKey = `public_health_${editingSelectedRound || 'past'}`;
         rawData = window.QUIZ_DB[dbKey] || [];
@@ -5275,7 +5282,10 @@
           const getter = currentPhysiologyMode === 'past'
             ? 'getPhysiologyAutumnPastQuestions'
             : 'getPhysiologyQuestionsAutumnQuiz';
-          const autumnData = typeof window[getter] === 'function' ? window[getter]() : [];
+          const firebasePastData = currentPhysiologyMode === 'past' ? window.QUIZ_DB.physiology_past : null;
+          const autumnData = Array.isArray(firebasePastData) && firebasePastData.length > 0
+            ? firebasePastData
+            : (typeof window[getter] === 'function' ? window[getter]() : []);
           window.QUIZ_DB.physiology = Array.isArray(autumnData) ? autumnData : [];
         } else {
           const springData = typeof window.getPhysiologyQuestions === 'function'
