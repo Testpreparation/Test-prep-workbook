@@ -4112,6 +4112,7 @@
       document.getElementById('screen-quiz-start').classList.add('hidden');
       document.getElementById('screen-quiz-play').classList.add('hidden');
       document.getElementById('screen-quiz-result').classList.add('hidden');
+      document.getElementById('screen-public-health-people')?.classList.add('hidden');
     }
 
     function showSubjectScreen() {
