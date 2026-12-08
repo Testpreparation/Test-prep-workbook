@@ -4209,6 +4209,8 @@
     }
 
     function npHasSubjectQuiz(subjectId) {
+      // ホーム表示時点で生理学の問題データを準備し、科目カードに星を表示する。
+      if (subjectId === 'physiology') npPrimePhysiologyQuizData();
       // 遅延登録される問題データは星判定の前に準備する。
       if (subjectId === 'public_health_nursing') npPrimePublicHealthNursingQuizData();
       if (subjectId === 'biochemistry' && currentSemester === '2026_autumn') npPrimeBiochemistryAutumnChoiceData();
