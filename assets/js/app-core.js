@@ -5475,6 +5475,8 @@
             });
           }
         }
+      } else if (currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro') {
+        targetDbKey = `${currentSubject.id}_${isAutumn ? '2026_autumn' : '2026_spring'}`;
       } else if (currentSubject.id === 'anatomy') {
         targetDbKey = isAutumn
           ? `anatomy_${currentAnatomyMode}_2026_autumn${currentAnatomyFormat === 'written' ? '_written' : ''}`
