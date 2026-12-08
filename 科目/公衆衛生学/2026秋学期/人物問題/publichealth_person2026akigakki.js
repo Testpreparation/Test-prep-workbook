@@ -36,6 +36,63 @@ const publicHealthPersonQuestions = KOSHU_EISEI_PEOPLE.map(item => ({
   chapterTitle: item.chapterTitle,
   sourceNo: item.no
 }));
+
+// 人物別の追加問題：各人物につき毎回1問をランダム生成する。
+// 既存24問とは別データとして扱い、人物情報の選択肢と出題形式を毎回入れ替える。
+const KOSHU_EISEI_PERSON_RANDOM_FACTS = [
+  ["エドウィン・チャドウィック","衛生状態の改善を社会全体の責任として捉え、労働者の生活環境の改善を訴えた。"],
+  ["ジョン・スノウ","患者の発生場所を地図上に示し、地域の井戸との関連からコレラの感染源を調べた。"],
+  ["ウィンスロー","地域社会が組織的に取り組むことで、疾病予防や寿命の延長、健康の増進を図るという公衆衛生の考え方を示した。"],
+  ["ジェフリー・ローズ","集団全体に働きかけ、集団における健康リスクの分布そのものを改善する考え方を提唱した。"],
+  ["ロベルト・コッホ","結核菌やコレラ菌を発見し、病原体と疾病との関係を明らかにした。"],
+  ["ルイ・パスツール","病原体説と実験医学を発展させ、瘴気説に対立する考え方を進めた。"],
+  ["ナイチンゲール","看護環境の改善に取り組み、病室の換気や清潔など療養環境を重視した。"],
+  ["マックス・フォン・ペッテンコーフェル","人々が健康に生活するための知識を総合する衛生学を創始した。"],
+  ["ルドルフ・フィルヒョウ","病理学者・政治家として公衆衛生の改善を訴え、ベルリンの上下水道整備にも尽力した。"],
+  ["ヨハン・ペーター・フランク","衛生や医療行政への公的な介入の重要性を論じ、医学的警察制度を体系化した。"],
+  ["アントニ・ファン・レーウェンフック","17世紀に自作の顕微鏡を用いて微生物を観察し、細菌を発見した。"],
+  ["アンドレアス・ヴェサリウス","1543年に『ファブリカ（人体構造論）』を著し、人体の構造を解剖学的にまとめた。"],
+  ["アレクサンダー・フレミング","1928年にペニシリンを発見し、抗生物質の実用化につながる研究の端緒を開いた。"],
+  ["コロンブス","欧州と南北アメリカとの交流を通じ、作物や感染症の大陸間の移動に関係した。"],
+  ["カリコ／ワイスマン","mRNAワクチンの開発に貢献し、2023年にノーベル生理学・医学賞を受賞した。"],
+  ["ヴィルヘルム・レントゲン","X線を発見し、医療画像検査などに利用される放射線医学の発展につながった。"],
+  ["ヒポクラテス","古代ギリシアで、病気の原因を汚れた空気などに求める瘴気説を提唱したとされる。"],
+  ["長与専斎","1875年に内務省衛生局長となり、医制や防疫・検疫制度など日本の衛生行政の基礎づくりを進めた。"],
+  ["高木兼寛","海軍の食事を改善し、脚気や壊血病の予防に成果をあげた。"],
+  ["森林太郎（森鴎外）","ドイツで衛生学を学び、陸軍軍医として脚気細菌説を主張した。"],
+  ["呉秀三","精神病者の私宅監置の実態を調査し、精神病者監護法を批判した。"],
+  ["北里柴三郎","破傷風菌の純粋培養に成功し、ペスト菌の発見でも知られる。"],
+  ["志賀潔","赤痢菌を発見した細菌学者である。"],
+  ["鈴木梅太郎","米ぬかから脚気に有効な成分オリザニンを抽出した。"]
+];
+
+function getPublicHealthPersonRandomQuestions() {
+  const people = KOSHU_EISEI_PERSON_RANDOM_FACTS;
+  const shuffle = (items) => [...items].sort(() => Math.random() - 0.5);
+  return people.map(([person, fact], index) => {
+    const alternatives = shuffle(people.filter((_, i) => i !== index));
+    const useIdentifyQuestion = Math.random() < 0.5;
+    let question, options, answer;
+    if (useIdentifyQuestion) {
+      question = `次の説明に該当する人物は誰か。\n「${fact}」`;
+      options = shuffle([person, ...alternatives.slice(0, 4).map(item => item[0])]);
+      answer = options.indexOf(person);
+    } else {
+      question = `${person}の業績・活動として正しいものはどれか。`;
+      options = shuffle([fact, ...alternatives.slice(0, 4).map(item => item[1])]);
+      answer = options.indexOf(fact);
+    }
+    return {
+      id: `public_health_person_random_${index + 1}`,
+      q: question,
+      options,
+      answers: [answer],
+      exp: `${person}：${fact}`,
+      isGeneratedPersonQuestion: true
+    };
+  });
+}
+
 if (typeof window !== 'undefined') {
   window.QUIZ_DB = window.QUIZ_DB || {};
   window.QUIZ_DB.public_health_person = publicHealthPersonQuestions;
