@@ -2332,7 +2332,7 @@
       } else if (editingSubjectId === 'gerontological_nursing_intro' || editingSubjectId === 'adult_nursing_intro') {
         const prefix = editingSubjectId;
         modeSelector.classList.remove('hidden');
-        modeSelect.innerHTML = `<option value="db:${prefix}_2026_spring">春学期・問題</option><option value="db:${prefix}_2026_autumn">秋学期・問題</option>`;
+        modeSelect.innerHTML = `<option value="db:${prefix}_2026_spring">春学期・演習問題</option><option value="db:${prefix}_2026_autumn">秋学期・演習問題</option>`;
         editingSelectedRound = `db:${prefix}_2026_spring`;
         modeSelect.value = editingSelectedRound;
       } else if (editingSubjectId === 'public_health' || (sub && sub.hasPublicHealthModes)) {
@@ -2753,7 +2753,9 @@
               const key = `pharmacology_${currentPharmacologyMode}_${currentSemester === '2026_autumn' ? '2026_autumn' : '2026_spring'}`;
               if (Array.isArray(window.QUIZ_DB[key])) window.QUIZ_DB.pharmacology = window.QUIZ_DB[key];
             }
-          } else if (currentSubject.id === 'nursing_method_3') {
+          } else if (currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro') {
+        showNursingOverviewModeSelectionScreen();
+      } else if (currentSubject.id === 'nursing_method_3') {
             const key = `nursing_method_3_${currentNursingMethod3Mode}_${currentSemester === '2026_autumn' ? '2026_autumn' : '2026_spring'}`;
             if (Array.isArray(window.QUIZ_DB[key])) window.QUIZ_DB.nursing_method_3 = window.QUIZ_DB[key];
           } else if (currentSubject.id === 'nursing_method' && typeof window.getNursingQuestions === "function") {
@@ -4486,7 +4488,13 @@
       if (currentSubject?.id === 'constitution' && semester !== '2026_autumn') return;
       currentSemester = semester;
 
-      if (currentSubject.id === 'constitution') {
+      if (currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro') {
+        backBtn.onclick = () => showNursingOverviewModeSelectionScreen();
+        titleEl.textContent = `${currentSubject.name} - 演習問題`;
+        headingEl.textContent = `${currentSubject.name}（演習問題）`;
+        descEl.textContent = `${currentSubject.name}の演習問題が出題されます。`;
+        countContainer.classList.remove('hidden');
+      } else if (currentSubject.id === 'constitution') {
         showConstitutionModeSelectionScreen();
       } else if (currentSubject.id === 'physiology' || currentSubject.hasPhysiologyModes) {
         if (semester === '2026_autumn') showAutumnPhysiologyModeSelectionScreen();
@@ -4611,6 +4619,18 @@
 
     function selectAnatomyFormat(format) {
       currentAnatomyFormat = format === 'written' ? 'written' : 'choice';
+      showStartScreen();
+    }
+
+    function showNursingOverviewModeSelectionScreen() {
+      hideAllScreens();
+      const screen = document.getElementById('screen-nursing-overview-mode-select');
+      if (screen) screen.classList.remove('hidden');
+      updateStudyBreadcrumb();
+      npRefreshQuizStars();
+    }
+
+    function selectNursingOverviewMode() {
       showStartScreen();
     }
 
