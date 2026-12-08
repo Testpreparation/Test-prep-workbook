@@ -853,6 +853,21 @@
       </div>
 
       <!-- 画面1.2.5: 公衆衛生学 モード選択 -->
+      <div id="screen-nursing-overview-mode-select" class="hidden space-y-4">
+        <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
+          <button onclick="showSemesterSelectionScreen()" class="text-xs text-amber-500 hover:underline">← 学期選択へ戻る</button>
+          <span class="serif-title text-sm text-slate-300">演習問題</span>
+          <button onclick="showSubjectScreen()" class="text-xs text-amber-500 hover:underline whitespace-nowrap">科目一覧</button>
+        </div>
+        <button onclick="selectNursingOverviewMode()" class="card-item w-full p-4 rounded-xl text-left flex items-center justify-between group">
+          <div>
+            <div class="text-sm font-medium text-slate-100 group-hover:text-amber-300 transition">演習問題</div>
+            <div class="text-[11px] text-slate-400 mt-1">選択した学期の演習問題に取り組みます</div>
+          </div>
+          <span class="text-slate-500 group-hover:text-amber-400">→</span>
+        </button>
+      </div>
+
       <div id="screen-publichealth-mode-select" class="hidden space-y-4">
         <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
           <button onclick="showSemesterSelectionScreen()" class="text-xs text-amber-500 hover:underline">← 学期選択へ戻る</button>
