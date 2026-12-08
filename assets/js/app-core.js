@@ -2417,7 +2417,6 @@
           ? editingSelectedRound : 'physiology_2026_autumn_past';
         const isSpring = physiologyEditorKey.includes('2026_spring');
         const isQuiz = physiologyEditorKey.endsWith('_quiz');
-        const legacyKey = isSpring ? null : (isQuiz ? 'physiology_quiz' : 'physiology_past');
         const getter = isSpring
           ? window.getPhysiologyQuestions
           : (isQuiz ? window.getPhysiologyQuestionsAutumnQuiz : window.getPhysiologyAutumnPastQuestions);
@@ -2425,9 +2424,9 @@
           ? (isSpring ? getter(isQuiz ? 'quiz' : 'past') : getter())
           : [];
         const savedData = window.QUIZ_DB[physiologyEditorKey];
-        const legacyData = legacyKey ? window.QUIZ_DB[legacyKey] : null;
+        // 学期別キーに保存されたデータだけを編集対象にする。
+        // 旧キー physiology_past / physiology_quiz は春学期データとの混在を避けるため参照しない。
         if (Array.isArray(fetched) && fetched.length > 0) rawData = fetched;
-        if (Array.isArray(legacyData) && legacyData.length > 0) rawData = legacyData;
         if (Array.isArray(savedData) && savedData.length > 0) rawData = savedData;
       } else if (editingSubjectId === 'public_health') {
         const dbKey = `public_health_${editingSelectedRound || 'past'}`;
