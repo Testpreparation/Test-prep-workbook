@@ -4271,6 +4271,15 @@
         ['getPhysiologyQuestionsAutumnQuiz', 'physiology_2026_autumn_quiz_star', null]
       ];
       loaders.forEach(([fnName, key, mode]) => {
+        // 既に読み込み済みの配列は再生成せず、そのまま星判定に使う。
+        if (Array.isArray(window.QUIZ_DB[key]) && window.QUIZ_DB[key].length > 0) return;
+        // 秋学期過去問は管理者編集後のFirebase保存データを優先する。
+        if (key === 'physiology_2026_autumn_past_star' &&
+            Array.isArray(window.QUIZ_DB.physiology_past) &&
+            window.QUIZ_DB.physiology_past.length > 0) {
+          window.QUIZ_DB[key] = window.QUIZ_DB.physiology_past;
+          return;
+        }
         if (typeof window[fnName] !== 'function') return;
         try {
           const questions = mode === null ? window[fnName]() : window[fnName](mode);
