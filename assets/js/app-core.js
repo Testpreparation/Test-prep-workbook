@@ -5387,6 +5387,19 @@
 
      let rawData = window.QUIZ_DB[targetDbKey] || [];
 
+// 公衆衛生学の人物問題では、既存問題を保持したまま人物ごとの追加問題を毎回生成する。
+if (
+  currentSubject.id === 'public_health' &&
+  currentPublicHealthMode === 'person' &&
+  typeof window.getPublicHealthPersonRandomQuestions === 'function'
+) {
+  const randomPersonQuestions = window.getPublicHealthPersonRandomQuestions();
+  if (Array.isArray(randomPersonQuestions)) {
+    rawData = [...rawData, ...randomPersonQuestions];
+  }
+}
+
+
 if (rawData.length === 0) {
   alert("該当科目の問題が登録されていません。");
   return;
