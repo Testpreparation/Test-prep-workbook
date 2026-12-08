@@ -2417,8 +2417,7 @@
           ? editingSelectedRound : 'physiology_2026_autumn_past';
         const isSpring = physiologyEditorKey.includes('2026_spring');
         const isQuiz = physiologyEditorKey.endsWith('_quiz');
-        const legacyKey = isSpring ? (isQuiz ? 'physiology_quiz' : 'physiology_spring_past')
-          : (isQuiz ? 'physiology_quiz' : 'physiology_past');
+        const legacyKey = isSpring ? null : (isQuiz ? 'physiology_quiz' : 'physiology_past');
         const getter = isSpring
           ? window.getPhysiologyQuestions
           : (isQuiz ? window.getPhysiologyQuestionsAutumnQuiz : window.getPhysiologyAutumnPastQuestions);
@@ -2426,7 +2425,7 @@
           ? (isSpring ? getter(isQuiz ? 'quiz' : 'past') : getter())
           : [];
         const savedData = window.QUIZ_DB[physiologyEditorKey];
-        const legacyData = window.QUIZ_DB[legacyKey];
+        const legacyData = legacyKey ? window.QUIZ_DB[legacyKey] : null;
         if (Array.isArray(fetched) && fetched.length > 0) rawData = fetched;
         if (Array.isArray(legacyData) && legacyData.length > 0) rawData = legacyData;
         if (Array.isArray(savedData) && savedData.length > 0) rawData = savedData;
@@ -5317,8 +5316,7 @@
         } else {
           const springKey = currentPhysiologyMode === 'past'
             ? 'physiology_2026_spring_past' : 'physiology_2026_spring_quiz';
-          const savedSpringData = window.QUIZ_DB[springKey] ||
-            window.QUIZ_DB[currentPhysiologyMode === 'past' ? 'physiology_spring_past' : 'physiology_quiz'];
+          const savedSpringData = window.QUIZ_DB[springKey];
           const springData = Array.isArray(savedSpringData) && savedSpringData.length > 0
             ? savedSpringData
             : (typeof window.getPhysiologyQuestions === 'function'
