@@ -4509,6 +4509,7 @@
         headingEl.textContent = `${currentSubject.name}（${currentSubject.id === 'gerontological_nursing_intro' && currentNursingOverviewMode === 'quiz' ? '小テスト' : '演習問題'}）`;
         descEl.textContent = `${currentSubject.name}の${currentSubject.id === 'gerontological_nursing_intro' && currentNursingOverviewMode === 'quiz' ? '小テスト' : '演習問題'}が出題されます。`;
         countContainer.classList.remove('hidden');
+        showNursingOverviewModeSelectionScreen();
       } else if (currentSubject.id === 'constitution') {
         showConstitutionModeSelectionScreen();
       } else if (currentSubject.id === 'physiology' || currentSubject.hasPhysiologyModes) {
