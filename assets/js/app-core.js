@@ -4415,7 +4415,8 @@
       if (currentSubject.id === 'constitution') {
         showConstitutionModeSelectionScreen();
       } else if (currentSubject.id === 'physiology' || currentSubject.hasPhysiologyModes) {
-        showPhysiologyModeSelectionScreen();
+        if (semester === '2026_autumn') showAutumnPhysiologyModeSelectionScreen();
+        else showPhysiologyModeSelectionScreen();
       } else if (currentSubject.id === 'anatomy' || currentSubject.hasAnatomyModes) {
         showAnatomyModeSelectionScreen();
       } else if (currentSubject.id === 'public_health' || currentSubject.hasPublicHealthModes) {
@@ -4470,6 +4471,20 @@
 
     function selectPhysiologyMode(mode) {
       currentPhysiologyMode = mode;
+      showStartScreen();
+    }
+
+    // 2026秋学期は春学期と独立したモード選択・開始処理を使用する。
+    function showAutumnPhysiologyModeSelectionScreen() {
+      hideAllScreens();
+      const screen = document.getElementById('screen-physiology-autumn-mode-select');
+      if (screen) screen.classList.remove('hidden');
+      updateStudyBreadcrumb();
+      npRefreshQuizStars();
+    }
+
+    function selectAutumnPhysiologyMode(mode) {
+      currentPhysiologyMode = mode === 'quiz' ? 'quiz' : 'past';
       showStartScreen();
     }
 
@@ -4787,7 +4802,9 @@
         countContainer.classList.add('hidden');
 
       } else if (currentSubject.id === 'physiology' || currentSubject.hasPhysiologyModes) {
-        backBtn.onclick = () => showPhysiologyModeSelectionScreen();
+        backBtn.onclick = () => currentSemester === '2026_autumn'
+          ? showAutumnPhysiologyModeSelectionScreen()
+          : showPhysiologyModeSelectionScreen();
         const modeTitle = currentPhysiologyMode === 'quiz' ? '小テスト' : '過去問';
         titleEl.textContent = `${currentSubject.name} - ${modeTitle}`;
         headingEl.textContent = `${currentSubject.name}（${modeTitle}）`;
@@ -5215,10 +5232,17 @@
       }
 
       if (currentSubject.id === 'physiology') {
-        const fnName = isAutumn ? 'getPhysiologyQuestionsAutumn' : 'getPhysiologyQuestions';
-        if (typeof window[fnName] === 'function') {
-          const physioData = window[fnName](currentPhysiologyMode);
-          if (Array.isArray(physioData) && physioData.length > 0) window.QUIZ_DB.physiology = physioData;
+        if (isAutumn) {
+          const getter = currentPhysiologyMode === 'past'
+            ? 'getPhysiologyAutumnPastQuestions'
+            : 'getPhysiologyQuestionsAutumnQuiz';
+          const autumnData = typeof window[getter] === 'function' ? window[getter]() : [];
+          window.QUIZ_DB.physiology = Array.isArray(autumnData) ? autumnData : [];
+        } else {
+          const springData = typeof window.getPhysiologyQuestions === 'function'
+            ? window.getPhysiologyQuestions(currentPhysiologyMode)
+            : [];
+          if (Array.isArray(springData)) window.QUIZ_DB.physiology = springData;
         }
       }
 
@@ -5323,7 +5347,9 @@
 
      
       let targetDbKey = currentSubject.id;
-      if (currentSubject.id === 'constitution') {
+      if (currentSubject.id === 'physiology' && isAutumn) {
+        targetDbKey = 'physiology';
+      } else if (currentSubject.id === 'constitution') {
         targetDbKey = `constitution_${currentConstitutionMode}_2026_autumn`;
         // 日本国憲法の専用データはPDF由来の answerOptions 形式なので、
         // 共通クイズ形式（q / options / answers）へ変換して登録する。
