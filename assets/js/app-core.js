@@ -1012,14 +1012,19 @@
       { id: "pharmacology", name: "薬理学", code: "PHA", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null },
       { id: "statistics", name: "統計学", code: "STA", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null },
       { id: "nursing_method_3", name: "看護学方法論Ⅲ", code: "NUR Ⅲ", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null },
-      { id: "nursing_method_4", name: "看護学方法論Ⅳ", code: "NUR Ⅳ", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null }
+      { id: "nursing_method_4", name: "看護学方法論Ⅳ", code: "NUR Ⅳ", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null },
+      { id: "gerontological_nursing_intro", name: "老年看護学概論", code: "GER", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null },
+      { id: "adult_nursing_intro", name: "成人看護学概論", code: "ADN", visible: true, flashcardVisible: true, semesterSetting: "all", status: "available", isFixed: false, hasRounds: false, fixedCount: null }
     ];
 
     const SUBJECTS_CACHE_KEY = 'nurse_plus_subjects_cache_v1';
     let subjects = (() => {
       try {
         const cached = JSON.parse(localStorage.getItem(SUBJECTS_CACHE_KEY) || 'null');
-        return Array.isArray(cached) ? cached : [...defaultSubjects];
+        if (!Array.isArray(cached)) return [...defaultSubjects];
+        const merged = [...cached];
+        defaultSubjects.forEach(subject => { if (!merged.some(item => item && item.id === subject.id)) merged.push({ ...subject }); });
+        return merged;
       } catch (_) {
         return [...defaultSubjects];
       }
@@ -2323,6 +2328,12 @@
           <option value="physiology_2026_autumn_quiz">秋学期・小テスト</option>
         `;
         editingSelectedRound = 'physiology_2026_autumn_past';
+        modeSelect.value = editingSelectedRound;
+      } else if (editingSubjectId === 'gerontological_nursing_intro' || editingSubjectId === 'adult_nursing_intro') {
+        const prefix = editingSubjectId;
+        modeSelector.classList.remove('hidden');
+        modeSelect.innerHTML = `<option value="db:${prefix}_2026_spring">春学期・問題</option><option value="db:${prefix}_2026_autumn">秋学期・問題</option>`;
+        editingSelectedRound = `db:${prefix}_2026_spring`;
         modeSelect.value = editingSelectedRound;
       } else if (editingSubjectId === 'public_health' || (sub && sub.hasPublicHealthModes)) {
         modeSelector.classList.remove('hidden');
@@ -4180,7 +4191,9 @@
         pathology:['pathology',...Object.keys(db).filter(k=>/^pathology_(range|exercise|quiz|practice)_/.test(k))],
         pharmacology:['pharmacology','pharmacology_past_2026_spring','pharmacology_exercise_2026_spring','pharmacology_past_2026_autumn','pharmacology_exercise_2026_autumn','pharmacology_nurse_national_6years'],
         nursing_method_3:['nursing_method_3',...Object.keys(db).filter(k=>/^nursing_method_3_(practice|quiz|exercise)_2026_(spring|autumn)$/.test(k))],
-        nursing_method_4:['nursing_method_4'], medical_welfare:['medical_welfare'], constitution:['constitution_past_2026_autumn','constitution_exercise_2026_autumn'], statistics:['statistics']
+        nursing_method_4:['nursing_method_4'], medical_welfare:['medical_welfare'], constitution:['constitution_past_2026_autumn','constitution_exercise_2026_autumn'], statistics:['statistics'],
+        gerontological_nursing_intro:['gerontological_nursing_intro_2026_spring','gerontological_nursing_intro_2026_autumn'],
+        adult_nursing_intro:['adult_nursing_intro_2026_spring','adult_nursing_intro_2026_autumn']
       };
       return exact[subjectId] || [subjectId];
     }
@@ -5248,6 +5261,12 @@
       npInitAudio(); npUpdateAudioUI();
       prioritizeWeakQuestions = !!document.getElementById('weak-question-toggle')?.checked;
       const isAutumn = (currentSemester === '2026_autumn');
+
+      if (currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro') {
+        const semesterKey = currentSemester === '2026_autumn' ? '2026_autumn' : '2026_spring';
+        const dataKey = `${currentSubject.id}_${semesterKey}`;
+        window.QUIZ_DB[currentSubject.id] = Array.isArray(window.QUIZ_DB[dataKey]) ? window.QUIZ_DB[dataKey] : [];
+      }
 
       if (currentSubject.id === 'psychology') {
         const fnName = isAutumn ? 'getQuestionsAutumn' : 'getQuestions';
