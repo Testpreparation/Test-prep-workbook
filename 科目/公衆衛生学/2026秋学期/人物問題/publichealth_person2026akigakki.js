@@ -123,10 +123,10 @@ function getPublicHealthPersonRandomQuestions() {
     const fallbackPeople = people.filter(([candidate]) =>
       candidate !== person && !relatedNames.includes(candidate)
     );
-    const distractors = shuffle([
+    const distractors = [
       ...shuffle(relatedPeople),
       ...shuffle(fallbackPeople)
-    ]).slice(0, 4);
+    ].slice(0, 4);
     const useIdentifyQuestion = Math.random() < 0.5;
     let question, options, answer;
 
