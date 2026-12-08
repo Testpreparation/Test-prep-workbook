@@ -4093,6 +4093,7 @@
       document.getElementById('screen-semester-select').classList.add('hidden');
       document.getElementById('screen-constitution-mode-select').classList.add('hidden');
       document.getElementById('screen-physiology-mode-select').classList.add('hidden');
+      document.getElementById('screen-physiology-autumn-mode-select')?.classList.add('hidden');
       document.getElementById('screen-anatomy-mode-select').classList.add('hidden');
       document.getElementById('screen-publichealth-mode-select').classList.add('hidden');
       document.getElementById('screen-phn-mode-select').classList.add('hidden');
