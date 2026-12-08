@@ -5746,7 +5746,7 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
       const q = activeQuestions[currentQIndex];
       if (!q || isAnswered) return;
       isAnswered = true;
-      const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[\\s　]/g, '').replace(/[。．、，]/g, '');
+      const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[\s　]/g, '').replace(/[。．、，]/g, '');
       const correct = !isTimeout && selectedTrue === q.answer &&
         (q.answer === true || [q.correctTerm, ...(q.acceptedTerms || [])].some(target => normalize(term) === normalize(target)));
       saveWeakQuestionResult(q, correct);
