@@ -6528,8 +6528,12 @@ async function previewPastExam(id) {
   try {
     const blob = await fetchPastExamFile(id, false);
     const objectUrl = URL.createObjectURL(blob);
-    if (opened) opened.location.href = objectUrl;
-    else window.location.href = objectUrl;
+    const downloadTitle = String(item.title || '過去問').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\.pdf$/i, '') || '過去問';
+    const safeTitle = escapePastExamHtml(downloadTitle);
+    const viewer = opened || window;
+    viewer.document.open();
+    viewer.document.write(`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle}</title><style>html,body{margin:0;height:100%;font-family:system-ui,sans-serif;background:#f1f5f9}.toolbar{height:52px;box-sizing:border-box;padding:8px 14px;background:#0f172a;color:white;display:flex;align-items:center;justify-content:space-between;gap:12px}.toolbar strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.toolbar a{flex:none;background:#2563eb;color:white;text-decoration:none;padding:9px 14px;border-radius:8px;font-size:13px}iframe{display:block;width:100%;height:calc(100% - 52px);border:0;background:white}</style></head><body><div class="toolbar"><strong>${safeTitle}</strong><a href="${objectUrl}" download="${safeTitle}.pdf">このタイトルでPDFを保存</a></div><iframe title="${safeTitle}" src="${objectUrl}"></iframe></body></html>`);
+    viewer.document.close();
     setTimeout(() => URL.revokeObjectURL(objectUrl), 10 * 60 * 1000);
   } catch (error) {
     if (opened) opened.close();
