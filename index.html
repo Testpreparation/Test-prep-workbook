@@ -142,6 +142,8 @@
 <script src="./科目/生理学/2026秋学期/小テスト/physiology2026akigakki_quiz.js" defer></script>
   <script src="./科目/老年看護学概論/2026春学期/問題/gerontological_nursing_intro_2026harugakki.js" defer></script>
   <script src="./科目/老年看護学概論/2026秋学期/問題/gerontological_nursing_intro_2026akigakki.js" defer></script>
+  <script src="./科目/老年看護学概論/2026春学期/小テスト/gerontological_nursing_intro_quiz_2026harugakki.js" defer></script>
+  <script src="./科目/老年看護学概論/2026秋学期/小テスト/gerontological_nursing_intro_quiz_2026akigakki.js" defer></script>
   <script src="./科目/成人看護学概論/2026春学期/問題/adult_nursing_intro_2026harugakki.js" defer></script>
   <script src="./科目/成人看護学概論/2026秋学期/問題/adult_nursing_intro_2026akigakki.js" defer></script>
 
@@ -863,6 +865,13 @@
           <div>
             <div class="text-sm font-medium text-slate-100 group-hover:text-amber-300 transition">演習問題</div>
             <div class="text-[11px] text-slate-400 mt-1">選択した学期の演習問題に取り組みます</div>
+          </div>
+          <span class="text-slate-500 group-hover:text-amber-400">→</span>
+        </button>
+        <button id="nursing-overview-quiz-mode-button" onclick="selectNursingOverviewMode('quiz')" class="hidden card-item w-full p-4 rounded-xl text-left flex items-center justify-between group">
+          <div>
+            <div class="text-sm font-medium text-slate-100 group-hover:text-amber-300 transition">小テスト</div>
+            <div class="text-[11px] text-slate-400 mt-1">選択した学期の小テストに取り組みます</div>
           </div>
           <span class="text-slate-500 group-hover:text-amber-400">→</span>
         </button>
@@ -1827,7 +1836,7 @@
     </div>
   </div>
 
-  <script id="${s.id}" src="./assets/js/app-core.js?v=20261208-past-exam-auth-retry-1" defer></script>
+  <script id="${s.id}" src="./assets/js/app-core.js?v=20261208-gerontological-quiz-mode-1" defer></script>
    <script src="./科目/生理学/2026秋学期/過去問/physiology_past2026akigakki.js?v=20261208-autumn-past-1" defer></script>
   <script src="./科目/生理学/2026秋学期/過去問/physiology_autumn_longtext_additions.js?v=20261208-longtext-1" defer></script>
   <script id="nurse-plus-multiplayer-race" src="./assets/js/multiplayer-race.js?v=20261206-drawer-1" defer></script>
