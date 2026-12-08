@@ -4150,6 +4150,7 @@
       document.getElementById('screen-pathology-round-select').classList.add('hidden');
       document.getElementById('screen-pharmacology-mode-select').classList.add('hidden');
       document.getElementById('screen-nursing-mode-select').classList.add('hidden');
+      document.getElementById('screen-nursing-overview-mode-select')?.classList.add('hidden');
       document.getElementById('screen-nursing-method-3-mode-select').classList.add('hidden');
       document.getElementById('screen-nutrition-mode-select').classList.add('hidden');
       document.getElementById('screen-nutrition-round-select').classList.add('hidden');
