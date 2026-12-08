@@ -4092,8 +4092,13 @@
       document.getElementById('screen-subjects').classList.add('hidden');
       document.getElementById('screen-semester-select').classList.add('hidden');
       document.getElementById('screen-constitution-mode-select').classList.add('hidden');
-      document.getElementById('screen-physiology-mode-select').classList.add('hidden');
-      document.getElementById('screen-physiology-autumn-mode-select')?.classList.add('hidden');
+      ['screen-physiology-mode-select', 'screen-physiology-autumn-mode-select'].forEach(id => {
+        const screen = document.getElementById(id);
+        if (screen) {
+          screen.classList.add('hidden');
+          screen.style.setProperty('display', 'none', 'important');
+        }
+      });
       document.getElementById('screen-anatomy-mode-select').classList.add('hidden');
       document.getElementById('screen-publichealth-mode-select').classList.add('hidden');
       document.getElementById('screen-phn-mode-select').classList.add('hidden');
@@ -4149,7 +4154,7 @@
       const db = window.QUIZ_DB || {};
       const exact = {
         psychology:['psychology'], mind_behavior:['mind_behavior'], medical_intro:['medical_intro'],
-        microbiology:['microbiology'], anatomy: currentSemester === '2026_autumn' ? ['anatomy_quiz_2026_autumn','anatomy_quiz_2026_autumn_written','anatomy_practice_2026_autumn','anatomy_integrated_2026_autumn'] : ['anatomy','anatomy_applied'], physiology:['physiology'],
+        microbiology:['microbiology'], anatomy: currentSemester === '2026_autumn' ? ['anatomy_quiz_2026_autumn','anatomy_quiz_2026_autumn_written','anatomy_practice_2026_autumn','anatomy_integrated_2026_autumn'] : ['anatomy','anatomy_applied'], physiology:['physiology_2026_spring_star','physiology_2026_autumn_past_star','physiology_2026_autumn_quiz_star'],
         biochemistry:['biochemistry','biochemistry_2026_autumn','biochemistry_keyboard','biochemistry_fill'], nursing_method:['nursing_method'],
         public_health_nursing:['public_health_nursing','public_health_nursing_basic','public_health_nursing_exercise',...Object.keys(db).filter(k=>/^public_health_nursing_/.test(k))],
         public_health:['public_health','public_health_exercise','public_health_national','public_health_selfstudy','public_health_person'],
@@ -4222,7 +4227,11 @@
         return [prefix, `pathology_${mode}`, ...roundKeys];
       }
       if(click.includes('selectPathologyRound(')){const n=(click.match(/selectPathologyRound\((\d+)\)/)||[])[1];const mode=currentPathologyMode==='practice'?'practice':currentPathologyMode==='exercise'?'exercise':'quiz';return [`pathology_${mode}_${semester}_round${n}`];}
-      if(click.includes('selectPhysiologyMode(')) return ['physiology'];
+      if(click.includes('selectAutumnPhysiologyMode(')) {
+        const mode = modeFrom('selectAutumnPhysiologyMode');
+        return [mode === 'quiz' ? 'physiology_2026_autumn_quiz_star' : 'physiology_2026_autumn_past_star'];
+      }
+      if(click.includes('selectPhysiologyMode(')) return ['physiology_2026_spring_star'];
       if(click.includes('selectAnatomyMode(')){
         const mode=modeFrom('selectAnatomyMode');
         if(semester==='2026_autumn') return [`anatomy_${mode}_2026_autumn`];
@@ -4247,7 +4256,27 @@
       if(click.includes('selectSubject(')){const m=click.match(/selectSubject\('([^']+)'\)/);return npQuizKeysForSubject(m?m[1]:'');}
       return null;
     }
+    function npPrimePhysiologyQuizData() {
+      window.QUIZ_DB = window.QUIZ_DB || {};
+      const loaders = [
+        ['getPhysiologyQuestions', 'physiology_2026_spring_star', 'past'],
+        ['getPhysiologyAutumnPastQuestions', 'physiology_2026_autumn_past_star', null],
+        ['getPhysiologyQuestionsAutumnQuiz', 'physiology_2026_autumn_quiz_star', null]
+      ];
+      loaders.forEach(([fnName, key, mode]) => {
+        if (typeof window[fnName] !== 'function') return;
+        try {
+          const questions = mode === null ? window[fnName]() : window[fnName](mode);
+          window.QUIZ_DB[key] = Array.isArray(questions) ? questions : [];
+        } catch (error) {
+          console.warn('[Nurse＋] 生理学の星判定用データを読み込めませんでした:', fnName, error);
+          window.QUIZ_DB[key] = [];
+        }
+      });
+    }
+
     function npRefreshQuizStars() {
+      npPrimePhysiologyQuizData();
       npPrimePublicHealthNursingQuizData();
       const addStar=(button,yes)=>{
         if(!button)return;
@@ -4264,10 +4293,12 @@
       document.querySelectorAll('#screen-semester-select button[id^="semester-"]').forEach(button=>{
         const semester=button.id.includes('autumn')?'2026_autumn':'2026_spring';
         const subject=currentSubject&&currentSubject.id;
-        const keys=npQuizKeysForSubject(subject).filter(k=>k.includes(semester)||!/^.*2026_(spring|autumn)/.test(k));
+        const keys = subject === 'physiology'
+          ? [semester === '2026_autumn' ? 'physiology_2026_autumn_past_star' : 'physiology_2026_spring_star']
+          : npQuizKeysForSubject(subject).filter(k=>k.includes(semester)||!/^.*2026_(spring|autumn)/.test(k));
         addStar(button,npHasQuizData(keys));
       });
-      ['screen-constitution-mode-select','screen-physiology-mode-select','screen-anatomy-mode-select','screen-publichealth-mode-select','screen-phn-mode-select','screen-pathology-mode-select','screen-pathology-round-select','screen-pharmacology-mode-select','screen-nursing-method-3-mode-select','screen-nutrition-mode-select','screen-nutrition-round-select','screen-nursing-mode-select','screen-biochemistry-format-select','screen-anatomy-format-select'].forEach(id=>{
+      ['screen-constitution-mode-select','screen-physiology-mode-select','screen-physiology-autumn-mode-select','screen-anatomy-mode-select','screen-publichealth-mode-select','screen-phn-mode-select','screen-pathology-mode-select','screen-pathology-round-select','screen-pharmacology-mode-select','screen-nursing-method-3-mode-select','screen-nutrition-mode-select','screen-nutrition-round-select','screen-nursing-mode-select','screen-biochemistry-format-select','screen-anatomy-format-select'].forEach(id=>{
         const screen=document.getElementById(id);
         if(!screen)return;
         screen.querySelectorAll('button[onclick]').forEach(button=>{
@@ -4465,7 +4496,11 @@
 
     function showPhysiologyModeSelectionScreen() {
       hideAllScreens();
-      document.getElementById('screen-physiology-mode-select').classList.remove('hidden');
+      const screen = document.getElementById('screen-physiology-mode-select');
+      if (screen) {
+        screen.classList.remove('hidden');
+        screen.style.removeProperty('display');
+      }
       updateStudyBreadcrumb();
       npRefreshQuizStars();
     }
@@ -4479,7 +4514,10 @@
     function showAutumnPhysiologyModeSelectionScreen() {
       hideAllScreens();
       const screen = document.getElementById('screen-physiology-autumn-mode-select');
-      if (screen) screen.classList.remove('hidden');
+      if (screen) {
+        screen.classList.remove('hidden');
+        screen.style.removeProperty('display');
+      }
       updateStudyBreadcrumb();
       npRefreshQuizStars();
     }
