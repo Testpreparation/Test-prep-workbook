@@ -2773,8 +2773,18 @@
       db.ref('subjects').on('value', (snapshot) => {
         const val = snapshot.val();
         if (val && Array.isArray(val)) {
-          subjects = val;
+          subjects = [...val];
+          // Firebase側の既存一覧で、コードに追加済みの標準科目が消えないよう不足分だけ補完する。
+          let addedDefaultSubjects = false;
+          defaultSubjects.forEach(defaultSubject => {
+            if (!subjects.some(subject => subject && subject.id === defaultSubject.id)) {
+              subjects.push({ ...defaultSubject });
+              addedDefaultSubjects = true;
+            }
+          });
           try { localStorage.setItem(SUBJECTS_CACHE_KEY, JSON.stringify(subjects)); } catch (_) {}
+          // 不足科目があった場合のみ保存し、既存の表示設定・並び順は変更しない。
+          if (addedDefaultSubjects) saveSubjectsToStorage();
         } else {
           saveSubjectsToStorage();
         }
