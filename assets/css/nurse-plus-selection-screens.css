@@ -1,0 +1,99 @@
+/*
+ * Nurse＋ 選択画面の共通デザイン
+ * 日本国憲法の選択画面を基準に、既存・今後追加する科目へ共通適用する。
+ */
+main.glass-card:has(> [id^="screen-"]:is(
+  [id$="-semester-select"],
+  [id$="-mode-select"],
+  [id$="-round-select"],
+  [id$="-format-select"]
+):not(.hidden)) {
+  box-sizing: border-box;
+  height: clamp(430px, 65vh, 620px);
+  min-height: 430px;
+  max-height: 620px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* 学期選択カード */
+[id^="screen-"][id$="-semester-select"] button.card-item,
+[id^="screen-"][id$="-semester-select"] button[id^="semester-"],
+#screen-semester-select button[id^="semester-"] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 64px;
+  min-height: 64px;
+  max-height: 64px;
+  padding: 0 18px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.94);
+  border: 1px solid #e7dff0;
+  color: #8975a5;
+  box-shadow: 0 6px 18px rgba(105,82,135,.06);
+  text-align: left;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* モード・回数・形式選択カード */
+[id^="screen-"][id$="-mode-select"] button.card-item,
+[id^="screen-"][id$="-round-select"] button.card-item,
+[id^="screen-"][id$="-format-select"] button.card-item {
+  box-sizing: border-box;
+  width: 100%;
+  height: 86px;
+  min-height: 86px;
+  max-height: 86px;
+  padding: 12px 18px;
+  border-radius: 24px;
+  background: rgba(255,255,255,.94);
+  border: 1px solid #e7dff0;
+  color: #8975a5;
+  box-shadow: 0 8px 22px rgba(105,82,135,.06);
+  text-align: left;
+  justify-content: space-between;
+  align-items: center;
+  overflow: hidden;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+[id^="screen-"][id$="-mode-select"] button.card-item:hover,
+[id^="screen-"][id$="-round-select"] button.card-item:hover,
+[id^="screen-"][id$="-format-select"] button.card-item:hover,
+[id^="screen-"][id$="-semester-select"] button.card-item:hover,
+[id^="screen-"][id$="-semester-select"] button[id^="semester-"]:hover {
+  background: #fff;
+  border-color: #d8c9e8;
+  box-shadow: 0 10px 24px rgba(105,82,135,.1);
+  transform: none;
+}
+
+/* 管理用コードバッジは選択画面では表示しない */
+[id^="screen-"][id$="-mode-select"] button.card-item .font-mono,
+[id^="screen-"][id$="-round-select"] button.card-item .font-mono,
+[id^="screen-"][id$="-format-select"] button.card-item .font-mono {
+  display: none !important;
+}
+
+/* バッジを隠した後の余分な間隔を除去 */
+[id^="screen-"][id$="-mode-select"] button.card-item > div.flex.items-center.gap-3 {
+  gap: 0 !important;
+}
+
+/* 選択肢の文字色・サイズを統一 */
+[id^="screen-"][id$="-mode-select"] button.card-item .text-slate-100,
+[id^="screen-"][id$="-mode-select"] button.card-item .text-amber-400,
+[id^="screen-"][id$="-round-select"] button.card-item .text-slate-100,
+[id^="screen-"][id$="-format-select"] button.card-item .text-slate-100 {
+  color: #8975a5 !important;
+  font-size: .95rem !important;
+  font-weight: 600 !important;
+  line-height: 1.4;
+}
+
+[id^="screen-"][id$="-mode-select"] button.card-item .text-slate-500,
+[id^="screen-"][id$="-round-select"] button.card-item .text-slate-500,
+[id^="screen-"][id$="-format-select"] button.card-item .text-slate-500 {
+  color: #8975a5 !important;
+}
