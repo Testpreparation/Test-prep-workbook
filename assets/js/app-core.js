@@ -4463,6 +4463,7 @@
     }
 
     function selectSubject(subjectId) {
+      currentNursingOverviewMode = 'exercise';
       currentSubject = subjects.find(s => s.id === subjectId);
       if (!currentSubject || currentSubject.status === 'preparing') return;
 
