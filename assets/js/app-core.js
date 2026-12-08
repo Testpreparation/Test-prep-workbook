@@ -4504,11 +4504,6 @@
       currentSemester = semester;
 
       if (currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro') {
-        backBtn.onclick = () => showNursingOverviewModeSelectionScreen();
-        titleEl.textContent = `${currentSubject.name} - ${currentSubject.id === 'gerontological_nursing_intro' && currentNursingOverviewMode === 'quiz' ? '小テスト' : '演習問題'}`;
-        headingEl.textContent = `${currentSubject.name}（${currentSubject.id === 'gerontological_nursing_intro' && currentNursingOverviewMode === 'quiz' ? '小テスト' : '演習問題'}）`;
-        descEl.textContent = `${currentSubject.name}の${currentSubject.id === 'gerontological_nursing_intro' && currentNursingOverviewMode === 'quiz' ? '小テスト' : '演習問題'}が出題されます。`;
-        countContainer.classList.remove('hidden');
         showNursingOverviewModeSelectionScreen();
       } else if (currentSubject.id === 'constitution') {
         showConstitutionModeSelectionScreen();
