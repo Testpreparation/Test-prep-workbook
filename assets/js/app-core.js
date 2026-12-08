@@ -1031,6 +1031,7 @@
     })();
     let currentSubject = null;
     let currentSemester = null;
+    let currentNursingOverviewMode = 'exercise';
     let currentRound = null;
     let currentPhysiologyMode = 'past';
     let currentAnatomyMode = 'basic';
@@ -2332,7 +2333,9 @@
       } else if (editingSubjectId === 'gerontological_nursing_intro' || editingSubjectId === 'adult_nursing_intro') {
         const prefix = editingSubjectId;
         modeSelector.classList.remove('hidden');
-        modeSelect.innerHTML = `<option value="db:${prefix}_2026_spring">春学期・演習問題</option><option value="db:${prefix}_2026_autumn">秋学期・演習問題</option>`;
+        modeSelect.innerHTML = editingSubjectId === 'gerontological_nursing_intro'
+          ? `<option value="db:${prefix}_2026_spring">春学期・演習問題</option><option value="db:${prefix}_2026_autumn">秋学期・演習問題</option><option value="db:${prefix}_quiz_2026_spring">春学期・小テスト</option><option value="db:${prefix}_quiz_2026_autumn">秋学期・小テスト</option>`
+          : `<option value="db:${prefix}_2026_spring">春学期・演習問題</option><option value="db:${prefix}_2026_autumn">秋学期・演習問題</option>`;
         editingSelectedRound = `db:${prefix}_2026_spring`;
         modeSelect.value = editingSelectedRound;
       } else if (editingSubjectId === 'public_health' || (sub && sub.hasPublicHealthModes)) {
@@ -4204,7 +4207,7 @@
         pharmacology:['pharmacology','pharmacology_past_2026_spring','pharmacology_exercise_2026_spring','pharmacology_past_2026_autumn','pharmacology_exercise_2026_autumn','pharmacology_nurse_national_6years'],
         nursing_method_3:['nursing_method_3',...Object.keys(db).filter(k=>/^nursing_method_3_(practice|quiz|exercise)_2026_(spring|autumn)$/.test(k))],
         nursing_method_4:['nursing_method_4'], medical_welfare:['medical_welfare'], constitution:['constitution_past_2026_autumn','constitution_exercise_2026_autumn'], statistics:['statistics'],
-        gerontological_nursing_intro:['gerontological_nursing_intro_2026_spring','gerontological_nursing_intro_2026_autumn'],
+        gerontological_nursing_intro:['gerontological_nursing_intro_2026_spring','gerontological_nursing_intro_2026_autumn','gerontological_nursing_intro_quiz_2026_spring','gerontological_nursing_intro_quiz_2026_autumn'],
         adult_nursing_intro:['adult_nursing_intro_2026_spring','adult_nursing_intro_2026_autumn']
       };
       return exact[subjectId] || [subjectId];
@@ -4500,9 +4503,9 @@
 
       if (currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro') {
         backBtn.onclick = () => showNursingOverviewModeSelectionScreen();
-        titleEl.textContent = `${currentSubject.name} - 演習問題`;
-        headingEl.textContent = `${currentSubject.name}（演習問題）`;
-        descEl.textContent = `${currentSubject.name}の演習問題が出題されます。`;
+        titleEl.textContent = `${currentSubject.name} - ${currentSubject.id === 'gerontological_nursing_intro' && currentNursingOverviewMode === 'quiz' ? '小テスト' : '演習問題'}`;
+        headingEl.textContent = `${currentSubject.name}（${currentSubject.id === 'gerontological_nursing_intro' && currentNursingOverviewMode === 'quiz' ? '小テスト' : '演習問題'}）`;
+        descEl.textContent = `${currentSubject.name}の${currentSubject.id === 'gerontological_nursing_intro' && currentNursingOverviewMode === 'quiz' ? '小テスト' : '演習問題'}が出題されます。`;
         countContainer.classList.remove('hidden');
       } else if (currentSubject.id === 'constitution') {
         showConstitutionModeSelectionScreen();
@@ -4636,11 +4639,14 @@
       hideAllScreens();
       const screen = document.getElementById('screen-nursing-overview-mode-select');
       if (screen) screen.classList.remove('hidden');
+      const quizModeButton = document.getElementById('nursing-overview-quiz-mode-button');
+      if (quizModeButton) quizModeButton.classList.toggle('hidden', currentSubject?.id !== 'gerontological_nursing_intro');
       updateStudyBreadcrumb();
       npRefreshQuizStars();
     }
 
-    function selectNursingOverviewMode() {
+    function selectNursingOverviewMode(mode = 'exercise') {
+      currentNursingOverviewMode = currentSubject?.id === 'gerontological_nursing_intro' && mode === 'quiz' ? 'quiz' : 'exercise';
       showStartScreen();
     }
 
@@ -5294,7 +5300,9 @@
 
       if (currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro') {
         const semesterKey = currentSemester === '2026_autumn' ? '2026_autumn' : '2026_spring';
-        const dataKey = `${currentSubject.id}_${semesterKey}`;
+        const dataKey = currentSubject.id === 'gerontological_nursing_intro' && currentNursingOverviewMode === 'quiz'
+          ? `${currentSubject.id}_quiz_${semesterKey}`
+          : `${currentSubject.id}_${semesterKey}`;
         window.QUIZ_DB[currentSubject.id] = Array.isArray(window.QUIZ_DB[dataKey]) ? window.QUIZ_DB[dataKey] : [];
       }
 
@@ -5506,7 +5514,9 @@
           }
         }
       } else if (currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro') {
-        targetDbKey = `${currentSubject.id}_${isAutumn ? '2026_autumn' : '2026_spring'}`;
+        targetDbKey = currentSubject.id === 'gerontological_nursing_intro' && currentNursingOverviewMode === 'quiz'
+          ? `${currentSubject.id}_quiz_${isAutumn ? '2026_autumn' : '2026_spring'}`
+          : `${currentSubject.id}_${isAutumn ? '2026_autumn' : '2026_spring'}`;
       } else if (currentSubject.id === 'anatomy') {
         targetDbKey = isAutumn
           ? `anatomy_${currentAnatomyMode}_2026_autumn${currentAnatomyFormat === 'written' ? '_written' : ''}`
