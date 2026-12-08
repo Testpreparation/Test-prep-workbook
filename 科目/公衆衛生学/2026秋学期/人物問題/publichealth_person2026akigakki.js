@@ -66,22 +66,80 @@ const KOSHU_EISEI_PERSON_RANDOM_FACTS = [
   ["鈴木梅太郎","米ぬかから脚気に有効な成分オリザニンを抽出した。"]
 ];
 
+// 分野が近い人物同士を選択肢にし、明らかに無関係な人物が並ぶことを防ぐ。
+const KOSHU_EISEI_PERSON_RELATED_GROUPS = {
+  publicHealth: ["エドウィン・チャドウィック","ウィンスロー","ジェフリー・ローズ","ナイチンゲール","マックス・フォン・ペッテンコーフェル","ルドルフ・フィルヒョウ","ヨハン・ペーター・フランク","ヒポクラテス"],
+  microbiology: ["ロベルト・コッホ","ルイ・パスツール","アレクサンダー・フレミング","アントニ・ファン・レーウェンフック","北里柴三郎","志賀潔"],
+  japaneseMedicine: ["長与専斎","高木兼寛","森林太郎（森鴎外）","呉秀三","北里柴三郎","志賀潔","鈴木梅太郎"],
+  medicalHistory: ["アントニ・ファン・レーウェンフック","アンドレアス・ヴェサリウス","コロンブス","ヴィルヘルム・レントゲン","ヨハン・ペーター・フランク","ヒポクラテス"],
+  modernMedicine: ["カリコ／ワイスマン","ヴィルヘルム・レントゲン","アレクサンダー・フレミング","ロベルト・コッホ","ルイ・パスツール","北里柴三郎"]
+};
+
+const KOSHU_EISEI_PERSON_GROUP_BY_NAME = {
+  "エドウィン・チャドウィック": ["publicHealth"],
+  "ジョン・スノウ": ["publicHealth","microbiology"],
+  "ウィンスロー": ["publicHealth"],
+  "ジェフリー・ローズ": ["publicHealth"],
+  "ロベルト・コッホ": ["microbiology","modernMedicine"],
+  "ルイ・パスツール": ["microbiology","modernMedicine"],
+  "ナイチンゲール": ["publicHealth"],
+  "マックス・フォン・ペッテンコーフェル": ["publicHealth"],
+  "ルドルフ・フィルヒョウ": ["publicHealth"],
+  "ヨハン・ペーター・フランク": ["publicHealth","medicalHistory"],
+  "アントニ・ファン・レーウェンフック": ["microbiology","medicalHistory"],
+  "アンドレアス・ヴェサリウス": ["medicalHistory"],
+  "アレクサンダー・フレミング": ["microbiology","modernMedicine"],
+  "コロンブス": ["medicalHistory"],
+  "カリコ／ワイスマン": ["modernMedicine"],
+  "ヴィルヘルム・レントゲン": ["medicalHistory","modernMedicine"],
+  "ヒポクラテス": ["publicHealth","medicalHistory"],
+  "長与専斎": ["japaneseMedicine"],
+  "高木兼寛": ["japaneseMedicine"],
+  "森林太郎（森鴎外）": ["japaneseMedicine"],
+  "呉秀三": ["japaneseMedicine"],
+  "北里柴三郎": ["microbiology","japaneseMedicine","modernMedicine"],
+  "志賀潔": ["microbiology","japaneseMedicine"],
+  "鈴木梅太郎": ["japaneseMedicine"]
+};
+
 function getPublicHealthPersonRandomQuestions() {
   const people = KOSHU_EISEI_PERSON_RANDOM_FACTS;
-  const shuffle = (items) => [...items].sort(() => Math.random() - 0.5);
-  return people.map(([person, fact], index) => {
-    const alternatives = shuffle(people.filter((_, i) => i !== index));
+  const shuffle = (items) => {
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  };
+
+  return shuffle(people.map(([person, fact], index) => {
+    const relatedNames = (KOSHU_EISEI_PERSON_GROUP_BY_NAME[person] || [])
+      .flatMap(group => KOSHU_EISEI_PERSON_RELATED_GROUPS[group] || []);
+    const relatedPeople = people.filter(([candidate]) =>
+      candidate !== person && relatedNames.includes(candidate)
+    );
+    // 分野内の候補が不足した場合のみ、全人物から不足分を補う。
+    const fallbackPeople = people.filter(([candidate]) =>
+      candidate !== person && !relatedNames.includes(candidate)
+    );
+    const distractors = shuffle([
+      ...shuffle(relatedPeople),
+      ...shuffle(fallbackPeople)
+    ]).slice(0, 4);
     const useIdentifyQuestion = Math.random() < 0.5;
     let question, options, answer;
+
     if (useIdentifyQuestion) {
       question = `次の説明に該当する人物は誰か。\n「${fact}」`;
-      options = shuffle([person, ...alternatives.slice(0, 4).map(item => item[0])]);
+      options = shuffle([person, ...distractors.map(item => item[0])]);
       answer = options.indexOf(person);
     } else {
       question = `${person}の業績・活動として正しいものはどれか。`;
-      options = shuffle([fact, ...alternatives.slice(0, 4).map(item => item[1])]);
+      options = shuffle([fact, ...distractors.map(item => item[1])]);
       answer = options.indexOf(fact);
     }
+
     return {
       id: `public_health_person_random_${index + 1}`,
       q: question,
@@ -90,7 +148,7 @@ function getPublicHealthPersonRandomQuestions() {
       exp: `${person}：${fact}`,
       isGeneratedPersonQuestion: true
     };
-  });
+  }));
 }
 
 if (typeof window !== 'undefined') {
