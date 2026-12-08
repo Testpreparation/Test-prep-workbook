@@ -2317,11 +2317,13 @@
       } else if (editingSubjectId === 'physiology' || (sub && sub.hasPhysiologyModes)) {
         modeSelector.classList.remove('hidden');
         modeSelect.innerHTML = `
-          <option value="past">過去問</option>
-          <option value="quiz">小テスト</option>
+          <option value="physiology_2026_spring_past">春学期・過去問</option>
+          <option value="physiology_2026_spring_quiz">春学期・小テスト</option>
+          <option value="physiology_2026_autumn_past">秋学期・過去問</option>
+          <option value="physiology_2026_autumn_quiz">秋学期・小テスト</option>
         `;
-        editingSelectedRound = 'past';
-        modeSelect.value = 'past';
+        editingSelectedRound = 'physiology_2026_autumn_past';
+        modeSelect.value = editingSelectedRound;
       } else if (editingSubjectId === 'public_health' || (sub && sub.hasPublicHealthModes)) {
         modeSelector.classList.remove('hidden');
         modeSelect.innerHTML = `
@@ -2410,15 +2412,24 @@
         rawData = window.QUIZ_DB[dbKey] || [];
         if (rawData.length === 0 && typeof window.getBiochemistryQuestions === 'function') rawData = window.getBiochemistryQuestions();
       } else if (editingSubjectId === 'physiology') {
-        const isAutumnPast = editingSelectedRound === 'past';
-        const getter = isAutumnPast ? window.getPhysiologyAutumnPastQuestions : window.getPhysiologyQuestions;
+        const physiologyEditorKey = ['physiology_2026_spring_past', 'physiology_2026_spring_quiz',
+          'physiology_2026_autumn_past', 'physiology_2026_autumn_quiz'].includes(editingSelectedRound)
+          ? editingSelectedRound : 'physiology_2026_autumn_past';
+        const isSpring = physiologyEditorKey.includes('2026_spring');
+        const isQuiz = physiologyEditorKey.endsWith('_quiz');
+        const legacyKey = isSpring ? (isQuiz ? 'physiology_quiz' : 'physiology_spring_past')
+          : (isQuiz ? 'physiology_quiz' : 'physiology_past');
+        const getter = isSpring
+          ? window.getPhysiologyQuestions
+          : (isQuiz ? window.getPhysiologyQuestionsAutumnQuiz : window.getPhysiologyAutumnPastQuestions);
         const fetched = typeof getter === 'function'
-          ? (isAutumnPast ? getter() : getter(editingSelectedRound || 'past'))
+          ? (isSpring ? getter(isQuiz ? 'quiz' : 'past') : getter())
           : [];
+        const savedData = window.QUIZ_DB[physiologyEditorKey];
+        const legacyData = window.QUIZ_DB[legacyKey];
         if (Array.isArray(fetched) && fetched.length > 0) rawData = fetched;
-        if (isAutumnPast && Array.isArray(window.QUIZ_DB.physiology_past) && window.QUIZ_DB.physiology_past.length > 0) {
-          rawData = window.QUIZ_DB.physiology_past;
-        }
+        if (Array.isArray(legacyData) && legacyData.length > 0) rawData = legacyData;
+        if (Array.isArray(savedData) && savedData.length > 0) rawData = savedData;
       } else if (editingSubjectId === 'public_health') {
         const dbKey = `public_health_${editingSelectedRound || 'past'}`;
         rawData = window.QUIZ_DB[dbKey] || [];
@@ -2643,7 +2654,9 @@
       } else if (editingSubjectId === 'biochemistry') {
         saveDbKey = (editingSelectedRound === 'keyboard') ? 'biochemistry_keyboard' : 'biochemistry';
       } else if (editingSubjectId === 'physiology' && editingSelectedRound) {
-        saveDbKey = `physiology_${editingSelectedRound}`;
+        saveDbKey = ['physiology_2026_spring_past', 'physiology_2026_spring_quiz',
+          'physiology_2026_autumn_past', 'physiology_2026_autumn_quiz'].includes(editingSelectedRound)
+          ? editingSelectedRound : 'physiology_2026_autumn_past';
       } else if (editingSubjectId === 'public_health' && editingSelectedRound) {
         saveDbKey = `public_health_${editingSelectedRound}`;
       } else if (editingSubjectId === 'public_health_nursing' && editingSelectedRound) {
@@ -5293,15 +5306,23 @@
           const getter = currentPhysiologyMode === 'past'
             ? 'getPhysiologyAutumnPastQuestions'
             : 'getPhysiologyQuestionsAutumnQuiz';
-          const firebasePastData = currentPhysiologyMode === 'past' ? window.QUIZ_DB.physiology_past : null;
-          const autumnData = Array.isArray(firebasePastData) && firebasePastData.length > 0
-            ? firebasePastData
+          const autumnKey = currentPhysiologyMode === 'past'
+            ? 'physiology_2026_autumn_past' : 'physiology_2026_autumn_quiz';
+          const legacyKey = currentPhysiologyMode === 'past' ? 'physiology_past' : 'physiology_quiz';
+          const savedAutumnData = window.QUIZ_DB[autumnKey] || window.QUIZ_DB[legacyKey];
+          const autumnData = Array.isArray(savedAutumnData) && savedAutumnData.length > 0
+            ? savedAutumnData
             : (typeof window[getter] === 'function' ? window[getter]() : []);
           window.QUIZ_DB.physiology = Array.isArray(autumnData) ? autumnData : [];
         } else {
-          const springData = typeof window.getPhysiologyQuestions === 'function'
-            ? window.getPhysiologyQuestions(currentPhysiologyMode)
-            : [];
+          const springKey = currentPhysiologyMode === 'past'
+            ? 'physiology_2026_spring_past' : 'physiology_2026_spring_quiz';
+          const savedSpringData = window.QUIZ_DB[springKey] ||
+            window.QUIZ_DB[currentPhysiologyMode === 'past' ? 'physiology_spring_past' : 'physiology_quiz'];
+          const springData = Array.isArray(savedSpringData) && savedSpringData.length > 0
+            ? savedSpringData
+            : (typeof window.getPhysiologyQuestions === 'function'
+              ? window.getPhysiologyQuestions(currentPhysiologyMode) : []);
           if (Array.isArray(springData)) window.QUIZ_DB.physiology = springData;
         }
       }
