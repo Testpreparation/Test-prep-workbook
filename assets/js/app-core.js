@@ -5559,7 +5559,28 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
       const container = document.getElementById('quiz-options-container');
       const kbContainer = document.getElementById('quiz-keyboard-input-container');
 
-      if (q.enableKeyboard) {
+      if (q.answerMode === 'truefalse-term') {
+        container.classList.remove('hidden');
+        kbContainer.classList.add('hidden');
+        submitBtn.classList.add('hidden');
+        container.innerHTML = `
+          <div class="space-y-3">
+            <p class="text-xs text-amber-300 font-medium">正しい場合は「〇」、誤りの場合は「✕」を選択してください。</p>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-100"><input type="radio" name="physio-tf" value="true"> 正しい（〇）</label>
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-700 bg-slate-900 text-slate-100"><input type="radio" name="physio-tf" value="false"> 誤り（✕）</label>
+            </div>
+            <div id="physio-correct-term-wrap" class="hidden space-y-2">
+              <label for="physio-correct-term" class="text-xs text-slate-300">正しい語句を記述</label>
+              <input id="physio-correct-term" type="text" placeholder="正しい語句を入力" class="w-full px-3 py-3 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm">
+            </div>
+            <button type="button" onclick="submitPhysiologyTrueFalseTerm()" class="w-full px-5 py-3 bg-amber-700 hover:bg-amber-600 text-amber-50 font-semibold rounded-xl text-sm">解答する</button>
+          </div>`;
+        container.querySelectorAll('input[name="physio-tf"]').forEach(el => el.addEventListener('change', () => {
+          const wrap = document.getElementById('physio-correct-term-wrap');
+          if (wrap) wrap.classList.toggle('hidden', el.value !== 'false' || !el.checked);
+        }));
+      } else if (q.enableKeyboard) {
         container.classList.add('hidden');
         submitBtn.classList.add('hidden');
         if (currentBiochemistryFormat === 'fill' && currentSubject.id === 'biochemistry') {
@@ -5695,7 +5716,9 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
     function handleTimeout() {
       if (isAnswered) return;
       const q = activeQuestions[currentQIndex];
-      if (q.enableKeyboard) {
+      if (q.answerMode === 'truefalse-term') {
+        evaluatePhysiologyTrueFalseTerm(false, '', true);
+      } else if (q.enableKeyboard) {
         if (currentBiochemistryFormat === 'fill' && currentSubject.id === 'biochemistry') {
           evaluateFillAnswers([], true);
         } else {
@@ -5706,6 +5729,40 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
       } else {
         evaluateAnswers([-1], true);
       }
+    }
+
+    function submitPhysiologyTrueFalseTerm() {
+      if (isAnswered) return;
+      const q = activeQuestions[currentQIndex];
+      const selected = document.querySelector('input[name="physio-tf"]:checked');
+      if (!q || !selected) { alert('正しい・誤りを選択してください。'); return; }
+      const term = document.getElementById('physio-correct-term')?.value.trim() || '';
+      if (selected.value === 'false' && !term) { alert('正しい語句を入力してください。'); return; }
+      stopQuizTimer();
+      evaluatePhysiologyTrueFalseTerm(selected.value === 'true', term, false);
+    }
+
+    function evaluatePhysiologyTrueFalseTerm(selectedTrue, term, isTimeout) {
+      const q = activeQuestions[currentQIndex];
+      if (!q || isAnswered) return;
+      isAnswered = true;
+      const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[\\s　]/g, '').replace(/[。．、，]/g, '');
+      const correct = !isTimeout && selectedTrue === q.answer &&
+        (q.answer === true || [q.correctTerm, ...(q.acceptedTerms || [])].some(target => normalize(term) === normalize(target)));
+      saveWeakQuestionResult(q, correct);
+      if (correct) score++;
+      const box = document.getElementById('quiz-feedback-box');
+      const title = document.getElementById('quiz-feedback-title');
+      const desc = document.getElementById('quiz-feedback-desc');
+      box.className = correct
+        ? 'p-4 rounded-xl border border-emerald-500/40 bg-emerald-950/30 text-emerald-200 text-xs leading-relaxed space-y-2 block'
+        : 'p-4 rounded-xl border border-rose-500/40 bg-rose-950/30 text-rose-200 text-xs leading-relaxed space-y-2 block';
+      title.textContent = correct ? '✓ 正解！' : (isTimeout ? '⌛ 時間切れ...' : '✕ 不正解...');
+      desc.textContent = (q.answer ? '正解：〇' : '正解：✕／正しい語句：' + q.correctTerm) + '。 ' + (q.exp || '');
+      document.querySelectorAll('input[name="physio-tf"], #physio-correct-term').forEach(el => el.disabled = true);
+      document.getElementById('quiz-score-live').textContent = '正解: ' + score;
+      document.getElementById('quiz-next-btn').textContent =
+        (currentQIndex + 1 >= activeQuestions.length) ? '結果を見る →' : '次へ進む →';
     }
 
     function handleSingleAnswer(selectedIdx) {
