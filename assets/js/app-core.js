@@ -160,11 +160,17 @@
           eventDetail = `<div class="text-[9px] text-violet-300 truncate">ダウンロード：${title}${v.examSubject ? ' ・ ' + escapeVisitorHistoryText(v.examSubject) : ''}</div>`;
         } else if (v.eventType === 'subject_select') {
           eventDetail = `<div class="text-[9px] text-sky-300 truncate">科目選択：${escapeVisitorHistoryText(v.subjectName || '科目')}</div>`;
+        } else if (v.eventType === 'mode_select') {
+          const subject = escapeVisitorHistoryText(v.subjectName || '科目');
+          const mode = escapeVisitorHistoryText(v.modeName || 'モード不明');
+          const semester = v.semester ? ' ・ ' + escapeVisitorHistoryText(v.semester === '2026_autumn' ? '秋学期' : v.semester === '2026_spring' ? '春学期' : v.semester) : '';
+          eventDetail = `<div class="text-[9px] text-violet-300 truncate">モード選択：${subject} ・ ${mode}${semester}</div>`;
         } else if (v.eventType === 'quiz_complete') {
           const subject = escapeVisitorHistoryText(v.subjectName || '科目');
+          const mode = v.modeName ? ' ・ ' + escapeVisitorHistoryText(v.modeName) : '';
           const result = Number.isFinite(Number(v.score)) && Number.isFinite(Number(v.total))
             ? `（${Number(v.total)}問中${Number(v.score)}問正解）` : '';
-          eventDetail = `<div class="text-[9px] text-emerald-300 truncate">演習完了：${subject}${result}</div>`;
+          eventDetail = `<div class="text-[9px] text-emerald-300 truncate">演習完了：${subject}${mode}${result}</div>`;
         }
         return `<div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800">
           <div class="min-w-0"><div class="text-[11px] text-slate-200 truncate">${lineName || deviceName}</div>${lineName ? `<div class="text-[9px] text-slate-500 truncate">${deviceName}</div>` : ''}${eventDetail}<div class="text-[9px] text-slate-600 font-mono truncate">${visitorId}</div></div>
@@ -203,6 +209,25 @@
         console.warn('[Nurse＋] 閲覧状況の取得に失敗:', error);
       }
     }
+    function getCurrentStudyModeName() {
+      const id = currentSubject?.id || '';
+      const modes = {
+        constitution: currentConstitutionMode === 'exercise' ? '演習問題' : '過去問',
+        physiology: currentPhysiologyMode === 'quiz' ? '小テスト' : '過去問',
+        anatomy: currentAnatomyFormat === 'written' ? '記述式' : (currentAnatomyMode === 'basic' ? '基礎問題' : '応用問題'),
+        biochemistry: currentBiochemistryFormat === 'keyboard' ? 'キーボード入力' : currentBiochemistryFormat === 'fill' ? '穴埋め' : '選択式',
+        gerontological_nursing_intro: currentNursingOverviewMode === 'quiz' ? '小テスト' : '演習問題',
+        adult_nursing_intro: '演習問題',
+        public_health_nursing: currentPublicHealthMode === 'quiz' ? '小テスト' : '演習問題',
+        psychology: '演習問題',
+        nursing_method: '演習問題',
+        nutrition: currentNutritionMode === 'quiz' ? '小テスト' : '演習問題',
+        pharmacology: currentPharmacologyMode === 'quiz' ? '小テスト' : '演習問題',
+        pathology: currentPathologyMode === 'quiz' ? '小テスト' : '演習問題'
+      };
+      return modes[id] || '演習問題';
+    }
+
     function recordPresenceEvent(eventType, details = {}) {
       const lineSession = localStorage.getItem('nurse_line_user_session') || '';
       const payload = {
@@ -210,6 +235,7 @@
         eventType,
         subjectId: String(details.subjectId || '').slice(0, 80),
         subjectName: String(details.subjectName || '').slice(0, 100),
+        modeName: String(details.modeName || '').slice(0, 60),
         semester: String(details.semester || '').slice(0, 30),
         score: Number.isFinite(Number(details.score)) ? Number(details.score) : null,
         total: Number.isFinite(Number(details.total)) ? Number(details.total) : null
@@ -5294,6 +5320,14 @@
     function startQuiz() {
       npInitAudio(); npUpdateAudioUI();
       prioritizeWeakQuestions = !!document.getElementById('weak-question-toggle')?.checked;
+      if (currentSubject) {
+        recordPresenceEvent('mode_select', {
+          subjectId: currentSubject.id,
+          subjectName: currentSubject.name,
+          modeName: getCurrentStudyModeName(),
+          semester: currentSemester
+        });
+      }
       const isAutumn = (currentSemester === '2026_autumn');
 
       if (currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro') {
@@ -6206,6 +6240,7 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
         recordPresenceEvent('quiz_complete', {
           subjectId: currentSubject.id,
           subjectName: currentSubject.name,
+          modeName: getCurrentStudyModeName(),
           semester: currentSemester,
           score,
           total
