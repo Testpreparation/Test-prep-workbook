@@ -321,6 +321,20 @@
       }).catch(error => console.warn('[Nurse＋] 操作履歴を送信できませんでした:', error));
     }
 
+    // アプリ／タブを閉じる、再読み込みするなど pagehide 時も演習中断として記録する。
+    // visibilitychange はアプリ切替だけでも発火するため使用しない。
+    window.addEventListener('pagehide', () => {
+      const quizPlayScreen = document.getElementById('screen-quiz-play');
+      if (!nurseQuizSessionActive || !quizPlayScreen || quizPlayScreen.classList.contains('hidden')) return;
+      nurseQuizSessionActive = false;
+      if (currentSubject) recordPresenceEvent('quiz_abort', {
+        subjectId: currentSubject.id,
+        subjectName: currentSubject.name,
+        modeName: getCurrentStudyModeName(),
+        semester: currentSemester
+      });
+    });
+
     function initVisitorTracking() {
       const lineSession = localStorage.getItem('nurse_line_user_session') || '';
       const requestHeaders = { 'Content-Type': 'application/json' };
@@ -6266,6 +6280,15 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
     function quitQuiz() {
       if (confirm("現在の演習を終了してホーム画面へ戻りますか？")) {
         stopQuizTimer();
+        if (nurseQuizSessionActive) {
+          nurseQuizSessionActive = false;
+          if (currentSubject) recordPresenceEvent('quiz_abort', {
+            subjectId: currentSubject.id,
+            subjectName: currentSubject.name,
+            modeName: getCurrentStudyModeName(),
+            semester: currentSemester
+          });
+        }
         // 保存済みの下部メニューモードに応じたホームを表示する。
         showDashboard();
       }
