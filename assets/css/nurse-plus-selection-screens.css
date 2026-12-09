@@ -110,7 +110,7 @@ main.glass-card:has(> [id^="screen-"]:is(
 
 
 /* 2026-12-10: 学期・モード・解答形式のカード寸法を小サイズに統一 */
-#screen-semester-select button,
+#screen-semester-select button[id^="semester-"],
 [id^="screen-"][id$="-mode-select"] button.card-item,
 [id^="screen-"][id$="-format-select"] button.card-item {
   box-sizing: border-box !important;
