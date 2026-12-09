@@ -13,8 +13,8 @@
     // Apply the saved home mode before the browser paints the page to prevent a mode flash.
     (() => {
       try {
-        const enabled = localStorage.getItem('nurse_plus_bottom_menu_enabled') === 'true'
-          || localStorage.getItem('nurse_plus_bottom_menu_enabled') === '1';
+        const savedMode = localStorage.getItem('nurse_plus_bottom_menu_enabled');
+        const enabled = savedMode === null || savedMode === 'true' || savedMode === '1';
         if (!enabled) return;
         document.documentElement.classList.add('np-bottom-menu-enabled', 'np-bottom-menu-startup');
         const style = document.createElement('style');
