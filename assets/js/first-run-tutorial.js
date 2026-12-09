@@ -115,7 +115,37 @@
     root.querySelector('.npt-next').addEventListener('click',()=>{if(current<slides.length-1){current++;render();}else closeTutorial(true);});
     document.addEventListener('keydown',e=>{if(root.classList.contains('hidden'))return;if(e.key==='Escape')closeTutorial(true);if(e.key==='ArrowRight'&&current<slides.length-1){current++;render();}if(e.key==='ArrowLeft'&&current>0){current--;render();}});
     addMenuEntry();
-    try { if(localStorage.getItem(STORAGE_KEY)!=='1') setTimeout(()=>openTutorial(0),650); } catch(_) { setTimeout(()=>openTutorial(0),650); }
+    // LINE初回ログイン案内とチュートリアルを同時に重ねない。
+    // ログイン案内が閉じられた後に、未完了のチュートリアルを表示する。
+    const scheduleTutorial = () => {
+      const loginNotice = document.getElementById('nurse-line-first-login-modal');
+      if (loginNotice) {
+        if (root.dataset.nptWaitingForLoginNotice === '1') return;
+        root.dataset.nptWaitingForLoginNotice = '1';
+        const observer = new MutationObserver(() => {
+          if (document.getElementById('nurse-line-first-login-modal')) return;
+          observer.disconnect();
+          delete root.dataset.nptWaitingForLoginNotice;
+          scheduleTutorial();
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+        return;
+      }
+      try {
+        if (localStorage.getItem(STORAGE_KEY) !== '1') {
+          setTimeout(() => {
+            if (!document.getElementById('nurse-line-first-login-modal')) openTutorial(0);
+            else scheduleTutorial();
+          }, 650);
+        }
+      } catch(_) {
+        setTimeout(() => {
+          if (!document.getElementById('nurse-line-first-login-modal')) openTutorial(0);
+          else scheduleTutorial();
+        }, 650);
+      }
+    };
+    scheduleTutorial();
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true}); else init();
   window.openNursePlusTutorial=openTutorial;
