@@ -107,3 +107,26 @@ main.glass-card:has(> [id^="screen-"]:is(
 [id^="screen-"][id$="-format-select"] button.card-item .text-slate-500 {
   color: #8975a5 !important;
 }
+
+
+/* 2026-12-10: 学期・モード・解答形式のカード寸法を小サイズに統一 */
+#screen-semester-select button,
+[id^="screen-"][id$="-mode-select"] button.card-item,
+[id^="screen-"][id$="-format-select"] button.card-item {
+  box-sizing: border-box !important;
+  height: 64px !important;
+  min-height: 64px !important;
+  max-height: 64px !important;
+  padding: 0 18px !important;
+  overflow: hidden !important;
+}
+
+[id^="screen-"][id$="-mode-select"] button.card-item > div,
+[id^="screen-"][id$="-format-select"] button.card-item > div {
+  min-width: 0;
+}
+
+[id^="screen-"][id$="-mode-select"] button.card-item .font-mono,
+[id^="screen-"][id$="-format-select"] button.card-item .font-mono {
+  display: none !important;
+}
