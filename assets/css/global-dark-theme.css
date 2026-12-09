@@ -1,182 +1,142 @@
 
-    html:not(.np-light-theme) {
-      color-scheme: dark;
-      scrollbar-color:#475569 #0f172a;
-    }
-    html:not(.np-light-theme) body {
-      background:linear-gradient(145deg,#020617 0%,#0f172a 58%,#111827 100%) !important;
-      color:#e2e8f0 !important;
-    }
-    /* Apply dark colors to shared cards, dialogs, navigation and form controls across the app. */
-    html:not(.np-light-theme) .glass-card,
-    html:not(.np-light-theme) #nav-drawer,
-    html:not(.np-light-theme) #user-settings-modal,
-    html:not(.np-light-theme) #np-theme-settings-modal,
-    html:not(.np-light-theme) #np-settings-detail-modal,
-    html:not(.np-light-theme) #study-breadcrumbs,
-    html:not(.np-light-theme) #screen-dashboard .evo-card,
-    html:not(.np-light-theme) #screen-dashboard [class*="bg-gray-"],
-    html:not(.np-light-theme) #evo-subjects > *,
-    html:not(.np-light-theme) #drawer-settings-content #settings-accordion > details,
-    html:not(.np-light-theme) #user-settings-modal #settings-accordion .np-settings-entry,
-    html:not(.np-light-theme) #user-settings-modal #settings-accordion #np-theme-settings-card {
-      background-color:#0f172a !important;
-      background-image:linear-gradient(145deg,rgba(15,23,42,.98),rgba(2,6,23,.96)) !important;
-      border-color:#334155 !important;
-      color:#e2e8f0 !important;
-      box-shadow:0 10px 28px rgba(0,0,0,.2) !important;
-    }
-    html:not(.np-light-theme) [class~="bg-white"],
-    html:not(.np-light-theme) [class~="bg-white/90"],
-    html:not(.np-light-theme) [class~="bg-white/95"],
-    html:not(.np-light-theme) [class~="bg-white/80"],
-    html:not(.np-light-theme) [class~="bg-gray-50"],
-    html:not(.np-light-theme) [class~="bg-gray-100"],
-    html:not(.np-light-theme) [class~="bg-violet-50"],
-    html:not(.np-light-theme) [class~="bg-violet-100"],
-    html:not(.np-light-theme) [class~="bg-rose-50"],
-    html:not(.np-light-theme) [class~="bg-emerald-50"],
-    html:not(.np-light-theme) [class~="bg-sky-50"],
-    html:not(.np-light-theme) [class~="bg-amber-50"] {
-      background-color:#1e293b !important;
-      background-image:none !important;
-      border-color:#475569 !important;
-      color:#e2e8f0 !important;
-    }
-    html:not(.np-light-theme) [class*="text-slate-700"],
-    html:not(.np-light-theme) [class*="text-slate-600"],
-    html:not(.np-light-theme) [class*="text-slate-500"],
-    html:not(.np-light-theme) [class*="text-violet-800"],
-    html:not(.np-light-theme) [class*="text-violet-700"],
-    html:not(.np-light-theme) [class*="text-violet-600"],
-    html:not(.np-light-theme) [class*="text-violet-500"] {
-      color:#cbd5e1 !important;
-    }
-    html:not(.np-light-theme) [class*="border-violet-100"],
-    html:not(.np-light-theme) [class*="border-violet-200"],
-    html:not(.np-light-theme) [class*="border-violet-300"],
-    html:not(.np-light-theme) [class*="border-gray-200"],
-    html:not(.np-light-theme) [class*="border-rose-200"],
-    html:not(.np-light-theme) [class*="border-emerald-200"] {
-      border-color:#475569 !important;
-    }
-    html:not(.np-light-theme) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-    html:not(.np-light-theme) textarea,
-    html:not(.np-light-theme) select {
-      background-color:#0f172a !important;
-      border-color:#475569 !important;
-      color:#e2e8f0 !important;
-    }
-    html:not(.np-light-theme) input::placeholder,
-    html:not(.np-light-theme) textarea::placeholder {
-      color:#94a3b8 !important;
-    }
-    html:not(.np-light-theme) #nav-overlay,
-    html:not(.np-light-theme) #user-settings-overlay {
-      background:rgba(0,0,0,.62) !important;
-    }
-    html:not(.np-light-theme) .notice-time-wheel {
-      background:#0f172a !important;
-      border-color:#475569 !important;
-    }
-    html:not(.np-light-theme) .notice-time-wheel-item { color:#94a3b8 !important; }
-    html:not(.np-light-theme) .notice-time-wheel-item.is-selected {
-      background:#334155 !important; color:#f1f5f9 !important; border-color:#64748b !important;
-    }
-    html:not(.np-light-theme) #np-theme-settings-modal,
-    html:not(.np-light-theme) #np-settings-detail-modal {
-      color:#e2e8f0 !important;
-    }
-    /* Fix remaining light utility backgrounds only on the home and settings screens. */
-    html:not(.np-light-theme) :is(
-      #screen-dashboard,
-      #user-settings-modal,
-      #np-theme-settings-modal,
-      #np-settings-detail-modal,
-      #drawer-settings-content
-    ) [class*="bg-white"],
-    html:not(.np-light-theme) :is(
-      #screen-dashboard,
-      #user-settings-modal,
-      #np-theme-settings-modal,
-      #np-settings-detail-modal,
-      #drawer-settings-content
-    ) [class*="bg-gray-50"],
-    html:not(.np-light-theme) :is(
-      #screen-dashboard,
-      #user-settings-modal,
-      #np-theme-settings-modal,
-      #np-settings-detail-modal,
-      #drawer-settings-content
-    ) [class*="bg-gray-100"],
-    html:not(.np-light-theme) :is(
-      #screen-dashboard,
-      #user-settings-modal,
-      #np-theme-settings-modal,
-      #np-settings-detail-modal,
-      #drawer-settings-content
-    ) [class*="bg-violet-50"],
-    html:not(.np-light-theme) :is(
-      #screen-dashboard,
-      #user-settings-modal,
-      #np-theme-settings-modal,
-      #np-settings-detail-modal,
-      #drawer-settings-content
-    ) [class*="bg-violet-100"],
-    html:not(.np-light-theme) :is(
-      #screen-dashboard,
-      #user-settings-modal,
-      #np-theme-settings-modal,
-      #np-settings-detail-modal,
-      #drawer-settings-content
-    ) [class*="bg-rose-50"],
-    html:not(.np-light-theme) :is(
-      #screen-dashboard,
-      #user-settings-modal,
-      #np-theme-settings-modal,
-      #np-settings-detail-modal,
-      #drawer-settings-content
-    ) [class*="bg-emerald-50"],
-    html:not(.np-light-theme) :is(
-      #screen-dashboard,
-      #user-settings-modal,
-      #np-theme-settings-modal,
-      #np-settings-detail-modal,
-      #drawer-settings-content
-    ) [class*="bg-sky-50"],
-    html:not(.np-light-theme) :is(
-      #screen-dashboard,
-      #user-settings-modal,
-      #np-theme-settings-modal,
-      #np-settings-detail-modal,
-      #drawer-settings-content
-    ) [class*="bg-amber-50"] {
-      background-color:#1e293b !important;
-      background-image:none !important;
-      border-color:#475569 !important;
-      color:#e2e8f0 !important;
-    }
-    html:not(.np-light-theme) :is(
-      #screen-dashboard,
-      #user-settings-modal,
-      #np-theme-settings-modal,
-      #np-settings-detail-modal,
-      #drawer-settings-content
-    ) [class*="text-emerald-700"],
-    html:not(.np-light-theme) :is(
-      #screen-dashboard,
-      #user-settings-modal,
-      #np-theme-settings-modal,
-      #np-settings-detail-modal,
-      #drawer-settings-content
-    ) [class*="text-rose-700"],
-    html:not(.np-light-theme) :is(
-      #screen-dashboard,
-      #user-settings-modal,
-      #np-theme-settings-modal,
-      #np-settings-detail-modal,
-      #drawer-settings-content
-    ) [class*="text-violet-800"] {
-      color:#cbd5e1 !important;
-    }
-  
+/* Nurse+ global dark palette. Layout and component geometry remain unchanged. */
+html:not(.np-light-theme) {
+  color-scheme: dark;
+  --np-dark-bg: #111820;
+  --np-dark-surface: #202832;
+  --np-dark-surface-raised: #29333e;
+  --np-dark-border: #394552;
+  --np-dark-text: #f1f3f7;
+  --np-dark-muted: #aab4c2;
+  --np-dark-blue: #78a9f5;
+  scrollbar-color: #465363 #111820;
+}
+html:not(.np-light-theme),
+html:not(.np-light-theme) body {
+  background: #111820 !important;
+  color: var(--np-dark-text) !important;
+}
+html:not(.np-light-theme) body {
+  background-image: linear-gradient(145deg,#111820 0%,#151d27 58%,#111820 100%) !important;
+}
+html:not(.np-light-theme) :is(.glass-card,.card-item,.evo-card,.np-analytics-card,
+  #nav-drawer,#user-settings-modal,#np-theme-settings-modal,#np-settings-detail-modal,
+  #study-breadcrumbs,#screen-dashboard > div:first-child,#screen-dashboard .evo-card,
+  #evo-subjects > *,#drawer-settings-content #settings-accordion > details,
+  #user-settings-modal #settings-accordion .np-settings-entry,
+  #user-settings-modal #settings-accordion #np-theme-settings-card,
+  #screen-data-analysis .np-analytics-card,#screen-analytics-addition .np-analytics-card) {
+  background-color: var(--np-dark-surface) !important;
+  background-image: none !important;
+  border-color: var(--np-dark-border) !important;
+  color: var(--np-dark-text) !important;
+  box-shadow: none !important;
+}
+html:not(.np-light-theme) :is([class*="bg-white"],[class*="bg-gray-50"],
+  [class*="bg-gray-100"],[class*="bg-violet-50"],[class*="bg-violet-100"],
+  [class*="bg-rose-50"],[class*="bg-emerald-50"],[class*="bg-sky-50"],
+  [class*="bg-amber-50"],[class*="bg-slate-50"],[class*="bg-slate-100"]) {
+  background-color: var(--np-dark-surface-raised) !important;
+  background-image: none !important;
+  border-color: var(--np-dark-border) !important;
+  color: var(--np-dark-text) !important;
+}
+html:not(.np-light-theme) :is([class*="text-slate-900"],[class*="text-slate-800"],
+  [class*="text-slate-700"],[class*="text-slate-600"],[class*="text-slate-500"],
+  [class*="text-violet-900"],[class*="text-violet-800"],[class*="text-violet-700"],
+  [class*="text-violet-600"],[class*="text-violet-500"],[class*="text-gray-900"],
+  [class*="text-gray-800"],[class*="text-gray-700"],[class*="text-gray-600"],
+  [class*="text-gray-500"]) {
+  color: var(--np-dark-muted) !important;
+}
+html:not(.np-light-theme) :is(h1,h2,h3,h4,strong,b,.serif-title,.en-title) {
+  color: var(--np-dark-text);
+}
+html:not(.np-light-theme) :is([class*="border-violet-"],[class*="border-gray-"],
+  [class*="border-slate-"],[class*="border-rose-200"],[class*="border-emerald-200"]) {
+  border-color: var(--np-dark-border) !important;
+}
+html:not(.np-light-theme) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea,select) {
+  background: var(--np-dark-surface-raised) !important;
+  border-color: var(--np-dark-border) !important;
+  color: var(--np-dark-text) !important;
+}
+html:not(.np-light-theme) :is(input,textarea)::placeholder { color: #8995a4 !important; }
+html:not(.np-light-theme) input[type="checkbox"],
+html:not(.np-light-theme) input[type="radio"],
+html:not(.np-light-theme) input[type="range"] { accent-color: var(--np-dark-blue); }
+html:not(.np-light-theme) :is(button,[role="button"]).np-pwa-primary,
+html:not(.np-light-theme) .np-pwa-primary {
+  background: #405f8c !important; color: #f7f9fc !important; border-color: #5879a8 !important;
+}
+html:not(.np-light-theme) .np-pwa-secondary {
+  background: var(--np-dark-surface-raised) !important;
+  color: var(--np-dark-text) !important; border-color: var(--np-dark-border) !important;
+}
+html:not(.np-light-theme) :is(#nav-overlay,#user-settings-overlay,#np-theme-settings-overlay,#np-settings-detail-overlay) {
+  background: rgba(0,0,0,.62) !important;
+}
+html:not(.np-light-theme) :is(#user-settings-modal,#np-theme-settings-modal,#np-settings-detail-modal) {
+  color: var(--np-dark-text) !important;
+  border-color: var(--np-dark-border) !important;
+}
+html:not(.np-light-theme) :is(#screen-dashboard,#screen-data-analysis,#screen-analytics-addition,
+  #screen-subjects,#screen-quiz-start,#screen-quiz-play,#screen-quiz-result,
+  #screen-time-select,#screen-count-select,#screen-semester-select) {
+  color: var(--np-dark-text) !important;
+}
+html:not(.np-light-theme) #screen-dashboard :is(.evo-card,#evo-subjects > *,[class*="bg-slate-"],[class*="bg-gray-"]) {
+  background: var(--np-dark-surface) !important;
+  border-color: var(--np-dark-border) !important;
+  color: var(--np-dark-text) !important;
+  box-shadow: none !important;
+}
+html:not(.np-light-theme) #screen-dashboard :is([class*="text-slate-"],[class*="text-gray-"]) {
+  color: var(--np-dark-muted) !important;
+}
+html:not(.np-light-theme) :is(.evo-chip,#evo-condition-prev,#evo-condition-next) {
+  background: #303b49 !important; border-color: #465466 !important; color: #c5d4e8 !important;
+}
+html:not(.np-light-theme) :is(.evo-progress,#quiz-timer-track) {
+  background: #303b49 !important; border-color: #465466 !important;
+}
+html:not(.np-light-theme) .evo-progress > span {
+  background: var(--np-dark-blue) !important;
+}
+html:not(.np-light-theme) :is(#evo-avg,#evo-total-attempts,#evo-best) {
+  color: var(--np-dark-text) !important;
+}
+html:not(.np-light-theme) :is(#screen-dashboard,#screen-data-analysis,#screen-analytics-addition) svg text {
+  fill: var(--np-dark-muted) !important;
+}
+html:not(.np-light-theme) :is(#screen-dashboard,#screen-data-analysis,#screen-analytics-addition) svg line,
+html:not(.np-light-theme) :is(#screen-dashboard,#screen-data-analysis,#screen-analytics-addition) svg .recharts-cartesian-grid line {
+  stroke: #394552 !important;
+}
+html:not(.np-light-theme) .notice-time-wheel {
+  background: var(--np-dark-surface) !important; border-color: var(--np-dark-border) !important;
+}
+html:not(.np-light-theme) .notice-time-wheel-item { color: var(--np-dark-muted) !important; }
+html:not(.np-light-theme) .notice-time-wheel-item.is-selected {
+  background: #303b49 !important; color: var(--np-dark-text) !important; border-color: #52647a !important;
+}
+html:not(.np-light-theme) #nav-drawer {
+  background: var(--np-dark-surface) !important; border-color: var(--np-dark-border) !important;
+}
+html:not(.np-light-theme) #drawer-settings-content #settings-accordion > details {
+  background: var(--np-dark-surface-raised) !important;
+}
+html:not(.np-light-theme) :is(#np-theme-settings-modal,#np-settings-detail-modal) :is(.border-slate-200,.border-gray-200) {
+  border-color: var(--np-dark-border) !important;
+}
+html:not(.np-light-theme) ::-webkit-scrollbar-track { background: #111820; }
+html:not(.np-light-theme) ::-webkit-scrollbar-thumb { background: #465363; }
+html:not(.np-light-theme) #quiz-feedback-box[class*="border-emerald"] {
+  background: #183b32 !important; color: #bcebd8 !important; border-color: #347b63 !important;
+}
+html:not(.np-light-theme) #quiz-feedback-box[class*="border-rose"] {
+  background: #402631 !important; color: #f5c6d2 !important; border-color: #99516a !important;
+}
+html:not(.np-light-theme) #slider-page-2 #fc-step-2-dashboard #fc-mode-toggle-switch + div {
+  background-color: #394552; border-color: #657487;
+}
