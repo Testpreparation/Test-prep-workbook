@@ -6732,7 +6732,8 @@ async function previewPastExam(id) {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success || !data.ticket) throw new Error(data.message || 'PDFを開けませんでした。');
-    const url = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id) + '/file?ticket=' + encodeURIComponent(data.ticket);
+    const previewTitle = String(item.title || '過去問').trim().replace(/[\\/:*?"<>|\r\n]/g, '_').replace(/\.pdf$/i, '') || '過去問';
+    const url = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id) + '/file/' + encodeURIComponent(previewTitle + '.pdf') + '?ticket=' + encodeURIComponent(data.ticket);
     if (opened) opened.location.replace(url);
     else window.location.href = url;
   } catch (error) {
