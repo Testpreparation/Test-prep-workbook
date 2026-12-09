@@ -181,10 +181,23 @@
 
     let presenceHeartbeatTimer = null;
     let presenceAdminRefreshTimer = null;
+    let presenceAdminRefreshInFlight = false;
+    function promptAdminReauthentication() {
+      sessionStorage.removeItem('nurse_line_admin_session');
+      const modal = document.getElementById('modal-auth');
+      if (!modal || !modal.classList.contains('hidden')) return;
+      openAuthModal();
+      const errorMessage = document.getElementById('auth-error-msg');
+      if (errorMessage) {
+        errorMessage.textContent = '管理者セッションが切れました。再度ログインしてください。';
+        errorMessage.classList.remove('hidden');
+      }
+    }
     async function refreshAdminPresence() {
       const adminToken = sessionStorage.getItem('nurse_line_admin_session');
-      if (!adminToken) return;
+      if (!adminToken || presenceAdminRefreshInFlight) return;
       if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 10000);
+      presenceAdminRefreshInFlight = true;
       try {
         // 過去問ダウンロード履歴も定期的に再取得し、閲覧履歴一覧へ反映する。
         await loadSecurePastExamHistory();
@@ -193,6 +206,12 @@
         });
         const onlineEl = document.getElementById('admin-current-online-count');
         const todayEl = document.getElementById('admin-today-visitor-count');
+        if (response.status === 401) {
+          if (onlineEl) onlineEl.textContent = '再ログインが必要';
+          if (todayEl) todayEl.textContent = '再ログインが必要';
+          promptAdminReauthentication();
+          return;
+        }
         if (!response.ok) {
           if (onlineEl) onlineEl.textContent = '取得失敗';
           if (todayEl) todayEl.textContent = '取得失敗';
@@ -207,6 +226,8 @@
         renderVisitorHistory(nurseLastVisitorHistoryData);
       } catch (error) {
         console.warn('[Nurse＋] 閲覧状況の取得に失敗:', error);
+      } finally {
+        presenceAdminRefreshInFlight = false;
       }
     }
     function getCurrentStudyModeName() {
