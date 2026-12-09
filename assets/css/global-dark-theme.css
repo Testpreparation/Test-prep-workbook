@@ -140,3 +140,50 @@ html:not(.np-light-theme) #quiz-feedback-box[class*="border-rose"] {
 html:not(.np-light-theme) #slider-page-2 #fc-step-2-dashboard #fc-mode-toggle-switch + div {
   background-color: #394552; border-color: #657487;
 }
+
+/* Components with dedicated light-mode selectors in later feature stylesheets. */
+html:not(.np-light-theme) #np-bottom-navigation {
+  background: rgba(32,40,50,.96) !important;
+  border-color: var(--np-dark-border) !important;
+  color: var(--np-dark-text) !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.28) !important;
+}
+html:not(.np-light-theme) #np-bottom-navigation .np-bottom-nav-item {
+  color: #aab4c2 !important;
+  background: transparent !important;
+}
+html:not(.np-light-theme) #np-bottom-navigation .np-bottom-nav-item[aria-current="page"] {
+  color: #8db7fa !important;
+  background: #303d50 !important;
+}
+html:not(.np-light-theme) :is(#np-line-browser-guide,#np-pwa-update-notice,#np-pwa-install) {
+  background: var(--np-dark-surface) !important;
+  color: var(--np-dark-text) !important;
+  border-color: var(--np-dark-border) !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,.3) !important;
+}
+html:not(.np-light-theme) #np-line-browser-guide .np-line-guide-copy {
+  background: #303d50 !important; color: #dbe8fb !important;
+}
+html:not(.np-light-theme) #np-line-browser-guide .np-line-guide-close {
+  color: var(--np-dark-muted) !important; border-color: var(--np-dark-border) !important;
+}
+html:not(.np-light-theme) #np-pwa-update-notice button {
+  background: #405f8c !important; color: #f7f9fc !important;
+}
+html:not(.np-light-theme) #screen-dashboard:not(.hidden) > div:first-child::before,
+html:not(.np-light-theme) #screen-dashboard:not(.hidden) > div:first-child::after,
+html:not(.np-light-theme) #screen-dashboard:not(.hidden) .evo-card::before,
+html:not(.np-light-theme) #screen-dashboard:not(.hidden) .evo-card::after {
+  opacity: .08 !important;
+}
+html:not(.np-light-theme) #screen-dashboard:not(.hidden) > div:first-child button[onclick="showSubjectScreen()"] {
+  background: #303d50 !important; color: #dce8f8 !important;
+  border-color: #46566c !important; box-shadow: none !important;
+}
+html:not(.np-light-theme) #screen-dashboard:not(.hidden) :is(#evo-condition-prev,#evo-condition-next) {
+  background: #303b49 !important; color: #dce5f2 !important; border-color: #465466 !important;
+}
+html:not(.np-light-theme) #screen-dashboard:not(.hidden) .border-t {
+  border-color: var(--np-dark-border) !important;
+}
