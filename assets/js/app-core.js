@@ -223,6 +223,7 @@
         const result = await response.json();
         if (onlineEl) onlineEl.textContent = (Number(result.onlineCount) || 0) + ' 人';
         if (todayEl) todayEl.textContent = (Number(result.todayCount) || 0) + ' 人';
+        renderAdminOnlineDevices(result.onlineDevices || []);
         nurseLastVisitorHistoryData = result.history || {};
         renderVisitorHistory(nurseLastVisitorHistoryData);
       } catch (error) {
@@ -231,6 +232,49 @@
         presenceAdminRefreshInFlight = false;
       }
     }
+    function renderAdminOnlineDevices(devices) {
+      const toggle = document.getElementById('admin-online-devices-toggle');
+      const panel = document.getElementById('admin-online-devices-panel');
+      const list = document.getElementById('admin-online-devices-list');
+      const count = document.getElementById('admin-online-device-count');
+      const chevron = document.getElementById('admin-online-devices-chevron');
+      if (!toggle || !panel || !list || !count) return;
+      const rows = Array.isArray(devices) ? devices : [];
+      count.textContent = rows.length + '台';
+      if (!toggle.dataset.bound) {
+        toggle.addEventListener('click', () => {
+          const expanded = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+          panel.classList.toggle('hidden', expanded);
+          if (chevron) chevron.style.transform = expanded ? '' : 'rotate(180deg)';
+          try { localStorage.setItem('nurse_admin_online_devices_expanded', expanded ? '0' : '1'); } catch (_) {}
+        });
+        toggle.dataset.bound = '1';
+      }
+      const expanded = (() => {
+        try { return localStorage.getItem('nurse_admin_online_devices_expanded') === '1'; }
+        catch (_) { return false; }
+      })();
+      toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      panel.classList.toggle('hidden', !expanded);
+      if (chevron) chevron.style.transform = expanded ? 'rotate(180deg)' : '';
+      if (!rows.length) {
+        list.innerHTML = '<div class="text-[10px] text-slate-500 text-center py-3">現在接続中の端末はありません。</div>';
+        return;
+      }
+      list.innerHTML = rows.map(device => {
+        const displayName = escapeVisitorHistoryText(device.displayName || device.deviceName || '不明な端末');
+        const deviceName = escapeVisitorHistoryText(device.deviceName || '不明な端末');
+        const lastSeen = Number(device.lastSeen);
+        const time = Number.isFinite(lastSeen) && lastSeen > 0
+          ? new Date(lastSeen).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+        return '<div class="flex items-center justify-between gap-3 rounded-lg bg-slate-950 border border-slate-800 p-2.5">' +
+          '<div class="min-w-0"><div class="text-[11px] text-slate-200 truncate">' + displayName + '</div>' +
+          '<div class="text-[9px] text-slate-500 truncate">' + deviceName + '</div></div>' +
+          '<div class="text-[9px] text-emerald-400 whitespace-nowrap">接続中 ・ ' + time + '</div></div>';
+      }).join('');
+    }
+
     function getCurrentStudyModeName() {
       const id = currentSubject?.id || '';
       const modes = {
