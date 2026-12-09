@@ -6591,7 +6591,7 @@ async function fetchPastExamFile(id, download) {
   }
   if (!response.ok) throw new Error('PDFを取得できませんでした。');
   const disposition = response.headers.get('Content-Disposition') || '';
-  const encodedFilename = disposition.match(/filename\\*=UTF-8''([^;]+)/i)?.[1];
+  const encodedFilename = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
   let filename = '';
   if (encodedFilename) {
     try { filename = decodeURIComponent(encodedFilename.replace(/^"|"$/g, '')); } catch (_) {}
