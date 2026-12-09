@@ -6417,6 +6417,8 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
 // 一覧は全科目共通。PDF本体・メタデータはサーバーAPI経由で取得。
 // =========================================================
 let nursePastExamItems = [];
+let nursePastExamReturnScreenId = '';
+let nursePastExamReturnScrollY = 0;
 let nursePastExamPreviewParent = null;
 let nursePastExamPreviewNextSibling = null;
 
@@ -6449,10 +6451,15 @@ function showPastExamStudentNumberDialog(errorMessage = '') {
     title.textContent = '学籍番号を入力してください。';
     title.style.cssText = 'font-size:16px;line-height:1.5;margin-bottom:18px;color:#202124;';
     const input = document.createElement('input');
-    input.type = 'text';
+    input.type = 'password';
     input.inputMode = 'numeric';
+    input.pattern = '[0-9]*';
     input.autocomplete = 'off';
     input.setAttribute('aria-label', '学籍番号');
+    input.setAttribute('maxlength', '20');
+    input.addEventListener('input', () => {
+      input.value = input.value.replace(/[^0-9]/g, '');
+    });
     input.style.cssText = 'box-sizing:border-box;width:100%;height:38px;padding:6px 8px;border:0;border-bottom:2px solid #777;border-radius:0;background:transparent;color:#202124;font-size:16px;outline:none;';
     const actions = document.createElement('div');
     actions.style.cssText = 'display:flex;justify-content:flex-end;gap:8px;margin-top:22px;';
@@ -6505,7 +6512,11 @@ async function ensurePastExamAuthenticated() {
   let errorMessage = '';
   while (true) {
     const studentNumber = await showPastExamStudentNumberDialog(errorMessage);
-    if (studentNumber === null) throw new Error('認証をキャンセルしました。');
+    if (studentNumber === null) {
+      const cancelError = new Error('認証をキャンセルしました。');
+      cancelError.code = 'PAST_EXAM_AUTH_CANCELLED';
+      throw cancelError;
+    }
     const response = await fetch(getPastExamApiBase() + '/api/past-exams/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -6558,7 +6569,9 @@ async function downloadPastExam(id) {
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
   } catch (error) {
-    alert(error.message || 'ダウンロードできませんでした。');
+    if (error.code !== 'PAST_EXAM_AUTH_CANCELLED') {
+      alert(error.message || 'ダウンロードできませんでした。');
+    }
   }
 }
 
@@ -6574,6 +6587,10 @@ async function fetchPastExamList() {
 }
 
 function openPastExamsScreen() {
+  const currentScreen = Array.from(document.querySelectorAll('[id^="screen-"]'))
+    .find(element => !element.classList.contains('hidden') && getComputedStyle(element).display !== 'none');
+  nursePastExamReturnScreenId = currentScreen?.id || '';
+  nursePastExamReturnScrollY = window.scrollY || 0;
   hideAllScreens();
   closeAdminModal();
   const screen = document.getElementById('screen-past-exams');
@@ -6595,6 +6612,15 @@ async function loadPastExamList() {
     await fetchPastExamList();
     renderPastExamList();
   } catch (error) {
+    if (error.code === 'PAST_EXAM_AUTH_CANCELLED') {
+      hideAllScreens();
+      const returnScreen = document.getElementById(nursePastExamReturnScreenId);
+      if (returnScreen) {
+        returnScreen.classList.remove('hidden');
+        window.scrollTo({ top: nursePastExamReturnScrollY, behavior: 'auto' });
+      }
+      return;
+    }
     list.innerHTML = '<div class="rounded-xl border border-rose-500/20 bg-rose-950/20 p-4 text-center text-xs text-rose-300">' + escapePastExamHtml(error.message) + '</div>';
     if (count) count.textContent = '取得できません';
   }
@@ -6664,7 +6690,9 @@ async function previewPastExam(id) {
     else window.location.href = url;
   } catch (error) {
     if (opened) opened.close();
-    alert(error.message || 'PDFを開けませんでした。');
+    if (error.code !== 'PAST_EXAM_AUTH_CANCELLED') {
+      alert(error.message || 'PDFを開けませんでした。');
+    }
   }
 }
 
