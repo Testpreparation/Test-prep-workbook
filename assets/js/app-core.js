@@ -166,6 +166,10 @@
           const mode = escapeVisitorHistoryText(v.modeName || 'モード不明');
           const semester = v.semester ? ' ・ ' + escapeVisitorHistoryText(v.semester === '2026_autumn' ? '秋学期' : v.semester === '2026_spring' ? '春学期' : v.semester) : '';
           eventDetail = `<div class="text-[9px] text-violet-300 truncate">モード選択：${subject} ・ ${mode}${semester}</div>`;
+        } else if (v.eventType === 'quiz_abort') {
+          const subject = escapeVisitorHistoryText(v.subjectName || '科目');
+          const mode = v.modeName ? ' ・ ' + escapeVisitorHistoryText(v.modeName) : '';
+          eventDetail = `<div class="text-[9px] text-amber-300 truncate">演習中断：${subject}${mode}</div>`;
         } else if (v.eventType === 'quiz_complete') {
           const subject = escapeVisitorHistoryText(v.subjectName || '科目');
           const mode = v.modeName ? ' ・ ' + escapeVisitorHistoryText(v.modeName) : '';
@@ -180,6 +184,7 @@
       }).join('');
     }
 
+    let nurseQuizSessionActive = false;
     let presenceHeartbeatTimer = null;
     let presenceAdminRefreshTimer = null;
     let presenceAdminRefreshInFlight = false;
@@ -4215,6 +4220,16 @@
     }
 
     function hideAllScreens() {
+      const quizPlayScreen = document.getElementById('screen-quiz-play');
+      if (nurseQuizSessionActive && quizPlayScreen && !quizPlayScreen.classList.contains('hidden')) {
+        nurseQuizSessionActive = false;
+        if (currentSubject) recordPresenceEvent('quiz_abort', {
+          subjectId: currentSubject.id,
+          subjectName: currentSubject.name,
+          modeName: getCurrentStudyModeName(),
+          semester: currentSemester
+        });
+      }
       document.getElementById('screen-past-exams')?.classList.add('hidden');
       document.getElementById('study-breadcrumbs')?.classList.add('hidden');
       stopQuizTimer();
@@ -5740,6 +5755,7 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
 
       hideAllScreens();
       document.getElementById('screen-quiz-play').classList.remove('hidden');
+      nurseQuizSessionActive = true;
       renderQuestion();
     }
 
@@ -6297,6 +6313,7 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
 
     function showResultScreen() {
       stopQuizTimer();
+      nurseQuizSessionActive = false;
       hideAllScreens();
       document.getElementById('screen-quiz-result').classList.remove('hidden');
 
