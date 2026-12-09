@@ -1479,9 +1479,9 @@
           <input id="past-exam-semester" type="text" maxlength="30" placeholder="学期（例：前期・後期・通年）" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-xs focus:outline-none focus:border-amber-500">
           <label class="flex items-center gap-2 text-[11px] text-slate-300"><input id="past-exam-show-teacher-warning" type="checkbox" class="accent-amber-500">選択時に担当教員の注意を表示する</label>
           <input id="past-exam-file" type="file" accept="application/pdf,.pdf" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-amber-500/15 file:text-amber-300 hover:file:bg-amber-500/25 cursor-pointer">
-          <div class="space-y-1.5 rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+          <div class="min-w-0 max-w-full overflow-hidden space-y-1.5 rounded-lg border border-slate-800 bg-slate-950/70 p-3">
             <label for="past-exam-scheduled-at" class="block text-[11px] font-medium text-slate-200">公開予約日時（任意）</label>
-            <input id="past-exam-scheduled-at" type="datetime-local" step="60" class="block min-w-0 max-w-full box-border w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-xs focus:outline-none focus:border-amber-500">
+            <input id="past-exam-scheduled-at" type="datetime-local" step="60" class="!block !w-full !min-w-0 !max-w-full !box-border appearance-none px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-xs focus:outline-none focus:border-amber-500" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:block">
             <p class="text-[10px] text-slate-500">空欄の場合はすぐに公開します。指定した日時に公開し、LINE公式アカウントへ通知します。</p>
           </div>
           <button type="button" onclick="uploadPastExam()" id="past-exam-upload-btn" class="w-full py-2.5 rounded-lg bg-amber-700/90 hover:bg-amber-600 text-amber-50 text-xs font-semibold transition">＋ PDFを登録する</button>
