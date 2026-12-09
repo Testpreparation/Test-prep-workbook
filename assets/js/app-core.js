@@ -6508,7 +6508,7 @@ async function ensurePastExamAuthenticated() {
     const response = await fetch(getPastExamApiBase() + '/api/past-exams/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ studentNumber: studentNumber.trim() }),
+      body: JSON.stringify({ studentNumber: studentNumber.trim(), visitorId: myPlayerId }),
       cache: 'no-store'
     });
     const data = await response.json().catch(() => ({}));
