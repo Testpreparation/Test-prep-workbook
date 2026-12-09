@@ -1510,6 +1510,15 @@
             <div id="admin-today-visitor-count" class="text-xl font-bold font-mono text-amber-400 mt-0.5">--</div>
           </div>
         </div>
+        <div class="pt-1">
+          <button id="admin-online-devices-toggle" type="button" aria-expanded="false" class="w-full flex items-center justify-between gap-2 rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-left text-[11px] text-slate-300 hover:border-amber-500/50 transition">
+            <span class="flex items-center gap-2"><span>📱</span><span>現在接続している端末</span><span id="admin-online-device-count" class="text-amber-400 font-semibold">0台</span></span>
+            <span id="admin-online-devices-chevron" class="text-amber-400 transition-transform">▼</span>
+          </button>
+          <div id="admin-online-devices-panel" class="hidden mt-2 space-y-2 max-h-56 overflow-y-auto" aria-live="polite">
+            <div id="admin-online-devices-list" class="space-y-2"></div>
+          </div>
+        </div>
       </div>
 
       <!-- 閲覧履歴 -->
