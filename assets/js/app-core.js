@@ -153,6 +153,7 @@
         const time = d && !isNaN(d) ? d.toLocaleString('ja-JP', {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}) : '--';
         const lineName = v.lineName ? escapeVisitorHistoryText(v.lineName) : '';
         const deviceName = escapeVisitorHistoryText(v.deviceName || '不明な端末');
+        const displayName = escapeVisitorHistoryText(v.displayName || v.lineName || v.deviceName || '不明な端末');
         const visitorId = escapeVisitorHistoryText(v.visitorId || '');
         let eventDetail = '';
         if (v.eventType === 'past_exam_download') {
@@ -173,7 +174,7 @@
           eventDetail = `<div class="text-[9px] text-emerald-300 truncate">演習完了：${subject}${mode}${result}</div>`;
         }
         return `<div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-          <div class="min-w-0"><div class="text-[11px] text-slate-200 truncate">${lineName || deviceName}</div>${lineName ? `<div class="text-[9px] text-slate-500 truncate">${deviceName}</div>` : ''}${eventDetail}<div class="text-[9px] text-slate-600 font-mono truncate">${visitorId}</div></div>
+          <div class="min-w-0"><div class="text-[11px] text-slate-200 truncate">${displayName}</div>${displayName !== deviceName ? `<div class="text-[9px] text-slate-500 truncate">${deviceName}</div>` : ''}${eventDetail}<div class="text-[9px] text-slate-600 font-mono truncate">${visitorId}</div></div>
           <div class="text-[9px] text-slate-500 whitespace-nowrap">${time}</div>
         </div>`;
       }).join('');
