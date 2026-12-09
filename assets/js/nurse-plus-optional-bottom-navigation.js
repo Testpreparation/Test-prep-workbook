@@ -49,8 +49,11 @@
     }
   }
   function init() {
-    let enabled = false;
-    try { enabled = localStorage.getItem(KEY) === 'true' || localStorage.getItem(KEY) === '1'; } catch (_) {}
+    let enabled = true;
+    try {
+      const savedMode = localStorage.getItem(KEY);
+      enabled = savedMode === null || savedMode === 'true' || savedMode === '1';
+    } catch (_) {}
     apply(enabled);
     getToggles().forEach(control => { control.checked = enabled; });
     // 保存済みの下部メニューモードなら、起動直後から専用ホームを表示する。
