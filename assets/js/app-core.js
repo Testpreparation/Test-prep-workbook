@@ -186,6 +186,7 @@
       sessionStorage.removeItem('nurse_line_admin_session');
       const modal = document.getElementById('modal-auth');
       if (!modal || !modal.classList.contains('hidden')) return;
+      modal.style.zIndex = '130';
       openAuthModal();
       const errorMessage = document.getElementById('auth-error-msg');
       if (errorMessage) {
