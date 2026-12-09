@@ -6590,7 +6590,14 @@ async function fetchPastExamFile(id, download) {
     throw new Error('認証の有効期限が切れました。もう一度お試しください。');
   }
   if (!response.ok) throw new Error('PDFを取得できませんでした。');
-  return response.blob();
+  const disposition = response.headers.get('Content-Disposition') || '';
+  const encodedFilename = disposition.match(/filename\\*=UTF-8''([^;]+)/i)?.[1];
+  let filename = '';
+  if (encodedFilename) {
+    try { filename = decodeURIComponent(encodedFilename.replace(/^"|"$/g, '')); } catch (_) {}
+  }
+  if (!filename) filename = disposition.match(/filename="([^"]+)"/i)?.[1] || '';
+  return { blob: await response.blob(), filename };
 }
 
 async function downloadPastExam(id) {
@@ -6598,12 +6605,12 @@ async function downloadPastExam(id) {
   if (!item) return;
   if (item.showTeacherWarning && !window.confirm('現在の担当教員と異なります。閲覧しますか？')) return;
   try {
-    const blob = await fetchPastExamFile(id, true);
-    const objectUrl = URL.createObjectURL(blob);
+    const file = await fetchPastExamFile(id, true);
+    const objectUrl = URL.createObjectURL(file.blob);
     const anchor = document.createElement('a');
     anchor.href = objectUrl;
     const downloadTitle = String(item?.title || '過去問').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\.pdf$/i, '');
-    anchor.download = (downloadTitle || '過去問') + '.pdf';
+    anchor.download = file.filename || ((downloadTitle || '過去問') + '.pdf');
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
