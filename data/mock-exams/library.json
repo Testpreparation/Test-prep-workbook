@@ -1,4 +1,16 @@
 {
   "version": 1,
-  "exams": []
+  "exams": [
+    {
+      "id": "special-basic-human-body-no38",
+      "title": "専門基礎模試 50問 人体の構造と機能 No.38",
+      "subject": "人体の構造と機能",
+      "questionCount": 50,
+      "timeLimitMinutes": 30,
+      "pointsPerQuestion": 1,
+      "totalPoints": 50,
+      "questionFile": "special-basic-human-body-no38.json",
+      "status": "draft"
+    }
+  ]
 }
