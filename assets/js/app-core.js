@@ -6489,14 +6489,17 @@ function showPastExamStudentNumberDialog(errorMessage = '') {
     const title = document.createElement('div');
     title.id = 'np-past-exam-auth-title';
     title.textContent = '学籍番号を入力してください。';
-    title.style.cssText = 'font-size:16px;line-height:1.5;margin-bottom:18px;color:#202124;';
+    title.style.cssText = 'font-size:16px;line-height:1.5;margin-bottom:6px;color:#202124;';
+    const hint = document.createElement('div');
+    hint.textContent = '過去問ダウンロードのパスワードが分からない場合は、7桁で入力してください。';
+    hint.style.cssText = 'font-size:12px;line-height:1.5;margin-bottom:12px;color:#5f6368;';
     const input = document.createElement('input');
     input.type = 'password';
     input.inputMode = 'numeric';
     input.pattern = '[0-9]*';
     input.autocomplete = 'off';
     input.setAttribute('aria-label', '学籍番号');
-    input.setAttribute('maxlength', '20');
+    input.setAttribute('maxlength', '7');
     input.addEventListener('input', () => {
       input.value = input.value.replace(/[^0-9]/g, '');
     });
@@ -6512,14 +6515,15 @@ function showPastExamStudentNumberDialog(errorMessage = '') {
     submit.textContent = 'OK';
     submit.style.cssText = 'min-width:56px;padding:9px 14px;border:0;border-radius:6px;background:#1a73e8;color:#fff;font-size:14px;font-weight:600;';
     actions.append(cancel, submit);
+    let validationError = null;
     if (errorMessage) {
-      const error = document.createElement('div');
-      error.textContent = errorMessage;
-      error.style.cssText = 'margin-top:12px;color:#d93025;font-size:13px;line-height:1.4;';
-      dialog.append(title, input, error, actions);
-    } else {
-      dialog.append(title, input, actions);
+      validationError = document.createElement('div');
+      validationError.textContent = errorMessage;
+      validationError.style.cssText = 'margin-top:12px;color:#d93025;font-size:13px;line-height:1.4;';
     }
+    dialog.append(title, hint, input);
+    if (validationError) dialog.appendChild(validationError);
+    dialog.appendChild(actions);
     overlay.appendChild(dialog);
     document.body.appendChild(overlay);
     let finished = false;
@@ -6529,10 +6533,23 @@ function showPastExamStudentNumberDialog(errorMessage = '') {
       overlay.remove();
       resolve(value);
     };
+    const submitValue = () => {
+      if (input.value.length !== 7) {
+        if (!validationError) {
+          validationError = document.createElement('div');
+          validationError.style.cssText = 'margin-top:12px;color:#d93025;font-size:13px;line-height:1.4;';
+          dialog.insertBefore(validationError, actions);
+        }
+        validationError.textContent = '7桁で入力してください。';
+        input.focus();
+        return;
+      }
+      finish(input.value);
+    };
     cancel.addEventListener('click', () => finish(null));
-    submit.addEventListener('click', () => finish(input.value));
+    submit.addEventListener('click', submitValue);
     input.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter') { event.preventDefault(); finish(input.value); }
+      if (event.key === 'Enter') { event.preventDefault(); submitValue(); }
       if (event.key === 'Escape') { event.preventDefault(); finish(null); }
     });
     overlay.addEventListener('click', (event) => {
