@@ -4581,7 +4581,7 @@
             </button>
           </div>
         `;
-        }).join('') + (target.element.id === 'bottom-menu-subject-list-container' ? '<div class="col-span-2 md:col-span-3"><button type="button" onclick="showBottomMenuFlashcardSubjects()" class="w-full h-[54px] px-4 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-semibold transition flex items-center justify-center gap-2 border border-emerald-200"><span aria-hidden="true">▤</span><span>暗記カード</span><span aria-hidden="true">→</span></button></div>' : '');
+        }).join('') + (target.element.id === 'bottom-menu-subject-list-container' ? '<button type="button" onclick="showBottomMenuFlashcardSubjects()" class="col-span-2 md:col-span-3 w-full px-4 py-3 flex items-center justify-center gap-2 rounded-xl bg-emerald-100 text-emerald-900 text-sm font-semibold"><span>暗記カード</span><span aria-hidden="true">→</span></button>' : '');
       });
     }
 
