@@ -6490,9 +6490,6 @@ function showPastExamStudentNumberDialog(errorMessage = '') {
     title.id = 'np-past-exam-auth-title';
     title.textContent = '学籍番号を入力してください。';
     title.style.cssText = 'font-size:16px;line-height:1.5;margin-bottom:6px;color:#202124;';
-    const hint = document.createElement('div');
-    hint.textContent = '過去問ダウンロードのパスワードが分からない場合は、7桁で入力してください。';
-    hint.style.cssText = 'font-size:12px;line-height:1.5;margin-bottom:12px;color:#5f6368;';
     const input = document.createElement('input');
     input.type = 'password';
     input.inputMode = 'numeric';
@@ -6521,7 +6518,7 @@ function showPastExamStudentNumberDialog(errorMessage = '') {
       validationError.textContent = errorMessage;
       validationError.style.cssText = 'margin-top:12px;color:#d93025;font-size:13px;line-height:1.4;';
     }
-    dialog.append(title, hint, input);
+    dialog.append(title, input);
     if (validationError) dialog.appendChild(validationError);
     dialog.appendChild(actions);
     overlay.appendChild(dialog);
