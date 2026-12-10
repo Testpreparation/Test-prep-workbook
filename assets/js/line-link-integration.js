@@ -1,4 +1,4 @@
-
+ 
     (() => {
       try {
         // LINE callback sends credentials in the URL fragment (#), not the query string (?).
@@ -33,19 +33,23 @@
 
         if (lineName || lineUserId || lineSession) saveLineLogin(lineName, lineUserId, lineSession);
 
-        // iPhoneのホーム画面版では、認証ページへの同一画面遷移がSafariへ移ることがある。
-        // 元のNurse＋画面を維持したまま認証用ウィンドウを開き、完了結果をpostMessageで受け取る。
+        // 元のNurse＋画面を維持し、認証結果をpostMessageで受け取るポップアップ方式を使用する。
         const startLineLogin = () => {
-          // iPhoneのホーム画面版ではwindow.open('about:blank')が別画面として残り、
-          // opener経由で認証結果を元のNurse＋へ返せないことがある。
-          // 空白ポップアップを作らず、現在の画面でLINE認証を開始する。
-          window.location.assign('https://nurse-line-system.onrender.com/auth/line');
+          const authUrl = 'https://nurse-line-system.onrender.com/auth/line?mode=popup';
+          // window.openはユーザー操作の同期処理内で直接呼び、ポップアップブロックを避ける。
+          const authWindow = window.open(authUrl, '_blank');
+
+          // ポップアップを開けない環境では、従来の同一画面遷移でログインできるようにする。
+          if (!authWindow) {
+            window.location.assign('https://nurse-line-system.onrender.com/auth/line');
+          }
         };
 
         window.addEventListener('message', event => {
           if (event.origin !== 'https://nurse-line-system.onrender.com') return;
           const data = event.data;
           if (!data || data.type !== 'NURSE_LINE_LOGIN_SUCCESS') return;
+          if (typeof data.lineSession !== 'string' || !data.lineSession) return;
           saveLineLogin(data.lineName, data.lineUserId, data.lineSession, true);
         });
 
