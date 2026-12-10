@@ -13,7 +13,6 @@
     );
     const studyScreenIds = [
       'screen-subjects', 'screen-bottom-menu-flashcard-subjects',
-      'screen-mock-exam',
       'screen-semester-select', 'screen-physiology-mode-select',
       'screen-anatomy-mode-select', 'screen-publichealth-mode-select',
       'screen-public-health-people',
