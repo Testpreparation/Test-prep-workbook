@@ -366,50 +366,6 @@
         </div>
       </div>
 
-      <!-- 模試：専用ホーム -->
-      <section id="screen-mock-exam" class="hidden w-full min-w-0 space-y-4">
-        <div class="flex items-center gap-3">
-          <button type="button" onclick="closeMockExamScreen()" class="shrink-0 w-9 h-9 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300" aria-label="ホームに戻る">‹</button>
-          <div class="min-w-0">
-            <div class="en-title text-[10px] tracking-[.2em] text-violet-400 font-semibold">MOCK EXAM</div>
-            <h2 class="text-lg font-semibold text-slate-100">模試</h2>
-            <p class="text-[10px] text-slate-400 mt-0.5">本番形式・全問通し</p>
-          </div>
-        </div>
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-semibold text-slate-200">模試一覧</h3>
-            <span class="text-[10px] text-slate-500">全問通し</span>
-          </div>
-          <div id="mock-exam-list" class="space-y-2">
-            <article class="rounded-xl border border-violet-400/30 bg-slate-900/40 p-3">
-              <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                  <h4 class="text-xs font-semibold leading-relaxed text-slate-100">専門基礎模試 50問 人体の構造と機能 No.38</h4>
-                  <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[10px] text-slate-400">
-                    <span class="rounded-full bg-violet-500/15 px-2 py-0.5 text-violet-300">本番形式</span>
-                    <span>全50問</span>
-                    <span>制限時間30分</span>
-                    <span>1問1点・50点満点</span>
-                  </div>
-                </div>
-                <span class="shrink-0 rounded-lg border border-slate-700 px-2 py-1 text-[9px] text-slate-500">問題準備中</span>
-              </div>
-              <p class="mt-2 text-[10px] leading-relaxed text-slate-500">問題データを登録後、この模試から受験を開始できます。</p>
-            </article>
-          </div>
-        </div>
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-semibold text-slate-200">受験履歴</h3>
-            <span class="text-[10px] text-slate-500">受験ごとに保存</span>
-          </div>
-          <div id="mock-exam-history" class="rounded-xl border border-slate-700/70 bg-slate-900/30 p-4 text-center text-[10px] text-slate-500">
-            まだ受験履歴はありません。
-          </div>
-        </div>
-      </section>
-
       <!-- 過去問ダウンロード：全科目を一つの一覧に表示 -->
       <section id="screen-past-exams" class="hidden w-full min-w-0 space-y-4 text-slate-950">
         <div class="pb-1">
@@ -1813,7 +1769,7 @@
     </div>
   </div>
 
-  <script id="${s.id}" src="./assets/js/app-core.js?v=20261210-mock-exam-layout-1" defer></script>
+  <script id="${s.id}" src="./assets/js/app-core.js?v=20261210-restore-pre-mock" defer></script>
    <script src="./科目/生理学/2026秋学期/過去問/physiology_past2026akigakki.js?v=20261208-autumn-past-1" defer></script>
   <script src="./科目/生理学/2026秋学期/過去問/physiology_autumn_longtext_additions.js?v=20261208-longtext-1" defer></script>
   <script id="nurse-plus-multiplayer-race" src="./assets/js/multiplayer-race.js?v=20261206-drawer-1" defer></script>
@@ -1882,7 +1838,7 @@
       <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="m19.4 13.5 2-1.5-2-1.5-.6-2.2 1-2.3-2.3-2.3-2.3 1-2.2-.6L11.5 2l-1.5 2-2.2.6-2.3-1-2.3 2.3 1 2.3-.6 2.2-2 1.5 2 1.5.6 2.2-1 2.3 2.3 2.3 2.3-1 2.2.6 1.5 2 1.5-2 2.2-.6 2.3 1 2.3-2.3-1-2.3zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>設定</span>
     </button>
   </nav>
-  <script src="./assets/js/nurse-plus-optional-bottom-navigation.js?v=20261106-1" id="nurse-plus-optional-bottom-navigation-js" defer></script>
+  <script src="./assets/js/nurse-plus-optional-bottom-navigation.js?v=20261210-restore-pre-mock" id="nurse-plus-optional-bottom-navigation-js" defer></script>
   <script src="./assets/js/first-run-tutorial.js?v=20261130-current-guide-1" id="nurse-plus-first-run-tutorial" defer></script>
   <script src="./assets/js/question-data-auto-update.js?v=20261113-1" id="nurse-plus-question-data-auto-update" defer></script>
 
