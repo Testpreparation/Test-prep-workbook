@@ -5680,6 +5680,9 @@
       } else if (currentSubject.id === 'pharmacology' && currentPharmacologyMode === 'nurse_national_6years') {
         targetDbKey = 'pharmacology_nurse_national_6years';
       }
+      else if (currentSubject.id === 'pharmacology') {
+        targetDbKey = `pharmacology_${currentPharmacologyMode}_${isAutumn ? '2026_autumn' : '2026_spring'}`;
+      }
 
 
 
