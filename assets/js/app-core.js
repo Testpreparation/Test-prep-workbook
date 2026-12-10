@@ -166,7 +166,7 @@
           const subject = escapeVisitorHistoryText(v.subjectName || '科目');
           const mode = escapeVisitorHistoryText(v.modeName || 'モード不明');
           const semester = v.semester ? ' ・ ' + escapeVisitorHistoryText(v.semester === '2026_autumn' ? '秋学期' : v.semester === '2026_spring' ? '春学期' : v.semester) : '';
-          eventDetail = `<div class="text-[9px] text-violet-300 truncate">選択内容：${subject} ・ ${mode}${semester}</div>`;
+          eventDetail = `<div class="text-[9px] text-violet-300 truncate">モード選択：${subject} ・ ${mode}${semester}</div>`;
         } else if (v.eventType === 'quiz_abort') {
           const subject = escapeVisitorHistoryText(v.subjectName || '科目');
           const mode = v.modeName ? ' ・ ' + escapeVisitorHistoryText(v.modeName) : '';
@@ -4830,12 +4830,6 @@
     }
 
     function openPublicHealthPeopleList() {
-      if (currentSubject) recordPresenceEvent('mode_select', {
-        subjectId: currentSubject.id,
-        subjectName: currentSubject.name,
-        modeName: '人物一覧',
-        semester: currentSemester
-      });
       hideAllScreens();
       const screen = document.getElementById('screen-public-health-people');
       if (screen) screen.classList.remove('hidden');
