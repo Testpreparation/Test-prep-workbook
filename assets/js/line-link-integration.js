@@ -53,6 +53,7 @@
 
         // LINE認証結果はサーバーの短期保管庫から取得する。window.openerに依存しない。
         let lineHandoffTimer = null;
+        let lineAuthWindow = null;
         let activeHandoffId = null;
         const pollLineHandoff = async (handoffId) => {
           const startedAt = Date.now();
@@ -71,6 +72,13 @@
                   activeHandoffId = null;
                   localStorage.removeItem('nurse_line_pending_handoff');
                   saveLineLogin(data.lineName, data.lineUserId, data.lineSession, true);
+                  // 認証結果を受け取った元画面から、window.openで開いた認証画面を閉じる。
+                  try {
+                    if (lineAuthWindow && !lineAuthWindow.closed) lineAuthWindow.close();
+                  } catch (closeError) {
+                    console.warn('LINE認証画面を自動で閉じられませんでした:', closeError);
+                  }
+                  lineAuthWindow = null;
                   return;
                 }
               } else if (response.status !== 404) {
@@ -102,8 +110,8 @@
           localStorage.setItem('nurse_line_pending_handoff', handoffId);
           pollLineHandoff(handoffId);
           const authUrl = 'https://nurse-line-system.onrender.com/auth/line?mode=popup&handoff=' + handoffId;
-          const authWindow = window.open(authUrl, '_blank');
-          if (!authWindow) {
+          lineAuthWindow = window.open(authUrl, '_blank');
+          if (!lineAuthWindow) {
             window.alert('認証画面を開けませんでした。ポップアップ設定を確認して再度お試しください。');
           }
         };
