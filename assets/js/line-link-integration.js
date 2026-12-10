@@ -36,17 +36,10 @@
         // iPhoneのホーム画面版では、認証ページへの同一画面遷移がSafariへ移ることがある。
         // 元のNurse＋画面を維持したまま認証用ウィンドウを開き、完了結果をpostMessageで受け取る。
         const startLineLogin = () => {
-          const authUrl = 'https://nurse-line-system.onrender.com/auth/line?mode=popup';
-          let authWindow = null;
-          try {
-            authWindow = window.open('about:blank', 'nurse-plus-line-login', 'popup,width=520,height=720');
-          } catch (_) {}
-          if (!authWindow) {
-            // ポップアップが許可されない環境では従来の同一画面認証へフォールバックする。
-            window.location.assign('https://nurse-line-system.onrender.com/auth/line');
-            return;
-          }
-          authWindow.location.href = authUrl;
+          // iPhoneのホーム画面版ではwindow.open('about:blank')が別画面として残り、
+          // opener経由で認証結果を元のNurse＋へ返せないことがある。
+          // 空白ポップアップを作らず、現在の画面でLINE認証を開始する。
+          window.location.assign('https://nurse-line-system.onrender.com/auth/line');
         };
 
         window.addEventListener('message', event => {
