@@ -8,12 +8,63 @@
         const lineUserId = fragment.get('line_user_id') || queryParams.get('line_user_id');
         const lineSession = fragment.get('line_session') || queryParams.get('line_session');
         const hasLineCallback = Boolean(lineName || lineUserId || lineSession);
-        if (lineName) localStorage.setItem('nurse_line_user_name', lineName);
-        if (lineUserId) localStorage.setItem('nurse_line_user_id', lineUserId);
-        if (lineSession) {
-          localStorage.setItem('nurse_line_user_session', lineSession);
-          window.NURSE_LINE_SESSION = lineSession;
-        }
+        const saveLineLogin = (name, userId, session) => {
+          if (name) localStorage.setItem('nurse_line_user_name', name);
+          if (userId) localStorage.setItem('nurse_line_user_id', userId);
+          if (session) {
+            localStorage.setItem('nurse_line_user_session', session);
+            window.NURSE_LINE_SESSION = session;
+          }
+          if (name) window.NURSE_LINE_USER_NAME = name;
+          const firstLoginModal = document.getElementById('nurse-line-first-login-modal');
+          if (firstLoginModal) firstLoginModal.remove();
+          if (session) {
+            fetch('https://nurse-line-system.onrender.com/api/user/visit', {
+              method: 'POST',
+              headers: { 'Authorization': 'Bearer ' + session }
+            }).then(response => {
+              if (!response.ok) console.warn('LINE利用履歴の記録に失敗:', response.status);
+            }).catch(error => console.warn('LINE利用履歴の記録に失敗:', error));
+          }
+          window.dispatchEvent(new CustomEvent('nurse-line-login-success', {
+            detail: { name: name || '', userId: userId || '' }
+          }));
+        };
+
+        if (lineName || lineUserId || lineSession) saveLineLogin(lineName, lineUserId, lineSession);
+
+        // iPhoneのホーム画面版では、認証ページへの同一画面遷移がSafariへ移ることがある。
+        // 元のNurse＋画面を維持したまま認証用ウィンドウを開き、完了結果をpostMessageで受け取る。
+        const startLineLogin = () => {
+          const authUrl = 'https://nurse-line-system.onrender.com/auth/line?mode=popup';
+          let authWindow = null;
+          try {
+            authWindow = window.open('about:blank', 'nurse-plus-line-login', 'popup,width=520,height=720');
+          } catch (_) {}
+          if (!authWindow) {
+            // ポップアップが許可されない環境では従来の同一画面認証へフォールバックする。
+            window.location.assign('https://nurse-line-system.onrender.com/auth/line');
+            return;
+          }
+          authWindow.location.href = authUrl;
+        };
+
+        window.addEventListener('message', event => {
+          if (event.origin !== 'https://nurse-line-system.onrender.com') return;
+          const data = event.data;
+          if (!data || data.type !== 'NURSE_LINE_LOGIN_SUCCESS') return;
+          saveLineLogin(data.lineName, data.lineUserId, data.lineSession);
+        });
+
+        // 設定画面のLINE連携リンクも、初回ログインと同じ認証フローを使用する。
+        document.addEventListener('click', event => {
+          const link = event.target && event.target.closest
+            ? event.target.closest('a[href^="https://nurse-line-system.onrender.com/auth/line"]')
+            : null;
+          if (!link) return;
+          event.preventDefault();
+          startLineLogin();
+        }, true);
         if (hasLineCallback) {
           // 認証情報を含むLINEコールバック用パラメータだけをURLから除去し、
           // その他のクエリ・フラグメント情報は維持する。
@@ -35,14 +86,7 @@
 
         const savedName = localStorage.getItem('nurse_line_user_name');
         const savedSession = localStorage.getItem('nurse_line_user_session');
-        if (savedSession) {
-          fetch('https://nurse-line-system.onrender.com/api/user/visit', {
-            method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + savedSession }
-          }).then(response => {
-            if (!response.ok) console.warn('LINE利用履歴の記録に失敗:', response.status);
-          }).catch(error => console.warn('LINE利用履歴の記録に失敗:', error));
-        }
+        // LINE利用履歴はsaveLineLoginで記録する。既存セッションは下記で表示名を復元する。
         if (savedName) {
           window.NURSE_LINE_USER_NAME = savedName;
           console.info('保存済みLINE表示名:', savedName);
@@ -74,9 +118,7 @@
             </div>`;
           document.body.appendChild(modal);
 
-          document.getElementById('nurse-line-first-login-button').addEventListener('click', () => {
-            window.location.href = 'https://nurse-line-system.onrender.com/auth/line';
-          });
+          document.getElementById('nurse-line-first-login-button').addEventListener('click', startLineLogin);
           document.getElementById('nurse-line-first-login-later').addEventListener('click', () => {
             modal.remove();
           });
