@@ -142,7 +142,17 @@
         allRows.filter(row => row.visitorId && row.id !== row.visitorId).map(row => row.visitorId)
       );
       const rows = allRows
-        .filter(row => row.eventType !== 'subject_select')
+        .filter(row => {
+          if (row.eventType !== 'subject_select') return true;
+          // 科目選択後に同じ科目の詳細操作があれば科目選択は省き、
+          // 科目を選んだだけで終わった場合は科目選択を履歴に残す。
+          return !allRows.some(nextRow =>
+            nextRow.visitorId === row.visitorId &&
+            nextRow.subjectId === row.subjectId &&
+            ['mode_select', 'quiz_abort', 'quiz_complete'].includes(nextRow.eventType) &&
+            Number(nextRow.timestamp || 0) > Number(row.timestamp || 0)
+          );
+        })
         .filter(row => !(row.visitorId && row.id === row.visitorId && visitorIdsWithPushRecords.has(row.visitorId)))
         .sort((a,b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 100);
       if (!rows.length) {
