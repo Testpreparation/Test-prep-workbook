@@ -513,6 +513,14 @@
       .np-analytics-back { border:1px solid rgba(148,163,184,.22);border-radius:10px;padding:8px 12px;color:#cbd5e1;font-size:12px; }
       .np-analytics-empty { color:#94a3b8;text-align:center;font-size:12px;padding:22px 8px; }
       @media (prefers-reduced-motion:reduce) { #${SCREEN_ID} { animation:none; } .np-analytics-bar { transition:none; } }
+      /* Blend the analytics screen root into its rounded parent; keep individual cards intact. */
+      #${SCREEN_ID} {
+        background:transparent !important;
+        background-color:transparent !important;
+        background-image:none !important;
+        border-color:transparent !important;
+        box-shadow:none !important;
+      }
     `;
     document.head.appendChild(style);
   }
