@@ -187,3 +187,168 @@ html:not(.np-light-theme) #screen-dashboard:not(.hidden) :is(#evo-condition-prev
 html:not(.np-light-theme) #screen-dashboard:not(.hidden) .border-t {
   border-color: var(--np-dark-border) !important;
 }
+
+
+/* 2026-12-10: unified dark surfaces and subdued accents across late-loaded feature styles. */
+html:not(.np-light-theme) {
+  --np-dark-bg: #111820;
+  --np-dark-surface: #202a34;
+  --np-dark-surface-raised: #293541;
+  --np-dark-border: #3b4856;
+  --np-dark-text: #e7edf3;
+  --np-dark-muted: #aab6c4;
+  --np-dark-accent: #9aadd0;
+  --np-dark-accent-soft: #303c4d;
+  --np-dark-teal: #8fb7ad;
+}
+html:not(.np-light-theme) #screen-dashboard,
+html:not(.np-light-theme) #screen-dashboard * {
+  --np-dashboard-ink: #e7edf3;
+}
+html:not(.np-light-theme) #screen-dashboard :is(.evo-card,#evo-subjects > *,[class*="bg-slate-"],[class*="bg-gray-"]) {
+  background: var(--np-dark-surface) !important;
+  background-image: none !important;
+  border-color: var(--np-dark-border) !important;
+  color: var(--np-dark-text) !important;
+  box-shadow: none !important;
+}
+html:not(.np-light-theme) #screen-dashboard :is(h1,h2,h3,h4,strong,b,.text-xs,.text-sm,.text-base,[class*="text-slate-"],[class*="text-gray-"],[class*="text-amber-"],[class*="text-emerald-"],[class*="text-sky-"]) {
+  color: var(--np-dark-muted) !important;
+}
+html:not(.np-light-theme) #screen-dashboard :is(h1,h2,h3,h4,strong,b,#evo-total-attempts,#evo-avg,#evo-best,#evo-streak) {
+  color: var(--np-dark-text) !important;
+}
+html:not(.np-light-theme) #screen-dashboard :is(#evo-condition-prev,#evo-condition-next,.evo-chip) {
+  background: var(--np-dark-surface-raised) !important;
+  border-color: var(--np-dark-border) !important;
+  color: #c2cddd !important;
+}
+html:not(.np-light-theme) #screen-dashboard .evo-progress {
+  background: #34404d !important;
+  border-color: #465363 !important;
+}
+html:not(.np-light-theme) #screen-dashboard .evo-progress > span {
+  background: linear-gradient(90deg,#8299bf,#83a99f) !important;
+}
+html:not(.np-light-theme) #screen-dashboard button[onclick="showSubjectScreen()"] {
+  background: #303c4d !important;
+  border-color: #465568 !important;
+  color: #d9e2ed !important;
+}
+html:not(.np-light-theme) #screen-dashboard .border-t {
+  border-color: var(--np-dark-border) !important;
+}
+
+/* Study selection cards: remove the pastel-white rules in the shared selection stylesheet. */
+html:not(.np-light-theme) main.glass-card:has(> [id^="screen-"]:not(.hidden)) {
+  color: var(--np-dark-text) !important;
+}
+html:not(.np-light-theme) [id^="screen-"][id$="-semester-select"] button.card-item,
+html:not(.np-light-theme) [id^="screen-"][id$="-mode-select"] button.card-item,
+html:not(.np-light-theme) [id^="screen-"][id$="-round-select"] button.card-item,
+html:not(.np-light-theme) [id^="screen-"][id$="-format-select"] button.card-item,
+html:not(.np-light-theme) #screen-semester-select button[id^="semester-"] {
+  background: var(--np-dark-surface-raised) !important;
+  background-image: none !important;
+  border-color: var(--np-dark-border) !important;
+  color: #dce5ef !important;
+  box-shadow: none !important;
+}
+html:not(.np-light-theme) [id^="screen-"][id$="-semester-select"] button.card-item:hover,
+html:not(.np-light-theme) [id^="screen-"][id$="-mode-select"] button.card-item:hover,
+html:not(.np-light-theme) [id^="screen-"][id$="-round-select"] button.card-item:hover,
+html:not(.np-light-theme) [id^="screen-"][id$="-format-select"] button.card-item:hover,
+html:not(.np-light-theme) #screen-semester-select button[id^="semester-"]:hover {
+  background: #344252 !important;
+  border-color: #56677c !important;
+}
+html:not(.np-light-theme) [id^="screen-"][id$="-mode-select"] button.card-item :is(.text-slate-100,.text-amber-400,.text-slate-500),
+html:not(.np-light-theme) [id^="screen-"][id$="-round-select"] button.card-item :is(.text-slate-100,.text-slate-500),
+html:not(.np-light-theme) [id^="screen-"][id$="-format-select"] button.card-item :is(.text-slate-100,.text-slate-500) {
+  color: #dce5ef !important;
+}
+
+/* Vocabulary studio was authored with fixed light surfaces; give its entire overlay a dark palette. */
+html:not(.np-light-theme) #my-vocabulary-root {
+  color: var(--np-dark-text) !important;
+  background: #111820 !important;
+}
+html:not(.np-light-theme) #my-vocabulary-root .mv-app {
+  background: linear-gradient(180deg,#151e28 0%,#111820 100%) !important;
+  color: var(--np-dark-text) !important;
+}
+html:not(.np-light-theme) #my-vocabulary-root :is(.mv-panel,.mv-app-header,.mv-bottom-nav,.mv-stat-grid article,.mv-book,.mv-word,.mv-book-form,.mv-add-book-area,.mv-question,.mv-score,.mv-state,.mv-feedback,.mv-option,.mv-input,.mv-toolbar input,.mv-form input,.mv-form textarea,.mv-form select,.mv-book-switch,.mv-library-label,.mv-pickup-empty,.mv-study-grid > button) {
+  background: var(--np-dark-surface) !important;
+  background-image: none !important;
+  border-color: var(--np-dark-border) !important;
+  color: var(--np-dark-text) !important;
+  box-shadow: none !important;
+}
+html:not(.np-light-theme) #my-vocabulary-root :is(h1,h2,h3,h4,b,strong,.mv-brand,.mv-dash-copy h3,.mv-section-heading h3,.mv-page-heading h1,.mv-book b,.mv-word b,.mv-card-side strong) {
+  color: var(--np-dark-text) !important;
+}
+html:not(.np-light-theme) #my-vocabulary-root :is(p,small,span,label,.mv-sync,.mv-hint,.mv-empty,.mv-card-tools,.mv-dash-copy p,.mv-stat-grid small,.mv-study-grid small,.mv-page-heading small,.mv-back-link,.mv-top-nav button,.mv-bottom-nav button) {
+  color: var(--np-dark-muted) !important;
+}
+html:not(.np-light-theme) #my-vocabulary-root :is(.mv-welcome,.mv-dashboard,.mv-pickup,.mv-book-create-intro,.mv-pickup-empty,.mv-question,.mv-state,.mv-score,.mv-feedback,.mv-progress) {
+  background: var(--np-dark-surface-raised) !important;
+  border-color: var(--np-dark-border) !important;
+  color: var(--np-dark-text) !important;
+}
+html:not(.np-light-theme) #my-vocabulary-root :is(.mv-pickup h3,.mv-pickup p,.mv-pickup small,.mv-brand-mark,.mv-book-create-icon) {
+  color: var(--np-dark-text) !important;
+}
+html:not(.np-light-theme) #my-vocabulary-root .mv-brand-mark,
+html:not(.np-light-theme) #my-vocabulary-root .mv-book-create-icon {
+  background: #344252 !important;
+}
+html:not(.np-light-theme) #my-vocabulary-root :is(.mv-btn.primary,.mv-btn.light,.mv-head > button,.mv-close,.mv-sound) {
+  background: #344252 !important;
+  border: 1px solid #4a5b70 !important;
+  color: #e1e9f2 !important;
+}
+html:not(.np-light-theme) #my-vocabulary-root :is(.mv-flip-card,.mv-flip-card.is-flipped) {
+  background: var(--np-dark-surface-raised) !important;
+  border-color: #596b83 !important;
+}
+html:not(.np-light-theme) #my-vocabulary-root .mv-progress i {
+  background: linear-gradient(90deg,#8299bf,#83a99f) !important;
+}
+html:not(.np-light-theme) #my-vocabulary-root .mv-pair-selected {
+  background: #344252 !important;
+  border-color: #7187a6 !important;
+}
+html:not(.np-light-theme) #my-vocabulary-launcher {
+  background: #293541 !important;
+  color: #dce5ef !important;
+  border-color: var(--np-dark-border) !important;
+}
+
+/* First-run guide and setup surfaces: prevent pale tutorial panels in dark mode. */
+html:not(.np-light-theme) #npt-tutorial-modal,
+html:not(.np-light-theme) #npt-tutorial-modal :is(.npt-dialog,.npt-screen,.npt-live-frame,.npt-footer) {
+  background: var(--np-dark-surface) !important;
+  background-image: none !important;
+  border-color: var(--np-dark-border) !important;
+  color: var(--np-dark-text) !important;
+}
+html:not(.np-light-theme) #npt-tutorial-modal :is(h1,h2,h3,p,span,small,strong,label) {
+  color: var(--np-dark-text) !important;
+}
+html:not(.np-light-theme) #npt-tutorial-modal :is(.npt-muted,.npt-description) {
+  color: var(--np-dark-muted) !important;
+}
+
+/* Keep semantic feedback distinct but restrained; avoid saturated amber/mint decoration. */
+html:not(.np-light-theme) :is([class*="text-amber-300"],[class*="text-amber-400"],[class*="text-amber-500"]) {
+  color: #c2b18d !important;
+}
+html:not(.np-light-theme) :is([class*="bg-amber-500/10"],[class*="bg-amber-500/15"],[class*="bg-amber-500/20"]) {
+  background-color: rgba(194,177,141,.12) !important;
+}
+html:not(.np-light-theme) :is([class*="text-emerald-300"],[class*="text-emerald-400"]) {
+  color: #9fc4b8 !important;
+}
+html:not(.np-light-theme) :is([class*="text-violet-300"],[class*="text-violet-400"]) {
+  color: #b2a8cf !important;
+}
