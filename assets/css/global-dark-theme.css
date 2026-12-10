@@ -352,3 +352,28 @@ html:not(.np-light-theme) :is([class*="text-emerald-300"],[class*="text-emerald-
 html:not(.np-light-theme) :is([class*="text-violet-300"],[class*="text-violet-400"]) {
   color: #b2a8cf !important;
 }
+
+/* 2026-12-10: neutralize leftover amber buttons and subject-card lettering in dark mode. */
+html:not(.np-light-theme) #screen-subjects :is(button,a)[class*="bg-amber-"],
+html:not(.np-light-theme) #screen-subjects :is(button,a)[class*="from-amber-"],
+html:not(.np-light-theme) main.glass-card button[class*="bg-amber-"],
+html:not(.np-light-theme) main.glass-card button[class*="from-amber-"] {
+  background: #344252 !important;
+  background-image: none !important;
+  border-color: #4a5b70 !important;
+  color: #dce5ef !important;
+  box-shadow: none !important;
+}
+html:not(.np-light-theme) #screen-subjects :is([class*="text-amber-"],[class*="group-hover:text-amber-"]) {
+  color: #dce5ef !important;
+}
+html:not(.np-light-theme) #screen-subjects :is(button,a):hover {
+  color: #eef3f8 !important;
+}
+html:not(.np-light-theme) main.glass-card button[class*="hover:bg-amber-"]:hover,
+html:not(.np-light-theme) main.glass-card button[class*="hover:from-amber-"]:hover {
+  background: #405166 !important;
+  background-image: none !important;
+  border-color: #5a6c82 !important;
+  color: #f1f5f9 !important;
+}
