@@ -8,7 +8,7 @@
         const lineUserId = fragment.get('line_user_id') || queryParams.get('line_user_id');
         const lineSession = fragment.get('line_session') || queryParams.get('line_session');
         const hasLineCallback = Boolean(lineName || lineUserId || lineSession);
-        const saveLineLogin = (name, userId, session) => {
+        const saveLineLogin = (name, userId, session, recordVisit = false) => {
           if (name) localStorage.setItem('nurse_line_user_name', name);
           if (userId) localStorage.setItem('nurse_line_user_id', userId);
           if (session) {
@@ -18,7 +18,7 @@
           if (name) window.NURSE_LINE_USER_NAME = name;
           const firstLoginModal = document.getElementById('nurse-line-first-login-modal');
           if (firstLoginModal) firstLoginModal.remove();
-          if (session) {
+          if (session && recordVisit) {
             fetch('https://nurse-line-system.onrender.com/api/user/visit', {
               method: 'POST',
               headers: { 'Authorization': 'Bearer ' + session }
@@ -53,7 +53,7 @@
           if (event.origin !== 'https://nurse-line-system.onrender.com') return;
           const data = event.data;
           if (!data || data.type !== 'NURSE_LINE_LOGIN_SUCCESS') return;
-          saveLineLogin(data.lineName, data.lineUserId, data.lineSession);
+          saveLineLogin(data.lineName, data.lineUserId, data.lineSession, true);
         });
 
         // 設定画面のLINE連携リンクも、初回ログインと同じ認証フローを使用する。
@@ -86,7 +86,14 @@
 
         const savedName = localStorage.getItem('nurse_line_user_name');
         const savedSession = localStorage.getItem('nurse_line_user_session');
-        // LINE利用履歴はsaveLineLoginで記録する。既存セッションは下記で表示名を復元する。
+        if (savedSession) {
+          fetch('https://nurse-line-system.onrender.com/api/user/visit', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + savedSession }
+          }).then(response => {
+            if (!response.ok) console.warn('LINE利用履歴の記録に失敗:', response.status);
+          }).catch(error => console.warn('LINE利用履歴の記録に失敗:', error));
+        }
         if (savedName) {
           window.NURSE_LINE_USER_NAME = savedName;
           console.info('保存済みLINE表示名:', savedName);
