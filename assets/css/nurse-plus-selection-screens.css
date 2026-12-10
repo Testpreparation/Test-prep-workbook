@@ -114,9 +114,9 @@ main.glass-card:has(> [id^="screen-"]:is(
 [id^="screen-"][id$="-mode-select"] button.card-item,
 [id^="screen-"][id$="-format-select"] button.card-item {
   box-sizing: border-box !important;
-  height: 64px !important;
-  min-height: 64px !important;
-  max-height: 64px !important;
+  height: 60px !important;
+  min-height: 60px !important;
+  max-height: 60px !important;
   padding: 0 18px !important;
   overflow: hidden !important;
 }
