@@ -4265,6 +4265,7 @@
         });
       }
       document.getElementById('screen-past-exams')?.classList.add('hidden');
+      document.getElementById('screen-mock-exam')?.classList.add('hidden');
       document.getElementById('study-breadcrumbs')?.classList.add('hidden');
       stopQuizTimer();
       const dashboard = document.getElementById('screen-dashboard');
