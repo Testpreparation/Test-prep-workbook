@@ -39,9 +39,9 @@
           // window.openはユーザー操作の同期処理内で直接呼び、ポップアップブロックを避ける。
           const authWindow = window.open(authUrl, '_blank');
 
-          // ポップアップを開けない環境では、従来の同一画面遷移でログインできるようにする。
+          // ポップアップを開けない環境でも、Safari内へアプリを遷移させない。
           if (!authWindow) {
-            window.location.assign('https://nurse-line-system.onrender.com/auth/line');
+            window.alert('認証画面を開けませんでした。Safariのポップアップ設定を確認して、もう一度お試しください。');
           }
         };
 
