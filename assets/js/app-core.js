@@ -2012,7 +2012,8 @@
       try { renderAdminDragList(); }
       catch (err) { console.error('管理者メニューの初期表示に失敗しました:', err); }
       renderAdminOperationLog();
-      loadLineSendMode();\n      refreshNotificationRoutingStatus();
+      loadLineSendMode();
+      refreshNotificationRoutingStatus();
       loadSupportMessages();
       if (typeof refreshAdminPresence === 'function') refreshAdminPresence();
       if (typeof loadPastExamAdminList === 'function') loadPastExamAdminList();
