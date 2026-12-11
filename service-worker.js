@@ -168,7 +168,7 @@ self.addEventListener('push', event => {
   const title = String(payload.title || 'Nurse＋');
   const options = {
     body: String(payload.body || '新しいお知らせがあります。'),
-    icon: APP_ROOT + 'assets/images/icon-192.png',
+    icon: APP_ROOT + 'icon-192.png',
     badge: APP_ROOT + 'assets/images/icon-192.png',
     data: payload.data && typeof payload.data === 'object' ? payload.data : { url: APP_ROOT },
     ...(payload.image ? { image: payload.image } : {}),
