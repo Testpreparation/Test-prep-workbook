@@ -424,44 +424,45 @@
 
     function renderLineSendMode(mode) {
       const status = document.getElementById('line-send-mode-status');
-      const testButton = document.getElementById('line-send-mode-test-btn');
-      const allButton = document.getElementById('line-send-mode-all-btn');
-      if (!status || !testButton || !allButton) return;
-
-      if (mode === 'all') {
-        status.textContent = '全員送信';
-        status.className = 'text-[10px] text-rose-300 font-semibold';
-        testButton.className = 'py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition';
-        allButton.className = 'py-2 rounded-lg bg-rose-900/60 hover:bg-rose-800/80 border border-rose-700/60 text-rose-200 text-xs font-semibold transition';
-      } else {
-        status.textContent = 'テスト送信';
-        status.className = 'text-[10px] text-emerald-300 font-semibold';
-        testButton.className = 'py-2 rounded-lg bg-emerald-900/60 hover:bg-emerald-800/80 border border-emerald-700/60 text-emerald-200 text-xs font-semibold transition';
-        allButton.className = 'py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition';
-      }
+      const buttons = {
+        test: document.getElementById('line-send-mode-test-btn'),
+        all: document.getElementById('line-send-mode-all-btn'),
+        important: document.getElementById('line-send-mode-important-btn')
+      };
+      if (!status || Object.values(buttons).some(button => !button)) return;
+      const labels = { test: 'テスト送信', all: '全員送信', important: '重要モード' };
+      const activeClasses = {
+        test: 'py-2 rounded-lg bg-emerald-900/60 hover:bg-emerald-800/80 border border-emerald-700/60 text-emerald-200 text-xs font-semibold transition',
+        all: 'py-2 rounded-lg bg-rose-900/60 hover:bg-rose-800/80 border border-rose-700/60 text-rose-200 text-xs font-semibold transition',
+        important: 'py-2 rounded-lg bg-amber-900/60 hover:bg-amber-800/80 border border-amber-700/60 text-amber-200 text-xs font-semibold transition'
+      };
+      const inactiveClass = 'py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition';
+      status.textContent = labels[mode] || labels.test;
+      status.className = 'text-[10px] font-semibold ' + (mode === 'important' ? 'text-amber-300' : mode === 'all' ? 'text-rose-300' : 'text-emerald-300');
+      Object.entries(buttons).forEach(([key, button]) => { button.className = key === mode ? activeClasses[key] : inactiveClass; });
     }
 
     async function setLineSendMode(mode) {
-      if (mode !== 'test' && mode !== 'all') return;
-      if (mode === 'all' && !confirm('LINEの送信先を友だち全員に切り替えます。よろしいですか？')) return;
-      if (mode === 'test' && !confirm('LINEの送信先を管理者本人だけに切り替えます。よろしいですか？')) return;
+      if (!['test', 'all', 'important'].includes(mode)) return;
+      const confirmations = {
+        test: 'LINEの送信先を管理者本人だけに切り替えます。よろしいですか？',
+        all: '通知設定を完了したユーザー全員への送信に切り替えます。よろしいですか？',
+        important: '重要モードに切り替えます。通知設定が未完了のユーザーを含む全対象者へ配信されます。誤送信に十分注意してください。よろしいですか？'
+      };
+      if (!confirm(confirmations[mode])) return;
 
-      const testButton = document.getElementById('line-send-mode-test-btn');
-      const allButton = document.getElementById('line-send-mode-all-btn');
-      if (testButton) testButton.disabled = true;
-      if (allButton) allButton.disabled = true;
-
+      const buttons = ['test', 'all', 'important'].map(key => document.getElementById('line-send-mode-' + key + '-btn'));
+      buttons.forEach(button => { if (button) button.disabled = true; });
       try {
         const result = await callNurseLineApi('/api/line/send-mode', { mode });
         renderLineSendMode(result.mode);
-        recordAdminOperation('LINE送信モード変更', result.mode === 'all' ? '全員送信' : 'テスト送信');
+        recordAdminOperation('LINE送信モード変更', result.mode === 'important' ? '重要モード' : result.mode === 'all' ? '全員送信' : 'テスト送信');
         alert(result.message || 'LINE送信モードを変更しました。');
       } catch (err) {
         console.error('LINE送信モードの変更に失敗しました:', err);
         alert(err.message || 'LINE送信モードを変更できませんでした。');
       } finally {
-        if (testButton) testButton.disabled = false;
-        if (allButton) allButton.disabled = false;
+        buttons.forEach(button => { if (button) button.disabled = false; });
       }
     }
 
