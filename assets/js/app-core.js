@@ -4172,7 +4172,6 @@
         ['screen-biochemistry-format-select', '出題形式'],
         ['screen-time-select', '制限時間'],
         ['screen-round-select', '出題モード'],
-        ['screen-count-select', '出題数'],
         ['screen-quiz-start', '演習開始']
       ];
       const activeStage = screenStages.find(([id]) => {
@@ -4287,7 +4286,6 @@
       document.getElementById('screen-anatomy-format-select').style.setProperty('display', 'none', 'important');
       document.getElementById('screen-time-select').classList.add('hidden');
       document.getElementById('screen-round-select').classList.add('hidden');
-      document.getElementById('screen-count-select').classList.add('hidden');
       document.getElementById('screen-quiz-start').classList.add('hidden');
       document.getElementById('screen-quiz-play').classList.add('hidden');
       document.getElementById('screen-quiz-result').classList.add('hidden');
