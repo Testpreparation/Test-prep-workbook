@@ -376,6 +376,22 @@
       document.getElementById('modal-notice').classList.add('hidden');
     }
 
+    // プッシュ通知をタップして既に開いているアプリへ戻った場合も、お知らせを表示する。
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', event => {
+        if (event.data?.type === 'NURSE_PLUS_OPEN_NOTICE') openNoticeModal();
+      });
+    }
+    // アプリが閉じている状態から通知をタップして起動した場合。
+    if (new URLSearchParams(window.location.search).get('openNotice') === '1') {
+      window.setTimeout(() => {
+        openNoticeModal();
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('openNotice');
+        window.history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      }, 0);
+    }
+
     // Nurse＋ AI/LINE連携API。サーバーURLのみ設定し、秘密鍵やLINEトークンは絶対に置かない。
     // デプロイしたサーバーのHTTPS URLを設定してください。
     const NURSE_LINE_API_BASE_URL = "https://nurse-line-system.onrender.com";

@@ -2,7 +2,7 @@
  * Only same-origin GET responses are cached. Learning data (Firebase/local app storage) is never
  * cleared here; this manager only removes expendable entries from this service-worker cache.
  */
-const CACHE_NAME = 'nurse-plus-pwa-v24';
+const CACHE_NAME = 'nurse-plus-pwa-v25';
 const APP_ROOT = '/Test-prep-workbook/';
 const CACHE_LIMIT_BYTES = 100 * 1024 * 1024; // 100 MiB (approximately 100 MB)
 const CORE_ASSETS = [
@@ -180,14 +180,27 @@ self.addEventListener('push', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const notificationData = event.notification.data && typeof event.notification.data === 'object'
+    ? event.notification.data
+    : {};
   const targetUrl = new URL(
-    event.notification.data && event.notification.data.url || APP_ROOT,
+    notificationData.url || (APP_ROOT + '?openNotice=1'),
     self.location.origin
   ).href;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of windows) {
-      if (client.url === targetUrl && 'focus' in client) return client.focus();
+    const appClient = windows.find(client => {
+      try {
+        const url = new URL(client.url);
+        return url.origin === self.location.origin && url.pathname.startsWith(APP_ROOT);
+      } catch (_) {
+        return false;
+      }
+    });
+    if (appClient) {
+      if (typeof appClient.focus === 'function') await appClient.focus();
+      appClient.postMessage({ type: 'NURSE_PLUS_OPEN_NOTICE' });
+      return;
     }
     if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
   })());
