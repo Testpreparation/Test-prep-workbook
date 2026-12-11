@@ -180,14 +180,27 @@ self.addEventListener('push', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
+  const notificationData = event.notification.data && typeof event.notification.data === 'object'
+    ? event.notification.data
+    : {};
   const targetUrl = new URL(
-    event.notification.data && event.notification.data.url || APP_ROOT,
+    notificationData.url || (APP_ROOT + '?openNotice=1'),
     self.location.origin
   ).href;
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of windows) {
-      if (client.url === targetUrl && 'focus' in client) return client.focus();
+    const appClient = windows.find(client => {
+      try {
+        const url = new URL(client.url);
+        return url.origin === self.location.origin && url.pathname.startsWith(APP_ROOT);
+      } catch (_) {
+        return false;
+      }
+    });
+    if (appClient) {
+      if (typeof appClient.focus === 'function') await appClient.focus();
+      appClient.postMessage({ type: 'NURSE_PLUS_OPEN_NOTICE' });
+      return;
     }
     if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
   })());
