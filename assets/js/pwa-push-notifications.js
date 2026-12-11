@@ -168,7 +168,7 @@
   }
 
   function showFirstOpenPrompt() {
-    if (!isStandalone || !isSupported || !getSession()) return;
+    if (!isStandalone || !isSupported) return;
     if (Notification.permission !== 'default') return;
     if (localStorage.getItem('nurse_plus_push_onboarding_dismissed') === '1') return;
     if (document.getElementById('np-push-first-open-prompt')) return;
@@ -204,7 +204,14 @@
       overlay.remove();
     });
     allow.addEventListener('click', async () => {
-      await enablePush(allow, status);
+      if (getSession()) {
+        await enablePush(allow, status);
+      } else {
+        const permission = await Notification.requestPermission();
+        status.textContent = permission === 'granted'
+          ? '通知を許可しました。LINEログイン後、通知設定からこの端末を登録できます。'
+          : '通知は許可されませんでした。LINE通知は引き続き利用できます。';
+      }
       if (Notification.permission !== 'default') {
         localStorage.setItem('nurse_plus_push_onboarding_dismissed', '1');
         overlay.remove();
