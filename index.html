@@ -1184,20 +1184,21 @@
           <span id="time-subject-title" class="serif-title text-sm text-slate-300">演習設定</span>
         </div>
 
-        <div class="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
-          <div class="space-y-2">
-            <div class="text-xs text-slate-400 uppercase tracking-widest font-medium">1問あたりの制限時間</div>
-            <div class="text-4xl font-bold text-amber-500 font-mono"><span id="time-slider-display">30</span> <span class="text-sm font-normal text-slate-500">秒</span></div>
-          </div>
-          <div class="px-2">
-            <input type="range" id="time-select-slider" min="10" max="30" step="10" value="30" oninput="updateTimeSliderValue(this.value)" class="w-full">
-            <div class="flex justify-between text-[10px] text-slate-500 mt-2 font-mono">
-              <span>10秒</span><span>20秒</span><span>30秒</span>
+        <div id="combined-practice-settings" class="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-6">
+          <section class="space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="text-xs text-slate-400 uppercase tracking-widest font-medium">1問あたりの制限時間</div>
+              <div class="text-2xl font-bold text-amber-500 font-mono"><span id="time-slider-display">30</span><span class="ml-1 text-xs font-normal text-slate-500">秒</span></div>
             </div>
-          </div>
-        </div>
-
-        <div id="combined-count-selector" class="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
+            <div class="px-1">
+              <input type="range" id="time-select-slider" min="10" max="30" step="10" value="30" oninput="updateTimeSliderValue(this.value)" class="w-full">
+              <div class="flex justify-between text-[10px] text-slate-500 mt-2 font-mono">
+                <span>10秒</span><span>20秒</span><span>30秒</span>
+              </div>
+            </div>
+          </section>
+          <div class="border-t border-slate-700/70"></div>
+          <section id="combined-count-selector" class="space-y-3">
           <div class="space-y-2">
             <div class="text-xs text-slate-400 uppercase tracking-widest font-medium">出題数</div>
             <div class="text-4xl font-bold text-amber-500 font-mono"><span id="slider-count-display">10</span> <span class="text-sm font-normal text-slate-500">問</span></div>
@@ -1212,6 +1213,7 @@
             <input type="checkbox" id="weak-question-toggle" class="accent-amber-500">
             <span>苦手問題を優先して出題</span>
           </label>
+          </section>
         </div>
 
         <button onclick="proceedToCountOrStart()" class="w-full py-3.5 bg-amber-700 hover:bg-amber-600 text-amber-50 rounded-xl text-xs font-semibold transition shadow-lg tracking-widest">演習を開始する</button>
@@ -1244,9 +1246,6 @@
 
         <div id="quizContainer"></div>
       </div>
-
-      <!-- 旧画面ID互換：問題数設定は制限時間設定画面に統合 -->
-      <div id="screen-count-select" class="hidden"></div>
 
       <!-- 画面2: クイズ開始前設定 (SOLO) -->
       <div id="screen-quiz-start" class="hidden space-y-6 text-center">
