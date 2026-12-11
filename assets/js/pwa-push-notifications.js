@@ -124,6 +124,37 @@
     }
   }
 
+  // LINEログイン完了後、既に通知許可済みなら購読情報を自動でサーバーへ同期する。
+  // 許可ダイアログはここでは表示しない。ユーザーが明示的に許可した端末だけを登録する。
+  let automaticSyncInProgress = false;
+  async function syncPushAfterLogin() {
+    if (automaticSyncInProgress || !isStandalone || !isSupported) return;
+    if (!getSession() || Notification.permission !== 'granted') return;
+    automaticSyncInProgress = true;
+    const silentButton = { disabled: false, textContent: '' };
+    const silentStatus = { textContent: '' };
+    try {
+      await enablePush(silentButton, silentStatus);
+      if (silentStatus.textContent && !silentStatus.textContent.includes('受け取れます')) {
+        console.warn('[Nurse＋ Push] automatic sync:', silentStatus.textContent);
+      }
+    } finally {
+      automaticSyncInProgress = false;
+    }
+  }
+
+  // LINEログインが別タブ・ポップアップから完了した場合も、元画面で購読を同期する。
+  window.addEventListener('nurse-line-login-success', () => {
+    window.setTimeout(syncPushAfterLogin, 0);
+  });
+
+  // 既にログイン済み・通知許可済みでアプリを再度開いた場合も購読状態を補正する。
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncPushAfterLogin, { once: true });
+  } else {
+    window.setTimeout(syncPushAfterLogin, 0);
+  }
+
   function renderNotificationSettings() {
     const body = document.getElementById('np-settings-detail-body');
     if (!body || document.getElementById('np-push-settings-control')) return;
