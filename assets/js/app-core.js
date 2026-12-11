@@ -1966,7 +1966,7 @@
       }
       state.textContent = '最新状況を取得しています…';
       try {
-        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\\/$/, '') + '/api/admin/direct-routing-status', {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/admin/direct-routing-status', {
           headers: { Authorization: 'Bearer ' + token },
           cache: 'no-store'
         });
