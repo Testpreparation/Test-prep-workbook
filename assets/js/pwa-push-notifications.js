@@ -20,6 +20,43 @@
     return Uint8Array.from(atob(base64), char => char.charCodeAt(0));
   };
 
+  async function disablePush(button, status) {
+    const session = getSession();
+    if (!session) {
+      status.textContent = '先にLINEログインを完了してください。';
+      return;
+    }
+    button.disabled = true;
+    button.textContent = '解除しています…';
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        status.textContent = 'この端末にはPush通知の登録がありません。';
+        return;
+      }
+      const response = await fetch(API + '/api/push/subscribe', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + session
+        },
+        body: JSON.stringify({ endpoint: subscription.endpoint })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) throw new Error(data.message || '通知登録を解除できませんでした。');
+      await subscription.unsubscribe();
+      status.textContent = 'この端末のプッシュ通知登録を解除しました。LINE通知は引き続き利用できます。';
+      button.textContent = 'プッシュ通知を有効にする';
+    } catch (error) {
+      console.warn('[Nurse＋ Push] disable failed:', error);
+      status.textContent = error.message || '通知登録の解除に失敗しました。';
+    } finally {
+      button.disabled = false;
+      if (button.textContent === '解除しています…') button.textContent = 'この端末の通知を解除する';
+    }
+  }
+
   async function enablePush(button, status) {
     const session = getSession();
     if (!session) {
@@ -109,13 +146,24 @@
     button.className = 'mt-3 w-full rounded-lg bg-violet-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60';
     button.textContent = 'プッシュ通知を有効にする';
     button.disabled = !isStandalone || !isSupported;
+    const disableButton = document.createElement('button');
+    disableButton.type = 'button';
+    disableButton.className = 'mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 disabled:opacity-60';
+    disableButton.textContent = 'この端末の通知を解除する';
+    disableButton.hidden = true;
+    disableButton.addEventListener('click', () => disablePush(disableButton, status));
+    if (isStandalone && isSupported) {
+      navigator.serviceWorker.ready.then(registration => registration.pushManager.getSubscription()).then(subscription => {
+        if (subscription) disableButton.hidden = false;
+      }).catch(() => {});
+    }
     if (!getSession()) status.textContent = 'LINEログインが必要です。';
     else if (!isStandalone) status.textContent = 'ホーム画面に追加したアプリから設定できます。';
     else if (!isSupported) status.textContent = 'この端末・ブラウザはプッシュ通知に対応していません。';
     else if (Notification.permission === 'denied') status.textContent = '通知がブロックされています。端末またはブラウザの設定から許可してください。';
     else if (Notification.permission === 'granted') status.textContent = '通知の許可は有効です。下のボタンからこの端末を登録できます。';
     button.addEventListener('click', () => enablePush(button, status));
-    panel.append(heading, description, status, button);
+    panel.append(heading, description, status, button, disableButton);
     body.appendChild(panel);
   }
 
