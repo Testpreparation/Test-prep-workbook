@@ -268,6 +268,31 @@
     showFirstOpenPrompt();
   }
 
+  // 設定詳細は app-core.js が動的に描画するため、クリック属性に依存せず
+  // 「通知設定」画面が開いたことをタイトルの変化で検知してPush操作を追加する。
+  function observeNotificationSettings() {
+    const title = document.getElementById('np-settings-detail-title');
+    if (!title || title.dataset.pushObserverAttached === '1') return;
+    title.dataset.pushObserverAttached = '1';
+    const renderIfNotifications = () => {
+      if (title.textContent.trim() === '通知設定') {
+        window.setTimeout(renderNotificationSettings, 0);
+      }
+    };
+    new MutationObserver(renderIfNotifications).observe(title, {
+      childList: true,
+      characterData: true,
+      subtree: true
+    });
+    renderIfNotifications();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', observeNotificationSettings, { once: true });
+  } else {
+    observeNotificationSettings();
+  }
+
   document.addEventListener('click', event => {
     const target = event.target && event.target.closest
       ? event.target.closest('.np-settings-entry')
