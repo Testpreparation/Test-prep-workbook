@@ -130,3 +130,20 @@ main.glass-card:has(> [id^="screen-"]:is(
 [id^="screen-"][id$="-format-select"] button.card-item .font-mono {
   display: none !important;
 }
+
+
+/* 2026-12-11: 回数選択カードの過大表示を補正 */
+#screen-pathology-round-select .grid.grid-cols-3 > button.card-item {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 86px !important;
+  min-height: 86px !important;
+  max-height: 86px !important;
+  padding: 0 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 22px !important;
+  font-size: .95rem !important;
+  line-height: 1.4 !important;
+}
