@@ -4983,8 +4983,11 @@
       hideAllScreens();
       document.getElementById('screen-time-select').classList.remove('hidden');
       updateStudyBreadcrumb();
-      document.getElementById('time-subject-title').textContent = `${currentSubject.name} 制限時間設定`;
-      
+      document.getElementById('time-subject-title').textContent = `${currentSubject.name} 演習設定`;
+
+      const countSelector = document.getElementById('combined-count-selector');
+      if (countSelector) countSelector.classList.toggle('hidden', !!currentSubject.fixedCount);
+
       const backBtn = document.getElementById('time-back-btn');
       if (currentSubject.id === 'biochemistry' || currentSubject.hasBiochemistryFormats) {
         backBtn.onclick = () => showBiochemistryFormatSelectionScreen();
@@ -4999,18 +5002,12 @@
     }
 
     function proceedToCountOrStart() {
-      if (currentSubject.fixedCount) {
-        startQuiz();
-      } else {
-        showCountSelectionScreen();
-      }
+      startQuiz();
     }
 
     function showCountSelectionScreen() {
-      hideAllScreens();
-      document.getElementById('screen-count-select').classList.remove('hidden');
-      updateStudyBreadcrumb();
-      document.getElementById('count-subject-title').textContent = `${currentSubject.name} 出題数設定`;
+      // 旧画面への遷移要求も統合設定画面へ集約する。
+      showTimeSelectionScreen();
     }
 
     function showStartScreen() {
@@ -5023,6 +5020,8 @@
       const descEl = document.getElementById('start-screen-desc');
       const countContainer = document.getElementById('count-selector-container');
       const backBtn = document.getElementById('start-back-btn');
+      const peopleListButton = document.getElementById('public-health-people-list-btn');
+      if (peopleListButton) peopleListButton.classList.add('hidden');
 
       if (currentSubject.id === 'constitution') {
         backBtn.onclick = () => showConstitutionModeSelectionScreen();
@@ -5069,7 +5068,6 @@
 
       } else if (currentSubject.id === 'public_health' || currentSubject.hasPublicHealthModes) {
         backBtn.onclick = () => showPublicHealthModeSelectionScreen();
-        const peopleListButton = document.getElementById('public-health-people-list-btn');
         if (peopleListButton) peopleListButton.classList.toggle('hidden', currentPublicHealthMode !== 'person');
         const modeTitle = currentPublicHealthMode === 'exercise' ? '演習問題' : (currentPublicHealthMode === 'selfstudy' ? '自習問題' : (currentPublicHealthMode === 'person' ? '人物問題' : '模擬国家試験'));
         titleEl.textContent = `${currentSubject.name} - ${modeTitle}`;
