@@ -127,12 +127,4 @@
     window.setTimeout(renderNotificationSettings, 80);
   });
 
-  window.addEventListener('nurse-line-login-success', () => {
-    const body = document.getElementById('np-settings-detail-body');
-    if (body && body.dataset.settingsKey === 'notifications') {
-      const old = document.getElementById('np-push-settings-control');
-      if (old) old.remove();
-      renderNotificationSettings();
-    }
-  });
 })();
