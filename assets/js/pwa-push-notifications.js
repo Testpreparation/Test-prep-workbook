@@ -119,9 +119,9 @@
 
   document.addEventListener('click', event => {
     const target = event.target && event.target.closest
-      ? event.target.closest('button[onclick*="openSettingsDetail(\\'notifications\\')"]')
+      ? event.target.closest('.np-settings-entry')
       : null;
-    if (!target) return;
+    if (!target || !(target.getAttribute('onclick') || '').includes('notifications')) return;
     window.setTimeout(renderNotificationSettings, 80);
   });
 
