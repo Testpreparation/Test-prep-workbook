@@ -74,7 +74,9 @@
       });
       const saveData = await saveResponse.json().catch(() => ({}));
       if (!saveResponse.ok || !saveData.success) throw new Error(saveData.message || '通知設定を保存できませんでした。');
-      status.textContent = 'この端末でプッシュ通知を受け取れます。LINE通知は重複して送られません。';
+      status.textContent = keyData.routingEnabled
+        ? 'この端末でプッシュ通知を受け取れます。LINE通知は重複しないよう自動で切り替わります。'
+        : 'この端末の登録が完了しました。現在は切替準備中のため、LINE通知も届く場合があります。';
       button.textContent = '通知は有効です';
     } catch (error) {
       console.warn('[Nurse＋ Push] setup failed:', error);
