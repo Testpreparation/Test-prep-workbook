@@ -167,6 +167,60 @@
     body.appendChild(panel);
   }
 
+  function showFirstOpenPrompt() {
+    if (!isStandalone || !isSupported || !getSession()) return;
+    if (Notification.permission !== 'default') return;
+    if (localStorage.getItem('nurse_plus_push_onboarding_dismissed') === '1') return;
+    if (document.getElementById('np-push-first-open-prompt')) return;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'np-push-first-open-prompt';
+    overlay.className = 'fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-5';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'np-push-first-open-title');
+
+    const dialog = document.createElement('div');
+    dialog.className = 'w-full max-w-sm rounded-2xl bg-white p-6 text-slate-800 shadow-2xl';
+    const title = document.createElement('h2');
+    title.id = 'np-push-first-open-title';
+    title.className = 'text-lg font-bold';
+    title.textContent = '通知を受け取りますか？';
+    const message = document.createElement('p');
+    message.className = 'mt-3 text-sm leading-6 text-slate-600';
+    message.textContent = 'Nurse＋からのお知らせや学習に関する通知を、この端末で受け取れます。許可すると端末の通知として届きます。';
+    const status = document.createElement('p');
+    status.className = 'mt-3 text-xs leading-5 text-slate-500';
+    const allow = document.createElement('button');
+    allow.type = 'button';
+    allow.className = 'mt-5 w-full rounded-lg bg-violet-700 px-4 py-3 text-sm font-semibold text-white';
+    allow.textContent = '通知を許可する';
+    const later = document.createElement('button');
+    later.type = 'button';
+    later.className = 'mt-2 w-full rounded-lg px-4 py-2.5 text-sm font-medium text-slate-500';
+    later.textContent = 'あとで';
+    later.addEventListener('click', () => {
+      localStorage.setItem('nurse_plus_push_onboarding_dismissed', '1');
+      overlay.remove();
+    });
+    allow.addEventListener('click', async () => {
+      await enablePush(allow, status);
+      if (Notification.permission !== 'default') {
+        localStorage.setItem('nurse_plus_push_onboarding_dismissed', '1');
+        overlay.remove();
+      }
+    });
+    dialog.append(title, message, status, allow, later);
+    overlay.appendChild(dialog);
+    document.body.appendChild(overlay);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', showFirstOpenPrompt, { once: true });
+  } else {
+    showFirstOpenPrompt();
+  }
+
   document.addEventListener('click', event => {
     const target = event.target && event.target.closest
       ? event.target.closest('.np-settings-entry')
