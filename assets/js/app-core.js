@@ -1952,6 +1952,56 @@
       renderAdminOperationLog();
     }
 
+    async function refreshNotificationRoutingStatus() {
+      const state = document.getElementById('admin-routing-status-state');
+      const token = sessionStorage.getItem('nurse_line_admin_session');
+      const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value == null ? '--' : String(value);
+      };
+      if (!state) return;
+      if (!token) {
+        state.textContent = '管理者認証が必要です。再ログインしてください。';
+        return;
+      }
+      state.textContent = '最新状況を取得しています…';
+      try {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\\/$/, '') + '/api/admin/direct-routing-status', {
+          headers: { Authorization: 'Bearer ' + token },
+          cache: 'no-store'
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.status === 401) {
+          state.textContent = '管理者セッションの有効期限が切れています。再ログインしてください。';
+          return;
+        }
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || '振り分け状況を取得できませんでした。');
+        }
+        setText('admin-routing-recipient-count', result.recipientCount);
+        setText('admin-routing-push-count', result.pushEligibleUserCount);
+        setText('admin-routing-line-count', result.lineFallbackUserCount);
+        setText('admin-routing-unfollowed-count', result.unfollowedUserCount);
+        setText('admin-routing-login-count', result.lineLoginUserCount + '人（履歴 ' + result.historyUserCount + '人）');
+        setText('admin-routing-friend-count', result.friendRecordCount);
+        setText('admin-routing-subscription-count', result.pushSubscribedUserCount);
+        setText('admin-routing-enabled', result.directRoutingEnabled ? '有効' : '無効');
+        state.textContent = result.directRoutingEnabled
+          ? '自動振り分け：有効（登録情報に基づく判定）'
+          : '自動振り分け：無効または準備未完了';
+        const warning = document.getElementById('admin-routing-coverage-warning');
+        if (warning) {
+          warning.textContent = result.legacyOaFollowerCoverageVerifiable === false
+            ? '注意：未認証のLINE公式アカウントでは既存友だち全員のIDを照合できません。ここに表示される人数は把握済みの対象のみで、未把握の友だちが残っている可能性があります。'
+            : '既存LINE友だちの対象範囲を確認できています。';
+        }
+        setText('admin-routing-updated-at', '最終確認：' + new Date().toLocaleString('ja-JP'));
+      } catch (error) {
+        state.textContent = error.message || '振り分け状況の取得に失敗しました。';
+        console.warn('[Nurse＋] 通知振り分け状況の取得に失敗:', error);
+      }
+    }
+
     function openAdminModal() {
       const modal = document.getElementById('modal-admin');
       if (!modal) {
@@ -1962,7 +2012,7 @@
       try { renderAdminDragList(); }
       catch (err) { console.error('管理者メニューの初期表示に失敗しました:', err); }
       renderAdminOperationLog();
-      loadLineSendMode();
+      loadLineSendMode();\n      refreshNotificationRoutingStatus();
       loadSupportMessages();
       if (typeof refreshAdminPresence === 'function') refreshAdminPresence();
       if (typeof loadPastExamAdminList === 'function') loadPastExamAdminList();
