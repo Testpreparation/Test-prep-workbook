@@ -3,9 +3,14 @@
 
   const API = 'https://nurse-line-system.onrender.com';
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const userAgent = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/i.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(userAgent);
+  const canUsePushContext = !isIOS || isStandalone;
   const isSupported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
   const getSession = () => localStorage.getItem('nurse_line_user_session') || '';
+  const getDevicePlatform = () => isIOS ? 'ios' : isAndroid ? 'android' : 'other';
   const getDeviceName = () => {
     const ua = navigator.userAgent || '';
     if (/iPhone/i.test(ua)) return 'iPhone';
@@ -63,8 +68,8 @@
       status.textContent = '先にLINEログインを完了してください。';
       return;
     }
-    if (!isStandalone) {
-      status.textContent = 'ホーム画面に追加したNurse＋から設定してください。';
+    if (isIOS && !isStandalone) {
+      status.textContent = 'iPhoneではNurse＋をホーム画面に追加し、追加したアプリから設定してください。';
       return;
     }
     if (!isSupported) {
@@ -106,7 +111,9 @@
         },
         body: JSON.stringify({
           subscription: subscription.toJSON(),
-          deviceName: getDeviceName()
+          deviceName: getDeviceName(),
+          platform: getDevicePlatform(),
+          homeScreenInstalled: isStandalone
         })
       });
       const saveData = await saveResponse.json().catch(() => ({}));
@@ -128,7 +135,7 @@
   // 許可ダイアログはここでは表示しない。ユーザーが明示的に許可した端末だけを登録する。
   let automaticSyncInProgress = false;
   async function syncPushAfterLogin() {
-    if (automaticSyncInProgress || !isStandalone || !isSupported) return;
+    if (automaticSyncInProgress || !canUsePushContext || !isSupported) return;
     if (!getSession() || Notification.permission !== 'granted') return;
     automaticSyncInProgress = true;
     const silentButton = { disabled: false, textContent: '' };
@@ -167,29 +174,31 @@
     heading.textContent = '端末のプッシュ通知';
     const description = document.createElement('p');
     description.className = 'mt-2 text-xs leading-6 text-slate-500';
-    description.textContent = isStandalone
-      ? 'この端末で通知を許可すると、Nurse＋のお知らせを端末の通知として受け取れます。'
-      : 'プッシュ通知を利用するには、Nurse＋をホーム画面に追加して、追加したアプリから設定してください。';
+    description.textContent = isIOS
+      ? (isStandalone ? 'ホーム画面に追加したNurse＋で通知を許可すると、端末の通知として受け取れます。' : 'iPhoneではNurse＋をホーム画面に追加してから、追加したアプリで通知を設定してください。')
+      : isAndroid
+        ? 'Androidではホーム画面への追加は不要です。対応ブラウザで通知を許可すると、この端末で受け取れます。'
+        : 'この端末で通知を許可すると、Nurse＋のお知らせを端末の通知として受け取れます。';
     const status = document.createElement('p');
     status.className = 'mt-2 text-xs leading-5 text-slate-600';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'mt-3 w-full rounded-lg bg-violet-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60';
     button.textContent = 'プッシュ通知を有効にする';
-    button.disabled = !isStandalone || !isSupported;
+    button.disabled = !canUsePushContext || !isSupported;
     const disableButton = document.createElement('button');
     disableButton.type = 'button';
     disableButton.className = 'mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 disabled:opacity-60';
     disableButton.textContent = 'この端末の通知を解除する';
     disableButton.hidden = true;
     disableButton.addEventListener('click', () => disablePush(disableButton, status));
-    if (isStandalone && isSupported) {
+    if (canUsePushContext && isSupported) {
       navigator.serviceWorker.ready.then(registration => registration.pushManager.getSubscription()).then(subscription => {
         if (subscription) disableButton.hidden = false;
       }).catch(() => {});
     }
     if (!getSession()) status.textContent = 'LINEログインが必要です。';
-    else if (!isStandalone) status.textContent = 'ホーム画面に追加したアプリから設定できます。';
+    else if (!canUsePushContext) status.textContent = 'iPhoneではホーム画面に追加したアプリから設定できます。';
     else if (!isSupported) status.textContent = 'この端末・ブラウザはプッシュ通知に対応していません。';
     else if (Notification.permission === 'denied') status.textContent = '通知がブロックされています。端末またはブラウザの設定から許可してください。';
     else if (Notification.permission === 'granted') status.textContent = '通知の許可は有効です。下のボタンからこの端末を登録できます。';
@@ -199,7 +208,7 @@
   }
 
   function showFirstOpenPrompt() {
-    if (!isStandalone || !isSupported) return;
+    if (!canUsePushContext || !isSupported) return;
     if (Notification.permission !== 'default') return;
     if (localStorage.getItem('nurse_plus_push_onboarding_dismissed') === '1') return;
     if (document.getElementById('np-push-first-open-prompt')) return;
