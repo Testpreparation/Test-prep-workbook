@@ -1631,10 +1631,11 @@
             <span class="text-[11px] font-semibold text-slate-200">LINE送信モード</span>
             <span id="line-send-mode-status" class="text-[10px] text-emerald-300">テスト送信（初期設定）</span>
           </div>
-          <p class="text-[10px] text-slate-400 leading-relaxed">テスト送信は管理者本人だけに届きます。全員送信に切り替えた場合のみ、友だち全員へ配信されます。</p>
-          <div class="grid grid-cols-2 gap-2">
+          <p class="text-[10px] text-slate-400 leading-relaxed">テスト送信は管理者本人のみ。全員送信は通知設定完了者。重要モードは通知設定未完了者を含む全対象者へ配信します。</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button type="button" id="line-send-mode-test-btn" onclick="setLineSendMode('test')" class="py-2 rounded-lg bg-emerald-900/60 hover:bg-emerald-800/80 border border-emerald-700/60 text-emerald-200 text-xs font-medium transition">テスト送信</button>
             <button type="button" id="line-send-mode-all-btn" onclick="setLineSendMode('all')" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition">全員送信</button>
+            <button type="button" id="line-send-mode-important-btn" onclick="setLineSendMode('important')" class="py-2 rounded-lg bg-amber-900/60 hover:bg-amber-800/80 border border-amber-700/60 text-amber-200 text-xs font-medium transition">重要モード</button>
           </div>
         </div>
       </div>
