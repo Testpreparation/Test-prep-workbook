@@ -53,7 +53,6 @@
 
         // LINE認証結果はサーバーの短期保管庫から取得する。window.openerに依存しない。
         let lineHandoffTimer = null;
-        let lineAuthWindow = null;
         let activeHandoffId = null;
         const pollLineHandoff = async (handoffId) => {
           const startedAt = Date.now();
@@ -72,13 +71,6 @@
                   activeHandoffId = null;
                   localStorage.removeItem('nurse_line_pending_handoff');
                   saveLineLogin(data.lineName, data.lineUserId, data.lineSession, true);
-                  // 認証結果を受け取った元画面から、window.openで開いた認証画面を閉じる。
-                  try {
-                    if (lineAuthWindow && !lineAuthWindow.closed) lineAuthWindow.close();
-                  } catch (closeError) {
-                    console.warn('LINE認証画面を自動で閉じられませんでした:', closeError);
-                  }
-                  lineAuthWindow = null;
                   return;
                 }
               } else if (response.status !== 404) {
@@ -105,43 +97,16 @@
           if (pending && /^[a-f0-9]{32}$/.test(pending)) pollLineHandoff(pending);
         };
         const startLineLogin = () => {
-          // AndroidのLINE内ブラウザでは同一画面でLINE認証を開始し、
-          // LINEアプリの認証画面へ遷移して元のNurse＋へ戻れるようにする。
-          if (/Android/i.test(navigator.userAgent || '')) {
-            localStorage.removeItem('nurse_line_pending_handoff');
-            if (lineHandoffTimer) {
-              clearInterval(lineHandoffTimer);
-              lineHandoffTimer = null;
-            }
-            activeHandoffId = null;
-            window.location.assign('https://nurse-line-system.onrender.com/auth/line?mode=redirect');
-            return;
-          }
-          // PC等では従来どおりポップアップ認証を使用する。
           const handoffId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
             .map(value => value.toString(16).padStart(2, '0')).join('');
           localStorage.setItem('nurse_line_pending_handoff', handoffId);
           pollLineHandoff(handoffId);
           const authUrl = 'https://nurse-line-system.onrender.com/auth/line?mode=popup&handoff=' + handoffId;
-          lineAuthWindow = window.open(authUrl, '_blank');
-          if (!lineAuthWindow) {
-            localStorage.removeItem('nurse_line_pending_handoff');
-            activeHandoffId = null;
-            if (lineHandoffTimer) {
-              clearInterval(lineHandoffTimer);
-              lineHandoffTimer = null;
-            }
-            window.location.assign('https://nurse-line-system.onrender.com/auth/line?mode=redirect');
+          const authWindow = window.open(authUrl, '_blank');
+          if (!authWindow) {
+            window.alert('認証画面を開けませんでした。ポップアップ設定を確認して再度お試しください。');
           }
         };
-        // アプリ内アカウント連携リンクから直接呼び出せるよう公開する。
-        // 通知設定（mode=setup）には遷移させず、必ず従来のpopup認証を開始する。
-        window.nursePlusStartLineLogin = event => {
-          if (event && typeof event.preventDefault === 'function') event.preventDefault();
-          startLineLogin();
-          return false;
-        };
-
         window.addEventListener('pageshow', resumeLineHandoff);
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') resumeLineHandoff();
@@ -151,7 +116,7 @@
         // 設定画面のLINE連携リンクも、初回ログインと同じ認証フローを使用する。
         document.addEventListener('click', event => {
           const link = event.target && event.target.closest
-            ? event.target.closest('a[data-nurse-line-app-login="true"]')
+            ? event.target.closest('a[href^="https://nurse-line-system.onrender.com/auth/line"]')
             : null;
           if (!link) return;
           event.preventDefault();
