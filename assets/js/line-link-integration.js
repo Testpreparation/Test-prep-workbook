@@ -97,6 +97,18 @@
           if (pending && /^[a-f0-9]{32}$/.test(pending)) pollLineHandoff(pending);
         };
         const startLineLogin = () => {
+          // AndroidのLINE内ブラウザではポップアップを開かず、同じ画面からLINE OAuthへ進む。
+          // サーバーは /auth/line からLINE認証画面へHTTPリダイレクトし、認証後はNurse＋へ戻す。
+          if (/Android/i.test(navigator.userAgent || '')) {
+            localStorage.removeItem('nurse_line_pending_handoff');
+            if (lineHandoffTimer) {
+              clearInterval(lineHandoffTimer);
+              lineHandoffTimer = null;
+            }
+            activeHandoffId = null;
+            window.location.assign('https://nurse-line-system.onrender.com/auth/line?mode=redirect');
+            return;
+          }
           const handoffId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
             .map(value => value.toString(16).padStart(2, '0')).join('');
           localStorage.setItem('nurse_line_pending_handoff', handoffId);
