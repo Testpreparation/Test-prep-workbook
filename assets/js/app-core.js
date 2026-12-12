@@ -2003,6 +2003,9 @@
         setText('admin-routing-unfollowed-count', result.unfollowedUserCount);
         setText('admin-routing-login-count', result.lineLoginUserCount + '人（履歴 ' + result.historyUserCount + '人）');
         setText('admin-routing-friend-count', result.friendRecordCount);
+        setText('admin-routing-line-id-count', result.lineIdCapturedUserCount);
+        setText('admin-routing-setup-count', result.notificationSetupCompletedUserCount);
+        setText('admin-routing-setup-incomplete-count', result.notificationSetupIncompleteUserCount);
         setText('admin-routing-subscription-count', result.pushSubscribedUserCount);
         setText('admin-routing-enabled', result.directRoutingEnabled ? '有効' : '無効');
         state.textContent = result.directRoutingEnabled
