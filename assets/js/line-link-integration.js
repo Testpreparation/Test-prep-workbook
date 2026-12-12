@@ -131,7 +131,7 @@
         // 設定画面のLINE連携リンクも、初回ログインと同じ認証フローを使用する。
         document.addEventListener('click', event => {
           const link = event.target && event.target.closest
-            ? event.target.closest('a[href^="https://nurse-line-system.onrender.com/auth/line"]')
+            ? event.target.closest('a[data-nurse-line-app-login="true"]')
             : null;
           if (!link) return;
           event.preventDefault();
