@@ -54,6 +54,7 @@
         // LINE認証結果はサーバーの短期保管庫から取得する。window.openerに依存しない。
         let lineHandoffTimer = null;
         let activeHandoffId = null;
+        let lineAuthWindow = null;
         const pollLineHandoff = async (handoffId) => {
           const startedAt = Date.now();
           const poll = async () => {
@@ -70,6 +71,11 @@
                   lineHandoffTimer = null;
                   activeHandoffId = null;
                   localStorage.removeItem('nurse_line_pending_handoff');
+                  // 元のNurse＋画面で認証結果を受け取れたら、認証用に開いた画面を閉じる。
+                  if (lineAuthWindow && !lineAuthWindow.closed) {
+                    try { lineAuthWindow.close(); } catch (_) {}
+                  }
+                  lineAuthWindow = null;
                   const settingsModal = document.getElementById('np-settings-detail-modal');
                   const settingsTitle = document.getElementById('np-settings-detail-title');
                   const keepAccountSettingsOpen = Boolean(
@@ -129,9 +135,9 @@
           const authUrl = 'https://nurse-line-system.onrender.com/auth/line/login?mode=popup&handoff=' + handoffId;
 
           localStorage.setItem('nurse_line_pending_handoff', handoffId);
-          const authWindow = window.open(authUrl, '_blank', 'popup=yes,width=520,height=720');
+          lineAuthWindow = window.open(authUrl, '_blank', 'popup=yes,width=520,height=720');
 
-          if (!authWindow) {
+          if (!lineAuthWindow) {
             localStorage.removeItem('nurse_line_pending_handoff');
             window.alert('LINE認証画面を開けませんでした。ポップアップがブロックされていないか確認して、もう一度お試しください。');
             return;
