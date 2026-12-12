@@ -105,14 +105,7 @@
           if (pending && /^[a-f0-9]{32}$/.test(pending)) pollLineHandoff(pending);
         };
         const startLineLogin = () => {
-          // AndroidのWebView/アプリ内ブラウザでは window.open がブロックされたり、
-          // 認証後の別ウィンドウから元画面へ戻れないことがあるため同一画面でOAuthを完了する。
-          // redirectモードは認証後にフロントエンドURLフラグメントへ署名済みセッションを返す。
-          if (/Android/i.test(navigator.userAgent || '')) {
-            localStorage.removeItem('nurse_line_pending_handoff');
-            window.location.assign('https://nurse-line-system.onrender.com/auth/line');
-            return;
-          }
+          // アプリ内のLINE連携は通知設定（mode=setup）と分離し、従来のポップアップ認証を使用する。
           const handoffId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
             .map(value => value.toString(16).padStart(2, '0')).join('');
           localStorage.setItem('nurse_line_pending_handoff', handoffId);
@@ -120,8 +113,13 @@
           const authUrl = 'https://nurse-line-system.onrender.com/auth/line?mode=popup&handoff=' + handoffId;
           lineAuthWindow = window.open(authUrl, '_blank');
           if (!lineAuthWindow) {
-            // ポップアップが許可されない環境では、同一画面のOAuthへ切り替える。
-            window.location.assign('https://nurse-line-system.onrender.com/auth/line');
+            localStorage.removeItem('nurse_line_pending_handoff');
+            activeHandoffId = null;
+            if (lineHandoffTimer) {
+              clearInterval(lineHandoffTimer);
+              lineHandoffTimer = null;
+            }
+            window.alert('認証画面を開けませんでした。ポップアップ設定を確認して再度お試しください。');
           }
         };
         window.addEventListener('pageshow', resumeLineHandoff);
