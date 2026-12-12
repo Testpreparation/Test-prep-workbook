@@ -29,7 +29,6 @@
           window.dispatchEvent(new CustomEvent('nurse-line-login-success', {
             detail: { name: name || '', userId: userId || '' }
           }));
-          // 認証結果を元のNurse＋画面で受け取れたことを、画面上でも明示する。
           if (recordVisit) {
             const previousNotice = document.getElementById('nurse-line-login-success-notice');
             if (previousNotice) previousNotice.remove();
@@ -51,7 +50,7 @@
 
         if (lineName || lineUserId || lineSession) saveLineLogin(lineName, lineUserId, lineSession);
 
-        // LINE認証結果はサーバーの短期保管庫から取得する。window.openerに依存しない。
+        // Popup login returns its result through a short-lived server handoff, not window.opener.
         let lineHandoffTimer = null;
         let activeHandoffId = null;
         const pollLineHandoff = async (handoffId) => {
@@ -96,9 +95,32 @@
           const pending = localStorage.getItem('nurse_line_pending_handoff');
           if (pending && /^[a-f0-9]{32}$/.test(pending)) pollLineHandoff(pending);
         };
+        const isStandaloneApp = () =>
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          navigator.standalone === true;
         const startLineLogin = () => {
-          // 12月10日の元の連携方式に戻す。サーバーの標準LINE OAuth入口から
-          // LINE公式の認証画面へリダイレクトし、認証後にNurse＋へ戻す。
+          const isAndroid = /Android/i.test(navigator.userAgent || '');
+
+          // iPhone/iPadのホーム画面追加版はNurse＋を閉じず、別の認証画面で
+          // LINEログインを行い、サーバーのhandoff経由で元のアプリへ結果を返す。
+          // Androidアプリ/PWAと通常ブラウザは従来どおり同一画面でOAuthを完了する。
+          if (isStandaloneApp() && !isAndroid) {
+            const handoffId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+              .map(value => value.toString(16).padStart(2, '0')).join('');
+            const authUrl = 'https://nurse-line-system.onrender.com/auth/line?mode=popup&handoff=' + handoffId;
+            const authWindow = window.open(authUrl, '_blank');
+
+            if (!authWindow) {
+              localStorage.removeItem('nurse_line_pending_handoff');
+              window.location.assign('https://nurse-line-system.onrender.com/auth/line/login');
+              return;
+            }
+
+            localStorage.setItem('nurse_line_pending_handoff', handoffId);
+            pollLineHandoff(handoffId);
+            return;
+          }
+
           localStorage.removeItem('nurse_line_pending_handoff');
           if (lineHandoffTimer) {
             clearInterval(lineHandoffTimer);
@@ -114,7 +136,7 @@
         });
         resumeLineHandoff();
 
-        // 設定画面のLINE連携リンクも、初回ログインと同じ認証フローを使用する。
+        // Settings-page LINE linking uses the same login flow as first-time login.
         document.addEventListener('click', event => {
           const link = event.target && event.target.closest
             ? event.target.closest('a[href^="https://nurse-line-system.onrender.com/auth/line"]')
@@ -124,8 +146,6 @@
           startLineLogin();
         }, true);
         if (hasLineCallback) {
-          // 認証情報を含むLINEコールバック用パラメータだけをURLから除去し、
-          // その他のクエリ・フラグメント情報は維持する。
           const callbackKeys = new Set(['line_name', 'line_user_id', 'line_session']);
           const removeCallbackParams = raw => raw.split('&').filter(part => {
             const rawKey = part.split('=')[0].replace(/\+/g, ' ');
@@ -155,13 +175,8 @@
         if (savedName) {
           window.NURSE_LINE_USER_NAME = savedName;
           console.info('保存済みLINE表示名:', savedName);
-
-          // 訪問履歴の表示名は、次回の閲覧記録送信時にサーバーが
-          // 署名検証済みLINEセッションから取得して保存する。Firebaseへ直接アクセスしない。
         }
 
-        // 初回アクセス時、LINE未ログインならログイン案内を表示する。
-        // ログイン済みなら再表示しない。お知らせ機能には触れない。
         document.addEventListener('DOMContentLoaded', () => {
           if (localStorage.getItem('nurse_line_user_name') && localStorage.getItem('nurse_line_user_session') && localStorage.getItem('nurse_line_user_id')) return;
           if (document.getElementById('nurse-line-first-login-modal')) return;
