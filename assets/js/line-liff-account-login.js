@@ -74,6 +74,8 @@
       window.NURSE_LINE_USER_NAME = result.lineName || '';
       window.NURSE_LINE_SESSION = result.lineSession;
       localStorage.removeItem(PENDING_KEY);
+      const firstLoginModal = document.getElementById('nurse-line-first-login-modal');
+      if (firstLoginModal) firstLoginModal.remove();
       window.dispatchEvent(new CustomEvent('nurse-line-login-success', {
         detail: { name: result.lineName || '', userId: result.lineUserId }
       }));
