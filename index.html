@@ -123,6 +123,16 @@
   <script src="./科目/栄養学/2026秋学期/小テスト/nutrition_quiz_2026akigakki_round1.js" defer></script>
   <script src="./科目/栄養学/2026秋学期/小テスト/nutrition_quiz_2026akigakki_round2.js" defer></script>
   <script src="./科目/公衆衛生学/2026秋学期/演習問題/publichealth_exercise2026akigakki.js" defer></script>
+  <script src="./科目/公衆衛生学/2026秋学期/演習問題/publichealth_exercise_round1.js" defer></script>
+  <script src="./科目/公衆衛生学/2026秋学期/演習問題/publichealth_exercise_round2.js" defer></script>
+  <script src="./科目/公衆衛生学/2026秋学期/演習問題/publichealth_exercise_round3.js" defer></script>
+  <script src="./科目/公衆衛生学/2026秋学期/演習問題/publichealth_exercise_round4.js" defer></script>
+  <script src="./科目/公衆衛生学/2026秋学期/演習問題/publichealth_exercise_round5.js" defer></script>
+  <script src="./科目/公衆衛生学/2026秋学期/演習問題/publichealth_exercise_round6.js" defer></script>
+  <script src="./科目/公衆衛生学/2026秋学期/演習問題/publichealth_exercise_round7.js" defer></script>
+  <script src="./科目/公衆衛生学/2026秋学期/演習問題/publichealth_exercise_round8.js" defer></script>
+  <script src="./科目/公衆衛生学/2026秋学期/演習問題/publichealth_exercise_all.js" defer></script>
+  <script src="./科目/公衆衛生学/2026秋学期/演習問題/publichealth_exercise_written.js" defer></script>
   <script src="./科目/公衆衛生学/2026秋学期/人物問題/publichealth_person2026akigakki.js" defer></script>
   <script src="./科目/公衆衛生学/2026秋学期/自習問題/publichealth_selfstudy2026akigakki.js" defer></script>
   <script src="./科目/公衆衛生学/2026秋学期/模擬国家試験/publichealth_national2026akigakki.js" defer></script>
@@ -930,6 +940,40 @@
             </div>
             <span class="text-slate-500 group-hover:text-amber-400 transition text-sm">→</span>
           </button>
+        </div>
+      </div>
+
+      <div id="screen-publichealth-exercise-type" class="hidden space-y-4">
+        <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
+          <button onclick="showPublicHealthModeSelectionScreen()" class="text-xs text-amber-500 hover:underline">← モード選択へ戻る</button>
+          <span class="serif-title text-sm text-slate-300">公衆衛生学 演習問題</span>
+          <button onclick="showSubjectScreen()" class="text-xs text-amber-500 hover:underline">科目一覧</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="selectPublicHealthExerciseType('choice')" class="card-item p-5 rounded-xl text-center">
+            <div class="text-sm font-semibold text-slate-100">選択問題</div><div class="text-xs text-slate-400 mt-1">第1回〜第8回・全回</div>
+          </button>
+          <button onclick="selectPublicHealthExerciseType('written')" class="card-item p-5 rounded-xl text-center">
+            <div class="text-sm font-semibold text-slate-100">記述問題</div><div class="text-xs text-slate-400 mt-1">キーワード部分点判定</div>
+          </button>
+        </div>
+      </div>
+      <div id="screen-publichealth-round-select" class="hidden space-y-4">
+        <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
+          <button onclick="showPublicHealthExerciseTypeSelectionScreen()" class="text-xs text-amber-500 hover:underline">← 形式選択へ戻る</button>
+          <span class="serif-title text-sm text-slate-300">選択問題・回別選択</span>
+          <button onclick="showSubjectScreen()" class="text-xs text-amber-500 hover:underline">科目一覧</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="selectPublicHealthRound('1')" class="card-item p-4 rounded-xl text-center text-sm text-slate-100">第1回</button>
+          <button onclick="selectPublicHealthRound('2')" class="card-item p-4 rounded-xl text-center text-sm text-slate-100">第2回</button>
+          <button onclick="selectPublicHealthRound('3')" class="card-item p-4 rounded-xl text-center text-sm text-slate-100">第3回</button>
+          <button onclick="selectPublicHealthRound('4')" class="card-item p-4 rounded-xl text-center text-sm text-slate-100">第4回</button>
+          <button onclick="selectPublicHealthRound('5')" class="card-item p-4 rounded-xl text-center text-sm text-slate-100">第5回</button>
+          <button onclick="selectPublicHealthRound('6')" class="card-item p-4 rounded-xl text-center text-sm text-slate-100">第6回</button>
+          <button onclick="selectPublicHealthRound('7')" class="card-item p-4 rounded-xl text-center text-sm text-slate-100">第7回</button>
+          <button onclick="selectPublicHealthRound('8')" class="card-item p-4 rounded-xl text-center text-sm text-slate-100">第8回</button>
+          <button onclick="selectPublicHealthRound('all')" class="card-item p-4 rounded-xl text-center text-sm font-semibold text-amber-300 col-span-2">全ての回（120問）</button>
         </div>
       </div>
 
