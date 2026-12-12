@@ -122,6 +122,14 @@
             window.alert('認証画面を開けませんでした。ポップアップ設定を確認して再度お試しください。');
           }
         };
+        // アプリ内アカウント連携リンクから直接呼び出せるよう公開する。
+        // 通知設定（mode=setup）には遷移させず、必ず従来のpopup認証を開始する。
+        window.nursePlusStartLineLogin = event => {
+          if (event && typeof event.preventDefault === 'function') event.preventDefault();
+          startLineLogin();
+          return false;
+        };
+
         window.addEventListener('pageshow', resumeLineHandoff);
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') resumeLineHandoff();
