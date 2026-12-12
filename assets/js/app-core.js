@@ -3441,6 +3441,15 @@
       if (modal) modal.classList.add('hidden');
     }
 
+    // LINE連携が完了したら、開いたままのアカウント設定だけを即時更新する。
+    window.addEventListener('nurse-line-login-success', () => {
+      const modal = document.getElementById('np-settings-detail-modal');
+      const title = document.getElementById('np-settings-detail-title');
+      if (modal && !modal.classList.contains('hidden') && title?.textContent === 'アカウント') {
+        openSettingsDetail('account');
+      }
+    });
+
     function toggleDrawerSettings(event) {
       if (event) event.preventDefault();
       openUserSettings();
