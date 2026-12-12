@@ -105,7 +105,19 @@
           if (pending && /^[a-f0-9]{32}$/.test(pending)) pollLineHandoff(pending);
         };
         const startLineLogin = () => {
-          // アプリ内のLINE連携は通知設定（mode=setup）と分離し、従来のポップアップ認証を使用する。
+          // AndroidのLINE内ブラウザでは同一画面でLINE認証を開始し、
+          // LINEアプリの認証画面へ遷移して元のNurse＋へ戻れるようにする。
+          if (/Android/i.test(navigator.userAgent || '')) {
+            localStorage.removeItem('nurse_line_pending_handoff');
+            if (lineHandoffTimer) {
+              clearInterval(lineHandoffTimer);
+              lineHandoffTimer = null;
+            }
+            activeHandoffId = null;
+            window.location.assign('https://nurse-line-system.onrender.com/auth/line?mode=redirect');
+            return;
+          }
+          // PC等では従来どおりポップアップ認証を使用する。
           const handoffId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
             .map(value => value.toString(16).padStart(2, '0')).join('');
           localStorage.setItem('nurse_line_pending_handoff', handoffId);
@@ -119,7 +131,7 @@
               clearInterval(lineHandoffTimer);
               lineHandoffTimer = null;
             }
-            window.alert('認証画面を開けませんでした。ポップアップ設定を確認して再度お試しください。');
+            window.location.assign('https://nurse-line-system.onrender.com/auth/line?mode=redirect');
           }
         };
         // アプリ内アカウント連携リンクから直接呼び出せるよう公開する。
