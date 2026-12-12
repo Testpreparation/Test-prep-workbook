@@ -29,23 +29,6 @@
           window.dispatchEvent(new CustomEvent('nurse-line-login-success', {
             detail: { name: name || '', userId: userId || '' }
           }));
-          if (recordVisit) {
-            const previousNotice = document.getElementById('nurse-line-login-success-notice');
-            if (previousNotice) previousNotice.remove();
-            const notice = document.createElement('div');
-            notice.id = 'nurse-line-login-success-notice';
-            notice.setAttribute('role', 'status');
-            notice.setAttribute('aria-live', 'polite');
-            notice.textContent = 'ログインが完了しました。';
-            notice.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100000;max-width:calc(100vw - 32px);padding:14px 20px;border-radius:14px;background:#166534;color:#fff;font-size:14px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.24);';
-            document.body.appendChild(notice);
-            window.setTimeout(() => {
-              notice.style.transition = 'opacity .25s ease, transform .25s ease';
-              notice.style.opacity = '0';
-              notice.style.transform = 'translate(-50%, 8px)';
-              window.setTimeout(() => notice.remove(), 300);
-            }, 3000);
-          }
         };
 
         if (lineName || lineUserId || lineSession) saveLineLogin(lineName, lineUserId, lineSession);
