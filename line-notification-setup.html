@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8f5fc">
+  <title>Nurse＋｜通知設定</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:linear-gradient(145deg,#fffdfd,#f4effa 58%,#edf7f2);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP",sans-serif;color:#5f526e;text-align:center}
+    .card{width:min(100%,420px);padding:34px 24px;border:1px solid rgba(190,174,211,.35);border-radius:26px;background:rgba(255,255,255,.86);box-shadow:0 16px 48px rgba(93,73,119,.10)}
+    .check{width:66px;height:66px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:#e7f4ec;color:#37845b;font-size:34px}
+    .brand{font-size:13px;letter-spacing:.16em;color:#9888a8}
+    .title{margin:16px 0 10px;font-size:22px;font-weight:700}
+    .desc{margin:0;color:#81778b;font-size:14px;line-height:1.9}
+    .status{margin:24px 0 0;padding:13px;border-radius:14px;background:#f5f1f9;font-size:13px}
+    .status strong{color:#37845b}
+    .spinner{display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px;border:2px solid #d9cce8;border-top-color:#8b72aa;border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+  </style>
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <div class="check" aria-hidden="true"><span class="spinner"></span></div>
+    <div class="brand">Nurse＋</div>
+    <h1 class="title">登録中...</h1>
+    <p class="desc">通知設定の登録を準備しています。<br>この画面のままお待ちください。</p>
+    <div class="status"><strong>登録中...</strong></div>
+  </main>
+  <script>
+    (() => {
+      const healthUrl = 'https://nurse-line-system.onrender.com/healthz';
+      const authUrl = 'https://nurse-line-system.onrender.com/auth/line?mode=setup';
+      let redirected = false;
+      const check = async () => {
+        if (redirected) return;
+        try {
+          const response = await fetch(healthUrl, { method: 'GET', mode: 'cors', cache: 'no-store' });
+          if (response.ok) {
+            const data = await response.json();
+            if (data && data.ok === true) {
+              redirected = true;
+              window.location.replace(authUrl);
+              return;
+            }
+          }
+        } catch (_) {}
+        window.setTimeout(check, 1800);
+      };
+      check();
+    })();
+  </script>
+</body>
+</html>
