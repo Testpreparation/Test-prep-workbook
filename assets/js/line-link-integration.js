@@ -29,11 +29,29 @@
           window.dispatchEvent(new CustomEvent('nurse-line-login-success', {
             detail: { name: name || '', userId: userId || '' }
           }));
+          // 認証結果を元のNurse＋画面で受け取れたことを、画面上でも明示する。
+          if (recordVisit) {
+            const previousNotice = document.getElementById('nurse-line-login-success-notice');
+            if (previousNotice) previousNotice.remove();
+            const notice = document.createElement('div');
+            notice.id = 'nurse-line-login-success-notice';
+            notice.setAttribute('role', 'status');
+            notice.setAttribute('aria-live', 'polite');
+            notice.textContent = 'ログインが完了しました。';
+            notice.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:100000;max-width:calc(100vw - 32px);padding:14px 20px;border-radius:14px;background:#166534;color:#fff;font-size:14px;font-weight:700;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.24);';
+            document.body.appendChild(notice);
+            window.setTimeout(() => {
+              notice.style.transition = 'opacity .25s ease, transform .25s ease';
+              notice.style.opacity = '0';
+              notice.style.transform = 'translate(-50%, 8px)';
+              window.setTimeout(() => notice.remove(), 300);
+            }, 3000);
+          }
         };
 
         if (lineName || lineUserId || lineSession) saveLineLogin(lineName, lineUserId, lineSession);
 
-        // Popup login returns its result through a short-lived server handoff, not window.opener.
+        // LINE認証結果はサーバーの短期保管庫から取得する。window.openerに依存しない。
         let lineHandoffTimer = null;
         let activeHandoffId = null;
         const pollLineHandoff = async (handoffId) => {
@@ -78,48 +96,24 @@
           const pending = localStorage.getItem('nurse_line_pending_handoff');
           if (pending && /^[a-f0-9]{32}$/.test(pending)) pollLineHandoff(pending);
         };
-        const isStandaloneApp = () =>
-          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-          navigator.standalone === true;
         const startLineLogin = () => {
-          const isAndroid = /Android/i.test(navigator.userAgent || '');
-
-          // iPhone/iPadのホーム画面追加版はNurse＋を閉じず、別の認証画面で
-          // LINEログインを行い、サーバーのhandoff経由で元のアプリへ結果を返す。
-          // Androidアプリ/PWAと通常ブラウザは従来どおり同一画面でOAuthを完了する。
-          if (isStandaloneApp() && !isAndroid) {
-            const handoffId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
-              .map(value => value.toString(16).padStart(2, '0')).join('');
-            const authUrl = 'https://nurse-line-system.onrender.com/auth/line?mode=popup&handoff=' + handoffId;
-            const authWindow = window.open(authUrl, '_blank');
-
-            if (!authWindow) {
-              localStorage.removeItem('nurse_line_pending_handoff');
-              window.location.assign('https://nurse-line-system.onrender.com/auth/line/login');
-              return;
-            }
-
-            localStorage.setItem('nurse_line_pending_handoff', handoffId);
-            pollLineHandoff(handoffId);
-            return;
+          const handoffId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+            .map(value => value.toString(16).padStart(2, '0')).join('');
+          localStorage.setItem('nurse_line_pending_handoff', handoffId);
+          pollLineHandoff(handoffId);
+          const authUrl = 'https://nurse-line-system.onrender.com/auth/line?mode=popup&handoff=' + handoffId;
+          const authWindow = window.open(authUrl, '_blank');
+          if (!authWindow) {
+            window.alert('認証画面を開けませんでした。ポップアップ設定を確認して再度お試しください。');
           }
-
-          localStorage.removeItem('nurse_line_pending_handoff');
-          if (lineHandoffTimer) {
-            clearInterval(lineHandoffTimer);
-            lineHandoffTimer = null;
-          }
-          activeHandoffId = null;
-          window.location.assign('https://nurse-line-system.onrender.com/auth/line/login');
         };
-
         window.addEventListener('pageshow', resumeLineHandoff);
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') resumeLineHandoff();
         });
         resumeLineHandoff();
 
-        // Settings-page LINE linking uses the same login flow as first-time login.
+        // 設定画面のLINE連携リンクも、初回ログインと同じ認証フローを使用する。
         document.addEventListener('click', event => {
           const link = event.target && event.target.closest
             ? event.target.closest('a[href^="https://nurse-line-system.onrender.com/auth/line"]')
@@ -129,6 +123,8 @@
           startLineLogin();
         }, true);
         if (hasLineCallback) {
+          // 認証情報を含むLINEコールバック用パラメータだけをURLから除去し、
+          // その他のクエリ・フラグメント情報は維持する。
           const callbackKeys = new Set(['line_name', 'line_user_id', 'line_session']);
           const removeCallbackParams = raw => raw.split('&').filter(part => {
             const rawKey = part.split('=')[0].replace(/\+/g, ' ');
@@ -158,8 +154,13 @@
         if (savedName) {
           window.NURSE_LINE_USER_NAME = savedName;
           console.info('保存済みLINE表示名:', savedName);
+
+          // 訪問履歴の表示名は、次回の閲覧記録送信時にサーバーが
+          // 署名検証済みLINEセッションから取得して保存する。Firebaseへ直接アクセスしない。
         }
 
+        // 初回アクセス時、LINE未ログインならログイン案内を表示する。
+        // ログイン済みなら再表示しない。お知らせ機能には触れない。
         document.addEventListener('DOMContentLoaded', () => {
           if (localStorage.getItem('nurse_line_user_name') && localStorage.getItem('nurse_line_user_session') && localStorage.getItem('nurse_line_user_id')) return;
           if (document.getElementById('nurse-line-first-login-modal')) return;
