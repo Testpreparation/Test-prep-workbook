@@ -71,6 +71,8 @@
                   activeHandoffId = null;
                   localStorage.removeItem('nurse_line_pending_handoff');
                   saveLineLogin(data.lineName, data.lineUserId, data.lineSession, true);
+                  // 認証情報を保存してからNurse＋のホーム画面へ戻す。
+                  window.location.replace(new URL('./', window.location.href).toString());
                   return;
                 }
               } else if (response.status !== 404) {
