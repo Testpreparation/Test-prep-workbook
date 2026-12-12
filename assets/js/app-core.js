@@ -1167,6 +1167,8 @@
     let currentAnatomyMode = 'basic';
     let currentAnatomyFormat = 'choice';
     let currentPublicHealthMode = 'exercise';
+    let currentPublicHealthExerciseType = 'choice';
+    let currentPublicHealthRound = 'all';
     let currentConstitutionMode = 'past';
     let currentPHNMode = 'basic';
     let currentNursingMode = 'rounds';
@@ -4849,9 +4851,43 @@
       npRefreshQuizStars();
     }
 
+    function showPublicHealthExerciseTypeSelectionScreen() {
+      hideAllScreens();
+      document.getElementById('screen-publichealth-exercise-type')?.classList.remove('hidden');
+      updateStudyBreadcrumb();
+    }
+
+    function showPublicHealthRoundSelectionScreen() {
+      hideAllScreens();
+      document.getElementById('screen-publichealth-round-select')?.classList.remove('hidden');
+      updateStudyBreadcrumb();
+    }
+
+    function selectPublicHealthExerciseType(type) {
+      currentPublicHealthExerciseType = type;
+      if (type === 'written') {
+        currentPublicHealthRound = 'written';
+        showStartScreen();
+      } else {
+        showPublicHealthRoundSelectionScreen();
+      }
+    }
+
+    function selectPublicHealthRound(round) {
+      currentPublicHealthRound = String(round);
+      currentPublicHealthExerciseType = 'choice';
+      showStartScreen();
+    }
+
     function selectPublicHealthMode(mode) {
       currentPublicHealthMode = mode;
-      showStartScreen();
+      if (mode === 'exercise') {
+        currentPublicHealthExerciseType = 'choice';
+        currentPublicHealthRound = 'all';
+        showPublicHealthExerciseTypeSelectionScreen();
+      } else {
+        showStartScreen();
+      }
     }
 
     const publicHealthPeopleEntries = [
@@ -5133,9 +5169,13 @@
         countContainer.classList.add('hidden');
 
       } else if (currentSubject.id === 'public_health' || currentSubject.hasPublicHealthModes) {
-        backBtn.onclick = () => showPublicHealthModeSelectionScreen();
+        backBtn.onclick = () => currentPublicHealthMode === 'exercise'
+          ? (currentPublicHealthExerciseType === 'written' ? showPublicHealthExerciseTypeSelectionScreen() : showPublicHealthRoundSelectionScreen())
+          : showPublicHealthModeSelectionScreen();
         if (peopleListButton) peopleListButton.classList.toggle('hidden', currentPublicHealthMode !== 'person');
-        const modeTitle = currentPublicHealthMode === 'exercise' ? '演習問題' : (currentPublicHealthMode === 'selfstudy' ? '自習問題' : (currentPublicHealthMode === 'person' ? '人物問題' : '模擬国家試験'));
+        const modeTitle = currentPublicHealthMode === 'exercise'
+          ? (currentPublicHealthExerciseType === 'written' ? '記述問題' : (currentPublicHealthRound === 'all' ? '選択問題・全ての回' : `選択問題・第${currentPublicHealthRound}回`))
+          : (currentPublicHealthMode === 'selfstudy' ? '自習問題' : (currentPublicHealthMode === 'person' ? '人物問題' : '模擬国家試験'));
         titleEl.textContent = `${currentSubject.name} - ${modeTitle}`;
         headingEl.textContent = `${currentSubject.name}（${modeTitle}）`;
         descEl.textContent = `公衆衛生学の${modeTitle}が出題されます。`;
@@ -5720,7 +5760,11 @@
           ? `anatomy_${currentAnatomyMode}_2026_autumn${currentAnatomyFormat === 'written' ? '_written' : ''}`
           : (currentAnatomyMode === 'practice' || currentAnatomyMode === 'applied' ? 'anatomy_applied' : 'anatomy');
       } else if (currentSubject.id === 'public_health') {
-        targetDbKey = `public_health_${currentPublicHealthMode}`;
+        targetDbKey = currentPublicHealthMode === 'exercise'
+          ? (currentPublicHealthExerciseType === 'written'
+              ? 'public_health_exercise_written'
+              : `public_health_exercise_${currentPublicHealthRound === 'all' ? 'all' : 'round' + currentPublicHealthRound}`)
+          : `public_health_${currentPublicHealthMode}`;
       } else if (currentSubject.id === 'public_health_nursing') {
         targetDbKey = `public_health_nursing_${currentPHNMode}`;
       } else if (currentSubject.id === 'biochemistry' && currentBiochemistryFormat === 'keyboard') {
@@ -6212,60 +6256,38 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
       const fbBox = document.getElementById('quiz-feedback-box');
       const fbTitle = document.getElementById('quiz-feedback-title');
       const fbDesc = document.getElementById('quiz-feedback-desc');
-
       if (kbInput) kbInput.disabled = true;
 
-      const normalizeStr = (str) => {
-        if (!str || typeof str !== 'string') return '';
-        return str.replace(/[Ａ-Ｚａ-ｚ０-９]/g, (s) => String.fromCharCode(s.charCodeAt(0) - 0xfee0))
-                  .replace(/◯|〇|O|o/g, '〇')
-                  .toLowerCase()
-                  .replace(/\s+/g, '');
-      };
-
+      const normalizeStr = value => String(value || '').normalize('NFKC').toLowerCase()
+        .replace(/[\\s\\u3000]/g, '').replace(/[。．、，,;；:：]/g, '');
       const normUser = normalizeStr(userText);
-      let isCorrect = false;
-
-      if (!isTimeout && normUser !== '') {
-        let targets = [];
-        if (q.keyword && String(q.keyword).trim()) {
-          targets.push(String(q.keyword));
-        }
-        if (q.options && q.options.length > 0) {
-          q.answers.forEach(idx => {
-            if (q.options[idx]) targets.push(String(q.options[idx]));
-          });
-        }
-        if (q.correct && typeof q.correct === 'string') {
-          targets.push(q.correct);
-        }
-        if (q.answer && typeof q.answer === 'string') {
-          targets.push(q.answer);
-        }
-
-        for (let target of targets) {
-          const normTarget = normalizeStr(target);
-          if (normTarget && normUser === normTarget) {
-            isCorrect = true;
-            break;
-          }
-        }
+      const rawKeywords = Array.isArray(q.keyword) ? q.keyword : (q.keyword ? [q.keyword] : []);
+      const keywords = rawKeywords.map(normalizeStr).filter(word => word.length >= 2);
+      let matched = [];
+      if (!isTimeout && normUser) {
+        matched = keywords.filter(word => normUser.includes(word) || word.includes(normUser));
       }
+      const ratio = keywords.length ? matched.length / keywords.length : 0;
+      const partialScore = (!isTimeout && normUser && keywords.length) ? ratio : 0;
+      const isCorrect = partialScore >= 0.5 || (!keywords.length && !isTimeout && normUser && normalizeStr(q.answer) === normUser);
 
-      if(npAudio.sfx&&!npAudio.muted)npAnswerSound(isCorrect);
+      if (npAudio.sfx && !npAudio.muted) npAnswerSound(isCorrect);
       saveWeakQuestionResult(q, isCorrect);
-
+      score += partialScore;
       if (isCorrect) {
-        score++;
         fbBox.className = "p-4 rounded-xl border border-emerald-500/40 bg-emerald-950/30 text-emerald-200 text-xs leading-relaxed space-y-2 block";
         fbTitle.textContent = "✓ 正解！";
+      } else if (partialScore > 0) {
+        fbBox.className = "p-4 rounded-xl border border-amber-500/40 bg-amber-950/30 text-amber-200 text-xs leading-relaxed space-y-2 block";
+        fbTitle.textContent = `△ 部分点：${Math.round(partialScore * 100)}％`;
       } else {
         fbBox.className = "p-4 rounded-xl border border-rose-500/40 bg-rose-950/30 text-rose-200 text-xs leading-relaxed space-y-2 block";
         fbTitle.textContent = isTimeout ? "⌛ 時間切れ..." : "✕ 不正解...";
       }
-
-      fbDesc.textContent = q.exp || "解説はありません。";
-      document.getElementById('quiz-score-live').textContent = `正解: ${score}`;
+      const modelAnswer = q.answer ? `<div class="mt-2">模範解答：${q.answer}</div>` : '';
+      const matchedText = keywords.length ? `<div class="mt-1">キーワード一致：${matched.length}/${keywords.length}</div>` : '';
+      fbDesc.innerHTML = `${matchedText}<div class="mt-1">${q.exp || "解説はありません。"}</div>${modelAnswer}`;
+      document.getElementById('quiz-score-live').textContent = `得点: ${score.toFixed(1)}`;
       document.getElementById('quiz-next-btn').textContent = (currentQIndex + 1 >= activeQuestions.length) ? "結果を見る →" : "次へ進む →";
     }
 
