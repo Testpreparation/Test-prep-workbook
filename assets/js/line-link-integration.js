@@ -97,15 +97,17 @@
           if (pending && /^[a-f0-9]{32}$/.test(pending)) pollLineHandoff(pending);
         };
         const startLineLogin = () => {
-          // 全端末でLINE公式OAuth認証へ同じ画面から遷移する。
+          // 12月10日の元の連携方式に戻す。サーバーの標準LINE OAuth入口から
+          // LINE公式の認証画面へリダイレクトし、認証後にNurse＋へ戻す。
           localStorage.removeItem('nurse_line_pending_handoff');
           if (lineHandoffTimer) {
             clearInterval(lineHandoffTimer);
             lineHandoffTimer = null;
           }
           activeHandoffId = null;
-          window.location.assign('https://nurse-line-system.onrender.com/auth/line?mode=redirect');
+          window.location.assign('https://nurse-line-system.onrender.com/auth/line');
         };
+
         window.addEventListener('pageshow', resumeLineHandoff);
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') resumeLineHandoff();
