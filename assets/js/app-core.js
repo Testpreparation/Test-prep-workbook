@@ -4342,6 +4342,8 @@
       });
       document.getElementById('screen-anatomy-mode-select').classList.add('hidden');
       document.getElementById('screen-publichealth-mode-select').classList.add('hidden');
+      document.getElementById('screen-publichealth-exercise-type')?.classList.add('hidden');
+      document.getElementById('screen-publichealth-round-select')?.classList.add('hidden');
       document.getElementById('screen-phn-mode-select').classList.add('hidden');
       document.getElementById('screen-pathology-mode-select').classList.add('hidden');
       document.getElementById('screen-pathology-round-select').classList.add('hidden');
