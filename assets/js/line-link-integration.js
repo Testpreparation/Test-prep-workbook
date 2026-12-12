@@ -105,7 +105,7 @@
             lineHandoffTimer = null;
           }
           activeHandoffId = null;
-          window.location.assign('https://nurse-line-system.onrender.com/auth/line');
+          window.location.assign('https://nurse-line-system.onrender.com/auth/line/login');
         };
 
         window.addEventListener('pageshow', resumeLineHandoff);
