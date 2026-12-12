@@ -97,16 +97,15 @@
           if (pending && /^[a-f0-9]{32}$/.test(pending)) pollLineHandoff(pending);
         };
         const startLineLogin = () => {
-          const handoffId = Array.from(crypto.getRandomValues(new Uint8Array(16)))
-            .map(value => value.toString(16).padStart(2, '0')).join('');
-          localStorage.setItem('nurse_line_pending_handoff', handoffId);
-          pollLineHandoff(handoffId);
-          const authUrl = 'https://nurse-line-system.onrender.com/auth/line?mode=popup&handoff=' + handoffId;
-          const authWindow = window.open(authUrl, '_blank');
-          if (!authWindow) {
-            window.alert('認証画面を開けませんでした。ポップアップ設定を確認して再度お試しください。');
+          localStorage.removeItem('nurse_line_pending_handoff');
+          if (lineHandoffTimer) {
+            clearInterval(lineHandoffTimer);
+            lineHandoffTimer = null;
           }
+          activeHandoffId = null;
+          window.location.assign('https://nurse-line-system.onrender.com/auth/line/login');
         };
+
         window.addEventListener('pageshow', resumeLineHandoff);
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') resumeLineHandoff();
