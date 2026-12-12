@@ -97,15 +97,36 @@
           if (pending && /^[a-f0-9]{32}$/.test(pending)) pollLineHandoff(pending);
         };
         const startLineLogin = () => {
-          // PWA内で認証を完結させるため、別ウィンドウを作らず同じ画面でLINE認証へ進む。
-          // 認証後はサーバーから元のNurse＋URLへ戻り、既存のコールバック処理でログイン情報を保存する。
+          // 既存PWAを維持するため、認証は別ウィンドウで開き、結果は短期ハンドオフで受け取る。
+          // window.openはユーザー操作の同期処理内で呼び、ポップアップブロックを避ける。
           if (lineHandoffTimer) {
             clearInterval(lineHandoffTimer);
             lineHandoffTimer = null;
           }
           activeHandoffId = null;
           localStorage.removeItem('nurse_line_pending_handoff');
-          window.location.assign('https://nurse-line-system.onrender.com/auth/line/login');
+
+          if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') {
+            window.alert('安全な認証画面を準備できませんでした。Nurse＋を再読み込みしてお試しください。');
+            return;
+          }
+
+          const randomBytes = new Uint8Array(16);
+          window.crypto.getRandomValues(randomBytes);
+          const handoffId = Array.from(randomBytes, byte => byte.toString(16).padStart(2, '0')).join('');
+          const authUrl = 'https://nurse-line-system.onrender.com/auth/line/login?mode=popup&handoff=' + handoffId;
+
+          localStorage.setItem('nurse_line_pending_handoff', handoffId);
+          const authWindow = window.open(authUrl, '_blank', 'popup=yes,width=520,height=720');
+
+          if (!authWindow) {
+            localStorage.removeItem('nurse_line_pending_handoff');
+            window.alert('LINE認証画面を開けませんでした。ポップアップがブロックされていないか確認して、もう一度お試しください。');
+            return;
+          }
+
+          // 元のPWA画面はそのまま残し、認証完了結果だけを受け取る。
+          pollLineHandoff(handoffId);
         };
 
         window.addEventListener('pageshow', resumeLineHandoff);
