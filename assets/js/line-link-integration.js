@@ -70,9 +70,19 @@
                   lineHandoffTimer = null;
                   activeHandoffId = null;
                   localStorage.removeItem('nurse_line_pending_handoff');
+                  const settingsModal = document.getElementById('np-settings-detail-modal');
+                  const settingsTitle = document.getElementById('np-settings-detail-title');
+                  const keepAccountSettingsOpen = Boolean(
+                    settingsModal &&
+                    !settingsModal.classList.contains('hidden') &&
+                    settingsTitle?.textContent === 'アカウント'
+                  );
                   saveLineLogin(data.lineName, data.lineUserId, data.lineSession, true);
-                  // 認証情報を保存してからNurse＋のホーム画面へ戻す。
-                  window.location.replace(new URL('./', window.location.href).toString());
+                  // アカウント設定を開いている場合はその場で表示を更新し、画面を維持する。
+                  // それ以外は従来どおりNurse＋のホーム画面へ戻す。
+                  if (!keepAccountSettingsOpen) {
+                    window.location.replace(new URL('./', window.location.href).toString());
+                  }
                   return;
                 }
               } else if (response.status !== 404) {
