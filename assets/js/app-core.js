@@ -1971,6 +1971,21 @@
       renderAdminOperationLog();
     }
 
+    let notificationRoutingRefreshTimer = null;
+
+    function startNotificationRoutingAutoRefresh() {
+      if (notificationRoutingRefreshTimer) clearInterval(notificationRoutingRefreshTimer);
+      notificationRoutingRefreshTimer = setInterval(() => {
+        const modal = document.getElementById('modal-admin');
+        if (!modal || modal.classList.contains('hidden')) {
+          clearInterval(notificationRoutingRefreshTimer);
+          notificationRoutingRefreshTimer = null;
+          return;
+        }
+        refreshNotificationRoutingStatus();
+      }, 5000);
+    }
+
     async function refreshNotificationRoutingStatus() {
       const state = document.getElementById('admin-routing-status-state');
       const token = sessionStorage.getItem('nurse_line_admin_session');
@@ -2036,6 +2051,7 @@
       renderAdminOperationLog();
       loadLineSendMode();
       refreshNotificationRoutingStatus();
+      startNotificationRoutingAutoRefresh();
       loadSupportMessages();
       if (typeof refreshAdminPresence === 'function') refreshAdminPresence();
       if (typeof loadPastExamAdminList === 'function') loadPastExamAdminList();
@@ -2045,6 +2061,10 @@
 
     function closeAdminModal() {
       document.getElementById('modal-admin').classList.add('hidden');
+      if (notificationRoutingRefreshTimer) {
+        clearInterval(notificationRoutingRefreshTimer);
+        notificationRoutingRefreshTimer = null;
+      }
     }
 
     let subjectsSaveQueue = Promise.resolve();
