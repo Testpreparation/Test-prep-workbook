@@ -306,7 +306,7 @@
 
     function getCurrentStudyRoundLabel() {
       const round = currentSubject?.id === 'pathology' ? currentPathologyRound : currentRound;
-      return round !== null && round !== undefined && /^\\d+$/.test(String(round))
+      return round !== null && round !== undefined && /^[0-9]+$/.test(String(round))
         ? '第' + String(round) + '回' : '';
     }
 
