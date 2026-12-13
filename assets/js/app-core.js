@@ -308,7 +308,7 @@
       const subjectId = currentSubject?.id;
       const round = subjectId === 'pathology'
         ? currentPathologyRound
-        : subjectId === 'public_health_nursing'
+        : subjectId === 'public_health'
           ? currentPublicHealthRound
           : subjectId === 'nutrition' && currentNutritionMode === 'quiz'
             ? currentNutritionRound
