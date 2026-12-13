@@ -305,7 +305,11 @@
     }
 
     function getCurrentStudyRoundLabel() {
-      const round = currentSubject?.id === 'pathology' ? currentPathologyRound : currentRound;
+      const round = currentSubject?.id === 'pathology'
+        ? currentPathologyRound
+        : currentSubject?.id === 'public_health_nursing'
+          ? currentPublicHealthRound
+          : currentRound;
       return round !== null && round !== undefined && /^[0-9]+$/.test(String(round))
         ? '第' + String(round) + '回' : '';
     }
