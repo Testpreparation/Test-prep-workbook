@@ -6421,7 +6421,8 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
             subjectId: currentSubject.id,
             subjectName: currentSubject.name,
             modeName: getCurrentStudyModeName(),
-            semester: currentSemester
+            semester: currentSemester,
+            roundName: getCurrentStudyRoundLabel()
           });
         }
         // 保存済みの下部メニューモードに応じたホームを表示する。
