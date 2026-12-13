@@ -166,17 +166,20 @@
           const subject = escapeVisitorHistoryText(v.subjectName || '科目');
           const mode = escapeVisitorHistoryText(v.modeName || 'モード不明');
           const semester = v.semester ? ' ・ ' + escapeVisitorHistoryText(v.semester === '2026_autumn' ? '秋学期' : v.semester === '2026_spring' ? '春学期' : v.semester) : '';
-          eventDetail = `<div class="text-[9px] text-violet-300 truncate">モード選択：${subject} ・ ${mode}${semester}</div>`;
+          const round = v.roundName ? ' ・ ' + escapeVisitorHistoryText(v.roundName) : '';
+          eventDetail = `<div class="text-[9px] text-violet-300 truncate">モード選択：${subject} ・ ${mode}${semester}${round}</div>`;
         } else if (v.eventType === 'quiz_abort') {
           const subject = escapeVisitorHistoryText(v.subjectName || '科目');
           const mode = v.modeName ? ' ・ ' + escapeVisitorHistoryText(v.modeName) : '';
-          eventDetail = `<div class="text-[9px] text-amber-300 truncate">演習中断：${subject}${mode}</div>`;
+          const round = v.roundName ? ' ・ ' + escapeVisitorHistoryText(v.roundName) : '';
+          eventDetail = `<div class="text-[9px] text-amber-300 truncate">演習中断：${subject}${mode}${round}</div>`;
         } else if (v.eventType === 'quiz_complete') {
           const subject = escapeVisitorHistoryText(v.subjectName || '科目');
           const mode = v.modeName ? ' ・ ' + escapeVisitorHistoryText(v.modeName) : '';
           const result = Number.isFinite(Number(v.score)) && Number.isFinite(Number(v.total))
             ? `（${Number(v.total)}問中${Number(v.score)}問正解）` : '';
-          eventDetail = `<div class="text-[9px] text-emerald-300 truncate">演習完了：${subject}${mode}${result}</div>`;
+          const round = v.roundName ? ' ・ ' + escapeVisitorHistoryText(v.roundName) : '';
+          eventDetail = `<div class="text-[9px] text-emerald-300 truncate">演習完了：${subject}${mode}${round}${result}</div>`;
         }
         return `<div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800">
           <div class="min-w-0"><div class="text-[11px] text-slate-200 truncate">${displayName}</div>${displayName !== deviceName ? `<div class="text-[9px] text-slate-500 truncate">${deviceName}</div>` : ''}${eventDetail}<div class="text-[9px] text-slate-600 font-mono truncate">${visitorId}</div></div>
@@ -301,6 +304,12 @@
       return modes[id] || '演習問題';
     }
 
+    function getCurrentStudyRoundLabel() {
+      const round = currentSubject?.id === 'pathology' ? currentPathologyRound : currentRound;
+      return round !== null && round !== undefined && /^\\d+$/.test(String(round))
+        ? '第' + String(round) + '回' : '';
+    }
+
     function recordPresenceEvent(eventType, details = {}) {
       const lineSession = localStorage.getItem('nurse_line_user_session') || '';
       const payload = {
@@ -310,6 +319,7 @@
         subjectName: String(details.subjectName || '').slice(0, 100),
         modeName: String(details.modeName || '').slice(0, 60),
         semester: String(details.semester || '').slice(0, 30),
+        roundName: String(details.roundName || '').slice(0, 30),
         score: Number.isFinite(Number(details.score)) ? Number(details.score) : null,
         total: Number.isFinite(Number(details.total)) ? Number(details.total) : null
       };
@@ -332,7 +342,8 @@
         subjectId: currentSubject.id,
         subjectName: currentSubject.name,
         modeName: getCurrentStudyModeName(),
-        semester: currentSemester
+        semester: currentSemester,
+        roundName: getCurrentStudyRoundLabel()
       });
     });
 
@@ -4341,7 +4352,8 @@
           subjectId: currentSubject.id,
           subjectName: currentSubject.name,
           modeName: getCurrentStudyModeName(),
-          semester: currentSemester
+          semester: currentSemester,
+          roundName: getCurrentStudyRoundLabel()
         });
       }
       document.getElementById('screen-past-exams')?.classList.add('hidden');
@@ -5558,7 +5570,8 @@
           subjectId: currentSubject.id,
           subjectName: currentSubject.name,
           modeName: getCurrentStudyModeName(),
-          semester: currentSemester
+          semester: currentSemester,
+          roundName: getCurrentStudyRoundLabel()
         });
       }
       const isAutumn = (currentSemester === '2026_autumn');
@@ -6471,6 +6484,7 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
           subjectName: currentSubject.name,
           modeName: getCurrentStudyModeName(),
           semester: currentSemester,
+          roundName: getCurrentStudyRoundLabel(),
           score,
           total
         });
