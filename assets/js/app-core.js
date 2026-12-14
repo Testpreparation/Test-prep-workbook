@@ -4323,6 +4323,8 @@
       } else {
         renderDashboard();
       }
+      // ホームへ戻った直後にFirebaseへ待機中の状態を送信する。
+      sendPresenceStudyProgress();
     }
     function showDataAnalysis(){
       hideAllScreens();
