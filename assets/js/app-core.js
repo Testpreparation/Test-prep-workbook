@@ -281,15 +281,17 @@
         const subjectName = escapeVisitorHistoryText(device.currentState?.subjectName || '');
         const modeName = escapeVisitorHistoryText(device.currentState?.modeName || '');
         const roundName = escapeVisitorHistoryText(device.currentState?.roundName || '');
+        const presenceStatus=device.currentState?.status||'idle';
         const answeredCount=Math.max(0,Number(device.currentState?.answeredCount)||0);
         const totalCount=Math.max(0,Number(device.currentState?.totalCount)||0);
         const currentQuestion=Math.max(0,Number(device.currentState?.currentQuestion)||0);
         const progress=totalCount?Math.min(100,Math.round(answeredCount/totalCount*100)):0;
         const startedAt=Number(device.currentState?.startedAt)||0;
-        const elapsedSeconds=startedAt&&device.currentState?.status==='studying'?Math.max(0,Math.floor((Date.now()-startedAt)/1000)):0;
+        const elapsedSeconds=startedAt&&(presenceStatus==='studying'||presenceStatus==='result')?Math.max(0,Math.floor((Date.now()-startedAt)/1000)):0;
         const elapsedText=elapsedSeconds?Math.floor(elapsedSeconds/60)+'分'+String(elapsedSeconds%60).padStart(2,'0')+'秒':'--';
-        const activity = device.currentState?.status === 'studying' ? '演習中'
-          : device.currentState?.status === 'selecting' ? '設定・問題選択中' : '待機中';
+        const activity = presenceStatus === 'studying' ? '演習中'
+          : presenceStatus === 'result' ? '結果確認中'
+          : presenceStatus === 'selecting' ? '設定・問題選択中' : '待機中';
         const lastSeen = Number(device.lastSeen);
         const time = Number.isFinite(lastSeen) && lastSeen > 0
           ? new Date(lastSeen).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) : '--:--';
@@ -300,7 +302,7 @@
           '<div class="text-[9px] text-emerald-400 whitespace-nowrap">接続中 ・ ' + time + '</div></div>' +
           '<div class="flex items-center gap-2 text-[10px]"><span class="text-amber-300">' + activity + '</span>' +
           (detail ? '<span class="text-slate-400 truncate">' + detail + '</span>' : '') + '</div>' +
-          (device.currentState?.status === 'studying' ? '<div class="pt-1 space-y-1"><div class="flex justify-between text-[10px] text-slate-300"><span>回答済み / 総問題数</span><span>' + answeredCount + ' / ' + totalCount + '問</span></div>' +
+          ((presenceStatus === 'studying' || presenceStatus === 'result') ? '<div class="pt-1 space-y-1"><div class="flex justify-between text-[10px] text-slate-300"><span>回答済み / 総問題数</span><span>' + answeredCount + ' / ' + totalCount + '問</span></div>' +
           '<div class="text-[10px] text-slate-400">現在表示：第' + (currentQuestion || '--') + '問 ・ 進捗 ' + progress + '%</div>' +
           '<div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:' + progress + '%"></div></div>' +
           '<div class="text-[10px] text-slate-400">演習経過時間：' + elapsedText + '</div></div>' : '') + '</div>';
@@ -309,20 +311,23 @@
 
     let presenceAdminRealtimeBound = false;
     let presenceAdminRealtimeDevices = [];
-    function sendPresenceStudyProgress() {
+    function sendPresenceStudyProgress(override) {
       if (!myPlayerId || !/^usr_[a-z0-9]{5,20}$/i.test(String(myPlayerId))) return;
       const playScreen=document.getElementById('screen-quiz-play');
+      const resultScreen=document.getElementById('screen-quiz-result');
       const studying=!!(playScreen&&!playScreen.classList.contains('hidden'));
-      const total=studying&&Array.isArray(activeQuestions)?activeQuestions.length:0;
-      const answered=studying?Math.min(total,Math.max(0,currentQIndex+(isAnswered?1:0))):0;
-      const currentState={status:studying?'studying':(currentSubject?'selecting':'idle'),subjectName:currentSubject?.name||'',
-        modeName:currentSubject?getCurrentStudyModeName():'',roundName:currentSubject?getCurrentStudyRoundLabel():'',
-        answeredCount:answered,totalCount:total,currentQuestion:studying&&total?Math.min(total,currentQIndex+1):0,
-        startedAt:studying?(Number(studySessionStartedAt)||Date.now()):0};
+      const showingResult=!!(resultScreen&&!resultScreen.classList.contains('hidden'));
+      const total=(studying||showingResult)&&Array.isArray(activeQuestions)?activeQuestions.length:0;
+      const answered=showingResult?total:(studying?Math.min(total,Math.max(0,currentQIndex+(isAnswered?1:0))):0);
+      const currentState={status:showingResult?'result':(studying?'studying':(currentSubject?'selecting':'idle')),
+        subjectName:currentSubject?.name||'',modeName:currentSubject?getCurrentStudyModeName():'',roundName:currentSubject?getCurrentStudyRoundLabel():'',
+        answeredCount:answered,totalCount:total,currentQuestion:(studying||showingResult)&&total?Math.min(total,currentQIndex+1):0,
+        startedAt:(studying||showingResult)?(Number(studySessionStartedAt)||Date.now()):0,...(override||{})};
       fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/,'')+'/api/presence/state',{method:'POST',
         headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId:myPlayerId,currentState}),keepalive:true,cache:'no-store'
       }).catch(error=>console.warn('[Nurse＋] 演習進捗の同期に失敗:',error));
     }
+    window.sendPresenceStudyProgress=sendPresenceStudyProgress;
     function bindPresenceAdminRealtime() {
       if(presenceAdminRealtimeBound||!db||!sessionStorage.getItem('nurse_line_admin_session'))return;
       presenceAdminRealtimeBound=true;
@@ -6726,6 +6731,7 @@ list = list.map(q => {
       nurseQuizSessionActive = false;
       hideAllScreens();
       document.getElementById('screen-quiz-result').classList.remove('hidden');
+      sendPresenceStudyProgress();
 
       const total = activeQuestions.length;
       const accRate = total > 0 ? Math.round((score / total) * 100) : 0;
