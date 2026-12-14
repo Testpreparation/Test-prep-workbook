@@ -179,7 +179,7 @@
           const result = Number.isFinite(Number(v.score)) && Number.isFinite(Number(v.total))
             ? `（${Number(v.total)}問中${Number(v.score)}問正解）` : '';
           const round = v.roundName ? ' ・ ' + escapeVisitorHistoryText(v.roundName) : '';
-          eventDetail = `<div class="text-[9px] text-emerald-300 truncate">演習完了：${subject}${mode}${round}${result}</div>`;
+          eventDetail = `<div class="text-[9px] text-emerald-300 whitespace-normal break-words leading-relaxed">演習完了：${subject}${mode}${round}${result}</div>`;
         }
         return `<div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800">
           <div class="min-w-0"><div class="text-[11px] text-slate-200 truncate">${displayName}</div>${displayName !== deviceName ? `<div class="text-[9px] text-slate-500 truncate">${deviceName}</div>` : ''}${eventDetail}<div class="text-[9px] text-slate-600 font-mono truncate">${visitorId}</div></div>
