@@ -108,3 +108,56 @@ html.np-light-theme .np-exam-abort{background:#eee7f7;color:#67547e}
 }
 .np-exam-mode-switch input:checked + span + span { transform:translateX(20px); }
 .np-exam-mode-switch input:focus-visible + span { outline:3px solid #a78bfa; outline-offset:3px; }
+
+
+/* 本番モード結果：50問を省スペースのアコーディオンで一覧表示 */
+.np-exam-result-title{font-size:21px;margin:12px auto 8px}
+.np-exam-score{font-size:22px;margin:8px auto}
+.np-exam-note,.np-exam-subject{font-size:12px;margin:6px auto}
+.np-exam-result-list{width:100%;max-width:900px;margin:14px auto 22px;display:grid;gap:7px}
+.np-exam-result-item{
+  max-width:none;
+  margin:0;
+  padding:0;
+  border:1px solid #334155;
+  border-radius:10px;
+  background:#111c2e;
+  overflow:hidden;
+}
+.np-exam-result-summary{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:40px;
+  padding:8px 12px;
+  cursor:pointer;
+  list-style:none;
+  font-size:13px;
+}
+.np-exam-result-summary::-webkit-details-marker{display:none}
+.np-exam-result-summary::after{
+  content:"";
+  width:7px;height:7px;
+  margin-left:auto;
+  border-right:1.5px solid currentColor;
+  border-bottom:1.5px solid currentColor;
+  transform:rotate(45deg);
+  transition:transform .15s ease;
+  flex:none;
+}
+.np-exam-result-item[open] .np-exam-result-summary::after{transform:rotate(225deg)}
+.np-exam-result-number{font-weight:700}
+.np-exam-result-summary .correct,.np-exam-result-summary .incorrect{font-size:12px;font-weight:700}
+.np-exam-result-content{padding:10px 12px 12px;border-top:1px solid #334155;font-size:13px;line-height:1.6}
+.np-exam-result-question{margin:0 0 9px;font-weight:600;white-space:pre-wrap}
+.np-exam-result-answer{margin:5px 0;overflow-wrap:anywhere}
+.np-exam-explanation{margin:9px 0 0;padding-top:8px;border-top:1px solid #334155;white-space:pre-wrap;line-height:1.6;font-size:13px;color:#cbd5e1;overflow-wrap:anywhere}
+html.np-light-theme .np-exam-result-item{background:#fff;border-color:#e2d8f0;box-shadow:none}
+html.np-light-theme .np-exam-result-content{border-color:#e8def3}
+html.np-light-theme .np-exam-explanation{border-color:#e8def3;color:#675d75}
+@media(max-width:480px){
+  .np-exam-result-list{gap:6px;margin:12px auto 18px}
+  .np-exam-result-summary{min-height:38px;padding:7px 10px;font-size:12px}
+  .np-exam-result-content{padding:9px 10px 10px;font-size:12px}
+  .np-exam-explanation{font-size:12px}
+}
