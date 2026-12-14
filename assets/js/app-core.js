@@ -5198,6 +5198,7 @@
       if (!section || !toggle) return;
       // 対応可否にかかわらずトグルは表示し、ON操作時に理由を案内する。
       section.classList.remove('hidden');
+      section.style.setProperty('display', 'block', 'important');
       toggle.checked = !!npExamModeSelected;
       const timeSetting = document.getElementById('normal-time-limit-setting');
       if (timeSetting) timeSetting.classList.remove('hidden');
