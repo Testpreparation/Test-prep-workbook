@@ -4740,6 +4740,8 @@
     }
 
     function hideAllScreens() {
+      const aiLecturePlayerScreen = document.getElementById('screen-publichealth-ai-lecture-player');
+      if (currentPublicHealthAiLecture && aiLecturePlayerScreen && !aiLecturePlayerScreen.classList.contains('hidden')) closePublicHealthAiLecture();
       const quizPlayScreen = document.getElementById('screen-quiz-play');
       if (nurseQuizSessionActive && quizPlayScreen && !quizPlayScreen.classList.contains('hidden')) {
         nurseQuizSessionActive = false;
@@ -5336,8 +5338,8 @@
       updateStudyBreadcrumb();
     }
     function openPublicHealthAiLecture(round) {
-      currentPublicHealthAiLecture = Number(round);
       hideAllScreens();
+      currentPublicHealthAiLecture = Number(round);
       document.getElementById('screen-publichealth-ai-lecture-player')?.classList.remove('hidden');
       document.getElementById('publichealth-ai-lecture-title').textContent = '公衆衛生学 第' + round + '回';
       const video = document.getElementById('publichealth-ai-lecture-video');
