@@ -5127,9 +5127,55 @@
       }
     }
 
+    let npExamModeSelected = false;
+
+    function npGetExamModeEligibleQuestions() {
+      if (!currentSubject || currentSubject.hasPhysiologyModes || currentSubject.hasBiochemistryFormats ||
+          currentSubject.hasAnatomyModes || currentSubject.hasPublicHealthModes || currentSubject.hasPHNModes ||
+          currentSubject.hasNursingModes || currentSubject.id === 'constitution' ||
+          currentSubject.id === 'pathology' || currentSubject.id === 'pharmacology' ||
+          currentSubject.id === 'nutrition' || currentSubject.id === 'nursing_method_3' ||
+          currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro') return [];
+      const raw = window.QUIZ_DB?.[currentSubject.id];
+      if (!Array.isArray(raw)) return [];
+      let selected = [...raw];
+      if (currentSubject.hasRounds && currentRound !== null) {
+        selected = selected.filter(q => q && q.round == currentRound);
+      }
+      const normalized = selected.map(q => normalizeQuestion(q)).filter(Boolean);
+      return normalized.filter(q => !q.enableKeyboard && q.answerMode !== 'truefalse-term' &&
+        Array.isArray(q.options) && q.options.length >= 2 &&
+        Array.isArray(q.answers) && q.answers.length > 0 &&
+        q.answers.every(a => Number.isInteger(a) && a >= 0 && a < q.options.length));
+    }
+
+    function npUpdateExamModeVisibility() {
+      const section = document.getElementById('exam-mode-setting');
+      const toggle = document.getElementById('exam-mode-toggle');
+      if (!section || !toggle) return;
+      const eligible = npGetExamModeEligibleQuestions().length >= 50;
+      section.classList.toggle('hidden', !eligible);
+      if (!eligible) {
+        toggle.checked = false;
+        npExamModeSelected = false;
+      }
+    }
+
+    function toggleExamMode(enabled) {
+      const toggle = document.getElementById('exam-mode-toggle');
+      if (!enabled) {
+        npExamModeSelected = false;
+        return;
+      }
+      const accepted = confirm('本番モードでは、50問を30分で解答します。\n\n・試験中は正解・不正解と解説は表示されません。\n・回答は試験終了まで変更できます。\n・50問の回答完了または30分経過で自動提出されます。\n・終了後に採点結果と解説を確認できます。\n・試験中は通常モードへ切り替えられません。\n\n本番モードを開始する設定にしますか？');
+      npExamModeSelected = accepted;
+      if (toggle) toggle.checked = accepted;
+    }
+
     function showTimeSelectionScreen() {
       hideAllScreens();
       document.getElementById('screen-time-select').classList.remove('hidden');
+      npUpdateExamModeVisibility();
       updateStudyBreadcrumb();
       document.getElementById('time-subject-title').textContent = `${currentSubject.name} 演習設定`;
 
@@ -5923,7 +5969,28 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
         list = [...weakList, ...normalList];
       }
 
-      let reqCount = currentSubject.fixedCount || (parseInt(document.getElementById('quiz-count-slider')?.value) || 10);
+      if (npExamModeSelected) {
+        const examQuestions = list.filter(q => !q.enableKeyboard && q.answerMode !== 'truefalse-term' &&
+          Array.isArray(q.options) && q.options.length >= 2 &&
+          Array.isArray(q.answers) && q.answers.length > 0 &&
+          q.answers.every(a => Number.isInteger(a) && a >= 0 && a < q.options.length));
+        if (examQuestions.length < 50 || !window.NursePlusExamMode?.validQuestions(examQuestions)) {
+          alert('本番モードに必要な形式の問題を50問確保できませんでした。通常モードで開始してください。');
+          npExamModeSelected = false;
+          const examToggle = document.getElementById('exam-mode-toggle');
+          if (examToggle) examToggle.checked = false;
+          return;
+        }
+        npExamModeSelected = false;
+        const examStarted = window.NursePlusExamMode.start(examQuestions.slice(0, 50), currentSubject.name);
+        if (examStarted) {
+          hideAllScreens();
+          nurseQuizSessionActive = false;
+        }
+        return;
+      }
+
+      let reqCount = currentSubject.fixedCount || (parseInt(document.getElementById('quiz-count-slider')?.value) || 10); = currentSubject.fixedCount || (parseInt(document.getElementById('quiz-count-slider')?.value) || 10);
       list = list.slice(0, Math.min(reqCount, list.length));
 
       activeQuestions = list;
