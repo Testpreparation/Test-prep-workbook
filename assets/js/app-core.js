@@ -5288,6 +5288,8 @@
 
     function showPublicHealthModeSelectionScreen() {
       hideAllScreens();
+      // 公衆衛生学の各画面は screen-subjects の子要素なので、親も再表示する。
+      document.getElementById('screen-subjects')?.classList.remove('hidden');
       document.getElementById('screen-publichealth-mode-select').classList.remove('hidden');
       updateStudyBreadcrumb();
       npRefreshQuizStars();
@@ -5435,6 +5437,8 @@
     }
     function showPublicHealthAiLectures() {
       hideAllScreens();
+      // hideAllScreens() が親の screen-subjects も隠すため、一覧表示前に戻す。
+      document.getElementById('screen-subjects')?.classList.remove('hidden');
       document.getElementById('screen-publichealth-ai-lectures')?.classList.remove('hidden');
       renderPublicHealthAiLectureProgress();
       updateStudyBreadcrumb();
@@ -5442,6 +5446,8 @@
     async function openPublicHealthAiLecture(round) {
       hideAllScreens();
       currentPublicHealthAiLecture = Number(round);
+      // プレイヤーも screen-subjects の子要素なので、親を先に表示する。
+      document.getElementById('screen-subjects')?.classList.remove('hidden');
       document.getElementById('screen-publichealth-ai-lecture-player')?.classList.remove('hidden');
       document.getElementById('publichealth-ai-lecture-title').textContent = '公衆衛生学 第' + round + '回';
       const status = document.getElementById('publichealth-ai-lecture-status');
