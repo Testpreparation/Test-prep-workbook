@@ -84,3 +84,27 @@ html.np-light-theme .np-exam-explanation{color:#675d75}
   .np-exam-timer{font-size:21px}
 }
 html.np-light-theme .np-exam-abort{background:#eee7f7;color:#67547e}
+
+
+/* 本番モード切替：初期表示とON/OFFの状態を明確化 */
+#exam-mode-setting { display:block !important; }
+.np-exam-mode-switch { width:44px; height:24px; }
+.np-exam-mode-switch input { position:absolute; width:1px; height:1px; opacity:0; }
+.np-exam-mode-switch input + span {
+  display:block;
+  width:44px;
+  height:24px;
+  border-radius:999px;
+  background:#64748b;
+  transition:background-color .18s ease;
+}
+.np-exam-mode-switch input:checked + span { background:#16a34a; }
+.np-exam-mode-switch input + span + span {
+  left:2px;
+  width:20px;
+  height:20px;
+  transform:translateX(0);
+  transition:transform .18s ease;
+}
+.np-exam-mode-switch input:checked + span + span { transform:translateX(20px); }
+.np-exam-mode-switch input:focus-visible + span { outline:3px solid #a78bfa; outline-offset:3px; }
