@@ -384,6 +384,25 @@
         : { screenId: '', activityName: '待機中' };
     }
 
+    // 科目情報は、科目に紐づく学習フロー画面を表示している間だけアクセス状況へ送る。
+    function hasPresenceSubjectContext(screenInfo) {
+      const subjectScreens = new Set([
+        'screen-semester-select', 'screen-constitution-mode-select',
+        'screen-physiology-mode-select', 'screen-physiology-autumn-mode-select',
+        'screen-anatomy-mode-select', 'screen-anatomy-format-select',
+        'screen-nursing-overview-mode-select', 'screen-publichealth-mode-select',
+        'screen-publichealth-exercise-type', 'screen-publichealth-round-select',
+        'screen-phn-mode-select', 'screen-pathology-mode-select',
+        'screen-pathology-round-select', 'screen-pharmacology-mode-select',
+        'screen-nursing-method-3-mode-select', 'screen-nutrition-mode-select',
+        'screen-nutrition-round-select', 'screen-nursing-mode-select',
+        'screen-biochemistry-format-select', 'screen-time-select',
+        'screen-round-select', 'screen-quiz-start', 'screen-public-health-people',
+        'screen-quiz-play', 'screen-quiz-result'
+      ]);
+      return !!(screenInfo && subjectScreens.has(screenInfo.screenId));
+    }
+
     let presenceAdminRealtimeBound = false;
     let presenceAdminRealtimeDevices = [];
     let presenceClientStateOverride = null;
@@ -396,9 +415,10 @@
       const total=(studying||showingResult)&&Array.isArray(activeQuestions)?activeQuestions.length:0;
       const answered=showingResult?total:(studying?Math.min(total,Math.max(0,currentQIndex+(isAnswered?1:0))):0);
       const screenInfo = getPresenceScreenInfo();
-      const currentState={status:showingResult?'result':(studying?'studying':(currentSubject?'selecting':'idle')),
+      const hasSubjectContext = hasPresenceSubjectContext(screenInfo);
+      const currentState={status:showingResult?'result':(studying?'studying':(hasSubjectContext&&currentSubject?'selecting':'idle')),
         activityName:screenInfo.activityName,screenId:screenInfo.screenId,
-        subjectName:currentSubject?.name||'',modeName:currentSubject?getCurrentStudyModeName():'',roundName:currentSubject?getCurrentStudyRoundLabel():'',
+        subjectName:hasSubjectContext?(currentSubject?.name||''):'',modeName:hasSubjectContext&&currentSubject?getCurrentStudyModeName():'',roundName:hasSubjectContext&&currentSubject?getCurrentStudyRoundLabel():'',
         answeredCount:answered,totalCount:total,currentQuestion:(studying||showingResult)&&total?Math.min(total,currentQIndex+1):0,
         startedAt:(studying||showingResult)?(Number(studySessionStartedAt)||Date.now()):0,...(override||{})};
       if (override) presenceClientStateOverride = currentState;
@@ -503,12 +523,13 @@
           const isResult = !!(quizResultScreen && !quizResultScreen.classList.contains('hidden'));
           const isExamModeVisible = !!(examScreen && !examScreen.classList.contains('hidden'));
           const screenInfo = getPresenceScreenInfo();
+          const hasSubjectContext = hasPresenceSubjectContext(screenInfo);
           const currentState = isExamModeVisible && presenceClientStateOverride ? { ...presenceClientStateOverride, ...screenInfo } : {
-            status: isResult ? 'result' : (isStudying ? 'studying' : (currentSubject ? 'selecting' : 'idle')),
+            status: isResult ? 'result' : (isStudying ? 'studying' : (hasSubjectContext && currentSubject ? 'selecting' : 'idle')),
             ...screenInfo,
-            subjectName: currentSubject?.name || '',
-            modeName: currentSubject ? getCurrentStudyModeName() : '',
-            roundName: currentSubject ? getCurrentStudyRoundLabel() : '',
+            subjectName: hasSubjectContext ? (currentSubject?.name || '') : '',
+            modeName: hasSubjectContext && currentSubject ? getCurrentStudyModeName() : '',
+            roundName: hasSubjectContext && currentSubject ? getCurrentStudyRoundLabel() : '',
             answeredCount: isResult ? activeQuestions.length : (isStudying ? Math.min(activeQuestions.length, Math.max(0, currentQIndex + (isAnswered ? 1 : 0))) : 0),
             totalCount: (isStudying || isResult) && Array.isArray(activeQuestions) ? activeQuestions.length : 0,
             currentQuestion: (isStudying || isResult) && activeQuestions.length ? currentQIndex + 1 : 0,
