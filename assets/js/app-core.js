@@ -314,6 +314,7 @@
     const PRESENCE_SCREEN_LABELS = {
       'screen-dashboard': 'ホーム画面',
       'screen-subjects': '科目選択中',
+      'screen-bottom-menu-flashcard-subjects': '暗記カードの科目選択中',
       'screen-semester-select': '学期選択中',
       'screen-constitution-mode-select': 'モード選択中',
       'screen-physiology-mode-select': 'モード選択中',
