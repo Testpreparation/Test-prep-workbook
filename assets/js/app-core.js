@@ -182,7 +182,7 @@
           eventDetail = `<div class="text-[9px] text-emerald-300 !whitespace-normal !overflow-visible !text-clip break-all leading-relaxed">演習完了：${subject}${mode}${round}${result}</div>`;
         }
         return `<div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-          <div class="min-w-0"><div class="text-[11px] text-slate-200 truncate">${displayName}</div>${displayName !== deviceName ? `<div class="text-[9px] text-slate-500 truncate">${deviceName}</div>` : ''}${eventDetail}<div class="text-[9px] text-slate-600 font-mono truncate">${visitorId}</div></div>
+          <div class="flex-1 min-w-0"><div class="text-[11px] text-slate-200 truncate">${displayName}</div>${displayName !== deviceName ? `<div class="text-[9px] text-slate-500 truncate">${deviceName}</div>` : ''}${eventDetail}<div class="text-[9px] text-slate-600 font-mono truncate">${visitorId}</div></div>
           <div class="text-[9px] text-slate-500 whitespace-nowrap">${time}</div>
         </div>`;
       }).join('');
