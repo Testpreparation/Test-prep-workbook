@@ -5130,22 +5130,60 @@
     let npExamModeSelected = false;
 
     function npGetExamModeEligibleQuestions() {
-      if (!currentSubject || currentSubject.hasPhysiologyModes || currentSubject.hasBiochemistryFormats ||
-          currentSubject.hasAnatomyModes || currentSubject.hasPublicHealthModes || currentSubject.hasPHNModes ||
-          currentSubject.hasNursingModes || currentSubject.id === 'constitution' ||
-          currentSubject.id === 'pathology' || currentSubject.id === 'pharmacology' ||
-          currentSubject.id === 'nutrition' || currentSubject.id === 'nursing_method_3' ||
-          currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro' ||
-          currentSubject.id === 'mind_behavior' || currentSubject.id === 'medical_intro' ||
-          currentSubject.id === 'microbiology' || currentSubject.id === 'psychology') return [];
-      const raw = window.QUIZ_DB?.[currentSubject.id];
-      if (!Array.isArray(raw)) return [];
-      let selected = [...raw];
-      if (currentSubject.hasRounds && currentRound !== null) {
-        selected = selected.filter(q => q && q.round == currentRound);
+      if (!currentSubject || !window.QUIZ_DB) return [];
+      const id = currentSubject.id;
+      const isAutumn = currentSemester === '2026_autumn';
+      let dataKey = id;
+
+      // startQuiz() と同じ選択モードのデータキーを参照する。
+      if (id === 'physiology' && isAutumn) {
+        dataKey = 'physiology';
+      } else if (id === 'constitution') {
+        dataKey = `constitution_${currentConstitutionMode}_2026_autumn`;
+      } else if (id === 'gerontological_nursing_intro' || id === 'adult_nursing_intro') {
+        dataKey = id === 'gerontological_nursing_intro' && currentNursingOverviewMode === 'quiz'
+          ? `${id}_quiz_${isAutumn ? '2026_autumn' : '2026_spring'}`
+          : `${id}_${isAutumn ? '2026_autumn' : '2026_spring'}`;
+      } else if (id === 'anatomy') {
+        dataKey = isAutumn
+          ? `anatomy_${currentAnatomyMode}_2026_autumn${currentAnatomyFormat === 'written' ? '_written' : ''}`
+          : (currentAnatomyMode === 'practice' || currentAnatomyMode === 'applied' ? 'anatomy_applied' : 'anatomy');
+      } else if (id === 'public_health') {
+        dataKey = currentPublicHealthMode === 'exercise'
+          ? (currentPublicHealthExerciseType === 'written' ? 'public_health_exercise_written'
+            : `public_health_exercise_${currentPublicHealthRound === 'all' ? 'all' : 'round' + currentPublicHealthRound}`)
+          : `public_health_${currentPublicHealthMode}`;
+      } else if (id === 'public_health_nursing') {
+        dataKey = `public_health_nursing_${currentPHNMode}`;
+      } else if (id === 'biochemistry' && currentBiochemistryFormat === 'keyboard') {
+        dataKey = window.QUIZ_DB.biochemistry_keyboard?.length ? 'biochemistry_keyboard' : 'biochemistry';
+      } else if (id === 'biochemistry' && isAutumn && currentBiochemistryFormat !== 'fill') {
+        dataKey = 'biochemistry_2026_autumn';
+      } else if (id === 'biochemistry' && currentBiochemistryFormat === 'fill') {
+        dataKey = 'biochemistry_fill';
+      } else if (id === 'nursing_method_3') {
+        dataKey = `nursing_method_3_${currentNursingMethod3Mode}_${isAutumn ? '2026_autumn' : '2026_spring'}`;
+      } else if (id === 'pathology') {
+        dataKey = `pathology_${currentPathologyMode}_${isAutumn ? '2026_autumn' : '2026_spring'}_round${currentPathologyRound}`;
+      } else if (id === 'pharmacology') {
+        dataKey = currentPharmacologyMode === 'nurse_national_6years'
+          ? 'pharmacology_nurse_national_6years'
+          : `pharmacology_${currentPharmacologyMode}_${isAutumn ? '2026_autumn' : '2026_spring'}`;
+      } else if (id === 'nutrition') {
+        dataKey = currentNutritionMode === 'quiz' && isAutumn
+          ? `nutrition_quiz_2026_autumn_round${currentNutritionRound}`
+          : `nutrition_${currentNutritionMode}_${isAutumn ? '2026_autumn' : '2026_spring'}`;
       }
-      const normalized = selected.filter(q => q &&
-        (Array.isArray(q.options) || Array.isArray(q.opts) || Array.isArray(q.choices)))
+
+      let raw = window.QUIZ_DB[dataKey];
+      if (!Array.isArray(raw) || raw.length === 0) return [];
+      let selected = [...raw];
+      if ((currentSubject.hasRounds || currentSubject.hasNursingModes || id === 'pathology') && currentRound !== null) {
+        const roundQuestions = selected.filter(q => q && q.round == currentRound);
+        if (roundQuestions.length) selected = roundQuestions;
+      }
+      const normalized = selected.filter(q =>
+        q && (Array.isArray(q.options) || Array.isArray(q.opts) || Array.isArray(q.choices)))
         .map(q => normalizeQuestion(q)).filter(Boolean);
       return normalized.filter(q => !q.enableKeyboard && !q.wordBox && q.answerMode !== 'truefalse-term' &&
         Array.isArray(q.options) && q.options.length >= 2 &&
@@ -5166,6 +5204,8 @@
       }
       const timeSetting = document.getElementById('normal-time-limit-setting');
       if (timeSetting) timeSetting.classList.remove('hidden');
+      const examTimeSetting = document.getElementById('exam-mode-time-limit');
+      if (examTimeSetting) examTimeSetting.classList.add('hidden');
       const countSetting = document.getElementById('combined-count-selector');
       if (countSetting) countSetting.classList.toggle('hidden', !!currentSubject?.fixedCount);
     }
@@ -5174,6 +5214,12 @@
       const toggle = document.getElementById('exam-mode-toggle');
       if (!enabled) {
         npExamModeSelected = false;
+        const timeSetting = document.getElementById('normal-time-limit-setting');
+        if (timeSetting) timeSetting.classList.remove('hidden');
+        const examTimeSetting = document.getElementById('exam-mode-time-limit');
+        if (examTimeSetting) examTimeSetting.classList.add('hidden');
+        const countSetting = document.getElementById('combined-count-selector');
+        if (countSetting) countSetting.classList.toggle('hidden', !!currentSubject?.fixedCount);
         return;
       }
       const accepted = confirm('本番モードでは、50問を30分で解答します。\n\n・試験中は正解・不正解と解説は表示されません。\n・回答は試験終了まで変更できます。\n・50問の回答完了または30分経過で自動提出されます。\n・終了後に採点結果と解説を確認できます。\n・試験中は通常モードへ切り替えられません。\n\n本番モードを開始する設定にしますか？');
@@ -5181,6 +5227,8 @@
       if (toggle) toggle.checked = accepted;
       const timeSetting = document.getElementById('normal-time-limit-setting');
       if (timeSetting) timeSetting.classList.toggle('hidden', accepted);
+      const examTimeSetting = document.getElementById('exam-mode-time-limit');
+      if (examTimeSetting) examTimeSetting.classList.toggle('hidden', !accepted);
       const countSetting = document.getElementById('combined-count-selector');
       if (countSetting) countSetting.classList.toggle('hidden', accepted || !!currentSubject?.fixedCount);
     }
@@ -5206,6 +5254,27 @@
     function updateTimeSliderValue(val) {
       document.getElementById('time-slider-display').textContent = val;
       QUIZ_LIMIT_TIME = parseInt(val, 10);
+      document.querySelectorAll('[data-time-option]').forEach(button => {
+        const selected = button.dataset.timeOption === String(val);
+        button.classList.toggle('border-amber-500', selected);
+        button.classList.toggle('bg-amber-500/10', selected);
+        button.classList.toggle('font-semibold', selected);
+        button.classList.toggle('text-amber-400', selected);
+        button.classList.toggle('border-slate-700', !selected);
+        button.classList.toggle('text-slate-300', !selected);
+      });
+    }
+
+    function selectPracticeTime(val) {
+      const slider = document.getElementById('time-select-slider');
+      if (slider) slider.value = String(val);
+      updateTimeSliderValue(val);
+    }
+
+    function selectPracticeCount(val) {
+      const slider = document.getElementById('quiz-count-slider');
+      if (slider) slider.value = String(val);
+      updateSliderValue(val);
     }
 
     function proceedToCountOrStart() {
@@ -5386,6 +5455,15 @@
 
     function updateSliderValue(val) {
       document.getElementById('slider-count-display').textContent = val;
+      document.querySelectorAll('[data-count-option]').forEach(button => {
+        const selected = button.dataset.countOption === String(val);
+        button.classList.toggle('border-amber-500', selected);
+        button.classList.toggle('bg-amber-500/10', selected);
+        button.classList.toggle('font-semibold', selected);
+        button.classList.toggle('text-amber-400', selected);
+        button.classList.toggle('border-slate-700', !selected);
+        button.classList.toggle('text-slate-300', !selected);
+      });
     }
 
     function getHighscoreKey() {
