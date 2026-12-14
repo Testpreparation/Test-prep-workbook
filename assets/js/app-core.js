@@ -418,7 +418,11 @@
             status: isStudying ? 'studying' : (currentSubject ? 'selecting' : 'idle'),
             subjectName: currentSubject?.name || '',
             modeName: currentSubject ? getCurrentStudyModeName() : '',
-            roundName: currentSubject ? getCurrentStudyRoundLabel() : ''
+            roundName: currentSubject ? getCurrentStudyRoundLabel() : '',
+            answeredCount: isStudying ? Math.min(activeQuestions.length, Math.max(0, currentQIndex + (isAnswered ? 1 : 0))) : 0,
+            totalCount: isStudying && Array.isArray(activeQuestions) ? activeQuestions.length : 0,
+            currentQuestion: isStudying && activeQuestions.length ? currentQIndex + 1 : 0,
+            startedAt: isStudying ? Number(studySessionStartedAt) || Date.now() : 0
           };
           fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/presence/heartbeat', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
