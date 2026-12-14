@@ -3399,6 +3399,7 @@
         applyNoticeSnapshot(noticeArray);
 
         if (val) {
+          if (container) {
             container.innerHTML = noticeArray.map(item => `
               <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
                 <div class="text-[10px] text-amber-400 font-mono">${item.timestamp ? new Date(item.timestamp).toLocaleDateString() : 'お知らせ'}</div>
