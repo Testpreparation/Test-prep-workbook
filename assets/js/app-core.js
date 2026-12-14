@@ -5982,6 +5982,7 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
           return;
         }
         npExamModeSelected = false;
+        window.NursePlusExamMode.setExitHandler(() => showTimeSelectionScreen());
         const examStarted = window.NursePlusExamMode.start(examQuestions.slice(0, 50), currentSubject.name);
         if (examStarted) {
           hideAllScreens();
@@ -5990,7 +5991,7 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
         return;
       }
 
-      let reqCount = currentSubject.fixedCount || (parseInt(document.getElementById('quiz-count-slider')?.value) || 10); = currentSubject.fixedCount || (parseInt(document.getElementById('quiz-count-slider')?.value) || 10);
+      let reqCount = currentSubject.fixedCount || (parseInt(document.getElementById('quiz-count-slider')?.value) || 10);
       list = list.slice(0, Math.min(reqCount, list.length));
 
       activeQuestions = list;
