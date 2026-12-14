@@ -5127,9 +5127,68 @@
       }
     }
 
+    let npExamModeSelected = false;
+
+    function npGetExamModeEligibleQuestions() {
+      if (!currentSubject || currentSubject.hasPhysiologyModes || currentSubject.hasBiochemistryFormats ||
+          currentSubject.hasAnatomyModes || currentSubject.hasPublicHealthModes || currentSubject.hasPHNModes ||
+          currentSubject.hasNursingModes || currentSubject.id === 'constitution' ||
+          currentSubject.id === 'pathology' || currentSubject.id === 'pharmacology' ||
+          currentSubject.id === 'nutrition' || currentSubject.id === 'nursing_method_3' ||
+          currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro' ||
+          currentSubject.id === 'mind_behavior' || currentSubject.id === 'medical_intro' ||
+          currentSubject.id === 'microbiology' || currentSubject.id === 'psychology') return [];
+      const raw = window.QUIZ_DB?.[currentSubject.id];
+      if (!Array.isArray(raw)) return [];
+      let selected = [...raw];
+      if (currentSubject.hasRounds && currentRound !== null) {
+        selected = selected.filter(q => q && q.round == currentRound);
+      }
+      const normalized = selected.filter(q => q &&
+        (Array.isArray(q.options) || Array.isArray(q.opts) || Array.isArray(q.choices)))
+        .map(q => normalizeQuestion(q)).filter(Boolean);
+      return normalized.filter(q => !q.enableKeyboard && !q.wordBox && q.answerMode !== 'truefalse-term' &&
+        Array.isArray(q.options) && q.options.length >= 2 &&
+        q.options.every(option => typeof option === 'string' || typeof option === 'number') &&
+        Array.isArray(q.answers) && q.answers.length > 0 &&
+        q.answers.every(a => Number.isInteger(a) && a >= 0 && a < q.options.length));
+    }
+
+    function npUpdateExamModeVisibility() {
+      const section = document.getElementById('exam-mode-setting');
+      const toggle = document.getElementById('exam-mode-toggle');
+      if (!section || !toggle) return;
+      const eligible = npGetExamModeEligibleQuestions().length >= 50;
+      section.classList.toggle('hidden', !eligible);
+      if (!eligible) {
+        toggle.checked = false;
+        npExamModeSelected = false;
+      }
+      const timeSetting = document.getElementById('normal-time-limit-setting');
+      if (timeSetting) timeSetting.classList.remove('hidden');
+      const countSetting = document.getElementById('combined-count-selector');
+      if (countSetting) countSetting.classList.toggle('hidden', !!currentSubject?.fixedCount);
+    }
+
+    function toggleExamMode(enabled) {
+      const toggle = document.getElementById('exam-mode-toggle');
+      if (!enabled) {
+        npExamModeSelected = false;
+        return;
+      }
+      const accepted = confirm('本番モードでは、50問を30分で解答します。\n\n・試験中は正解・不正解と解説は表示されません。\n・回答は試験終了まで変更できます。\n・50問の回答完了または30分経過で自動提出されます。\n・終了後に採点結果と解説を確認できます。\n・試験中は通常モードへ切り替えられません。\n\n本番モードを開始する設定にしますか？');
+      npExamModeSelected = accepted;
+      if (toggle) toggle.checked = accepted;
+      const timeSetting = document.getElementById('normal-time-limit-setting');
+      if (timeSetting) timeSetting.classList.toggle('hidden', accepted);
+      const countSetting = document.getElementById('combined-count-selector');
+      if (countSetting) countSetting.classList.toggle('hidden', accepted || !!currentSubject?.fixedCount);
+    }
+
     function showTimeSelectionScreen() {
       hideAllScreens();
       document.getElementById('screen-time-select').classList.remove('hidden');
+      npUpdateExamModeVisibility();
       updateStudyBreadcrumb();
       document.getElementById('time-subject-title').textContent = `${currentSubject.name} 演習設定`;
 
@@ -5884,7 +5943,13 @@ if (targetDbKey.startsWith('pathology_practice_')) {
 }
 
 // 問題データを整える
-list = list.map(q => normalizeQuestion(q)).filter(Boolean);
+list = list.map(q => {
+  const normalized = normalizeQuestion(q);
+  if (npExamModeSelected && normalized) {
+    normalized._npExamExplicitOptions = !!(Array.isArray(q.options) || Array.isArray(q.opts) || Array.isArray(q.choices));
+  }
+  return normalized;
+}).filter(Boolean);
 
       if (currentSubject.id === 'biochemistry' && currentBiochemistryFormat === 'keyboard') {
         list = list.map(q => ({
@@ -5916,11 +5981,34 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
 
       list = list.sort(() => Math.random() - 0.5);
 
-      if (prioritizeWeakQuestions) {
+      if (prioritizeWeakQuestions && !npExamModeSelected) {
         const weakStats = getWeakQuestionStats();
         const weakList = list.filter(q => isWeakQuestion(q, weakStats));
         const normalList = list.filter(q => !isWeakQuestion(q, weakStats));
         list = [...weakList, ...normalList];
+      }
+
+      if (npExamModeSelected) {
+        const examQuestions = list.filter(q => q._npExamExplicitOptions === true && !q.enableKeyboard && !q.wordBox && q.answerMode !== 'truefalse-term' &&
+          Array.isArray(q.options) && q.options.length >= 2 &&
+          q.options.every(option => typeof option === 'string' || typeof option === 'number') &&
+          Array.isArray(q.answers) && q.answers.length > 0 &&
+          q.answers.every(a => Number.isInteger(a) && a >= 0 && a < q.options.length));
+        if (examQuestions.length < 50 || !window.NursePlusExamMode?.validQuestions(examQuestions)) {
+          alert('本番モードに必要な形式の問題を50問確保できませんでした。通常モードで開始してください。');
+          npExamModeSelected = false;
+          const examToggle = document.getElementById('exam-mode-toggle');
+          if (examToggle) examToggle.checked = false;
+          return;
+        }
+        npExamModeSelected = false;
+        window.NursePlusExamMode.setExitHandler(() => showTimeSelectionScreen());
+        const examStarted = window.NursePlusExamMode.start(examQuestions.slice(0, 50), currentSubject.name);
+        if (examStarted) {
+          hideAllScreens();
+          nurseQuizSessionActive = false;
+        }
+        return;
       }
 
       let reqCount = currentSubject.fixedCount || (parseInt(document.getElementById('quiz-count-slider')?.value) || 10);

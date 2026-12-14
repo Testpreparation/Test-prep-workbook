@@ -1,0 +1,48 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const core = fs.readFileSync('assets/js/app-core.js', 'utf8');
+const exam = fs.readFileSync('assets/js/exam-mode.js', 'utf8');
+const html = fs.readFileSync('index.html', 'utf8');
+
+test('exam mode enforces 50 supported questions and excludes implicit option fallbacks', () => {
+  assert.match(core, /_npExamExplicitOptions === true/);
+  assert.match(exam, /questions\.length >= 50/);
+  assert.match(exam, /questions\.slice\(0, 50\)/);
+  assert.match(exam, /!q\.wordBox/);
+  assert.match(exam, /q\.answers\.every\(a => Number\.isInteger\(a\)/);
+});
+
+test('exam mode uses one absolute 30-minute deadline and persists resume state', () => {
+  assert.match(exam, /30 \* 60 \* 1000/);
+  assert.match(exam, /deadline: Date\.now\(\) \+ DURATION_MS/);
+  assert.match(exam, /localStorage\.setItem\(STORAGE_KEY/);
+  assert.match(exam, /function restore\(\)/);
+  assert.match(exam, /saved\.deadline <= Date\.now\(\)/);
+});
+
+test('submission occurs on completion or timeout; explanations are rendered after submission', () => {
+  assert.match(exam, /if \(allAnswered\) finish\(false\)/);
+  assert.match(exam, /if \(left <= 0\) finish\(true\)/);
+  assert.match(exam, /function renderResult\(/);
+  assert.match(exam, /np-exam-explanation/);
+});
+
+test('exam branch stays separate from normal quiz renderer and timer', () => {
+  const start = core.indexOf('function startQuiz()');
+  const examBranch = core.indexOf('if (npExamModeSelected)', start);
+  const normalBranch = core.indexOf('let reqCount =', examBranch);
+  assert.ok(start >= 0 && examBranch > start && normalBranch > examBranch);
+  const branch = core.slice(examBranch, normalBranch);
+  assert.doesNotMatch(branch, /renderQuestion\(|startQuizTimer\(/);
+});
+
+test('exam toggle hides normal per-question timer and question count controls', () => {
+  assert.match(core, /normal-time-limit-setting/);
+  assert.match(core, /countSetting\.classList\.toggle\('hidden', accepted/);
+  assert.match(html, /id="normal-time-limit-setting"/);
+  assert.match(html, /id="exam-mode-setting"/);
+  assert.match(html, /50問固定・全体30分/);
+  assert.ok(html.indexOf('exam-mode.js') < html.indexOf('app-core.js?v=20261214-exam-mode-1'));
+});

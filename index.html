@@ -49,6 +49,7 @@
   <!-- Nurse＋: subtle native-app tap feedback; no launch-screen changes. -->
   <link rel="stylesheet" href="./assets/css/nurse-plus-tap-feedback.css" id="nurse-plus-tap-feedback">
   <link rel="stylesheet" href="./assets/css/nurse-plus-selection-screens.css?v=20261210-card-size-3" id="nurse-plus-selection-screens-css">
+  <link rel="stylesheet" href="./assets/css/exam-mode.css?v=20261214-1">
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 relative selection:bg-amber-500/30 selection:text-amber-200">
   <!-- 起動画面は重いアプリ本体より先に配置し、外部通信・JS読込の成否に依存せず解除する。 -->
@@ -1229,7 +1230,7 @@
         </div>
 
         <div id="combined-practice-settings" class="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-6">
-          <section class="space-y-3">
+          <section id="normal-time-limit-setting" class="space-y-3">
             <div class="flex items-center justify-between gap-3">
               <div class="text-xs text-slate-400 uppercase tracking-widest font-medium">1問あたりの制限時間</div>
               <div class="text-2xl font-bold text-amber-500 font-mono"><span id="time-slider-display">30</span><span class="ml-1 text-xs font-normal text-slate-500">秒</span></div>
@@ -1260,6 +1261,15 @@
           </section>
         </div>
 
+        <section id="exam-mode-setting" class="hidden p-4 rounded-xl border border-amber-500/40 bg-amber-950/20 text-left">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <span>
+              <span class="block text-sm font-semibold text-amber-300">本番モード</span>
+              <span class="block mt-1 text-[11px] leading-relaxed text-slate-400">50問固定・全体30分／試験終了後に採点と解説を表示</span>
+            </span>
+            <input id="exam-mode-toggle" type="checkbox" class="w-5 h-5 accent-amber-500" onchange="toggleExamMode(this.checked)">
+          </label>
+        </section>
         <button onclick="proceedToCountOrStart()" class="w-full py-3.5 bg-amber-700 hover:bg-amber-600 text-amber-50 rounded-xl text-xs font-semibold transition shadow-lg tracking-widest">演習を開始する</button>
       </div>
 
@@ -1824,7 +1834,8 @@
     </div>
   </div>
 
-  <script id="${s.id}" src="./assets/js/app-core.js?v=20261214-visitor-history-wrap-3" defer></script>
+  <script src="./assets/js/exam-mode.js?v=20261214-1" defer></script>
+  <script id="${s.id}" src="./assets/js/app-core.js?v=20261214-exam-mode-1" defer></script>
    <script src="./科目/生理学/2026秋学期/過去問/physiology_past2026akigakki.js?v=20261208-autumn-past-1" defer></script>
   <script src="./科目/生理学/2026秋学期/過去問/physiology_autumn_longtext_additions.js?v=20261208-longtext-1" defer></script>
   <script id="nurse-plus-multiplayer-race" src="./assets/js/multiplayer-race.js?v=20261206-drawer-1" defer></script>

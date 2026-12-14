@@ -1,0 +1,28 @@
+.np-exam-screen{position:fixed;inset:0;z-index:99999;overflow:auto;background:#0b1220;color:#e5e7eb;padding:clamp(16px,4vw,32px);font-family:inherit}
+#np-exam-screen.hidden{display:none}
+.np-exam-header{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:900px;margin:0 auto 18px;padding-bottom:14px;border-bottom:1px solid #334155}
+.np-exam-title{font-weight:700;font-size:14px;letter-spacing:.08em}
+.np-exam-timer{font:700 24px ui-monospace,monospace;color:#fbbf24}
+.np-exam-progress,.np-exam-card,.np-exam-nav,.np-exam-jump,.np-exam-result-title,.np-exam-score,.np-exam-note,.np-exam-subject,.np-exam-result-item{max-width:900px;margin:18px auto}
+.np-exam-progress{color:#94a3b8;font-size:12px}
+.np-exam-card,.np-exam-result-item{padding:clamp(16px,3vw,26px);border:1px solid #334155;border-radius:18px;background:#111c2e}
+.np-exam-question{font-size:clamp(17px,3vw,22px);line-height:1.8;font-weight:600;white-space:pre-wrap}
+.np-exam-image{display:block;max-width:100%;max-height:320px;object-fit:contain;margin:18px auto}
+.np-exam-options{display:grid;gap:10px;margin-top:22px}
+.np-exam-option{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid #475569;border-radius:12px;background:#0f172a;line-height:1.6;cursor:pointer}
+.np-exam-option input{margin-top:5px;accent-color:#d97706}
+.np-exam-nav{display:flex;justify-content:space-between;gap:12px}
+.np-exam-button{padding:12px 20px;border-radius:12px;background:#92400e;color:#fff;font-weight:700}
+.np-exam-button:disabled{opacity:.35}
+.np-exam-button.secondary{background:#334155}
+.np-exam-jump{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.np-exam-jump button{padding:8px 2px;border:1px solid #475569;border-radius:8px;font-size:12px}
+.np-exam-jump button.answered{background:#365344;border-color:#4ade80}
+.np-exam-result-title{text-align:center;font-size:26px;font-weight:800}
+.np-exam-score{text-align:center;font-size:28px;font-weight:800;color:#fbbf24}
+.np-exam-note,.np-exam-subject{text-align:center;color:#94a3b8}
+.np-exam-result-item h2{font-weight:700;line-height:1.6}
+.np-exam-result-item .correct{color:#4ade80;font-weight:700}
+.np-exam-result-item .incorrect{color:#fb7185;font-weight:700}
+.np-exam-explanation{margin-top:10px;white-space:pre-wrap;line-height:1.7;color:#cbd5e1}
+@media(max-width:480px){.np-exam-jump{grid-template-columns:repeat(5,minmax(0,1fr))}.np-exam-nav .np-exam-button{flex:1;padding:12px 8px}}

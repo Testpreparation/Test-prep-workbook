@@ -1,0 +1,207 @@
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'nurse_plus_exam_session_v1';
+  const DURATION_MS = 30 * 60 * 1000;
+  let state = null;
+  let timerId = null;
+  let exitHandler = () => { location.reload(); };
+
+  const $ = (tag, className, text) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+  const validQuestions = questions => Array.isArray(questions) && questions.length >= 50 &&
+    questions.every(q => q && q._npExamExplicitOptions === true && !q.enableKeyboard && !q.wordBox && q.answerMode !== 'truefalse-term' &&
+      Array.isArray(q.options) && q.options.length >= 2 &&
+      q.options.every(option => typeof option === 'string' || typeof option === 'number') &&
+      Array.isArray(q.answers) && q.answers.length > 0 &&
+      q.answers.every(a => Number.isInteger(a) && a >= 0 && a < q.options.length));
+
+  function persist() {
+    if (state) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+  function removeTimer() {
+    if (timerId) clearInterval(timerId);
+    timerId = null;
+  }
+  function getRoot() {
+    let root = document.getElementById('np-exam-screen');
+    if (!root) {
+      root = $('main', 'np-exam-screen');
+      root.id = 'np-exam-screen';
+      root.setAttribute('aria-live', 'polite');
+      document.body.appendChild(root);
+    }
+    return root;
+  }
+  function updateTimer() {
+    if (!state) return;
+    const left = Math.max(0, state.deadline - Date.now());
+    const min = String(Math.floor(left / 60000)).padStart(2, '0');
+    const sec = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
+    const el = document.getElementById('np-exam-countdown');
+    if (el) el.textContent = min + ':' + sec;
+    if (left <= 0) finish(true);
+  }
+  function startTimer() {
+    removeTimer();
+    updateTimer();
+    timerId = setInterval(updateTimer, 250);
+  }
+  function showQuestion() {
+    if (!state) return;
+    const root = getRoot();
+    root.replaceChildren();
+    root.classList.remove('hidden');
+    const q = state.questions[state.index];
+    const header = $('header', 'np-exam-header');
+    const title = $('div', 'np-exam-title', state.subject || '本番モード');
+    const timer = $('strong', 'np-exam-timer');
+    timer.id = 'np-exam-countdown';
+    header.append(title, timer);
+    const progress = $('p', 'np-exam-progress', '問題 ' + (state.index + 1) + ' / 50');
+    const card = $('section', 'np-exam-card');
+    card.append($('h2', 'np-exam-question', q.q || '問題文がありません'));
+    if (q.image) {
+      const img = $('img', 'np-exam-image');
+      img.src = q.image;
+      img.alt = '問題画像';
+      card.append(img);
+    }
+    const options = $('div', 'np-exam-options');
+    q.options.forEach((option, idx) => {
+      const label = $('label', 'np-exam-option');
+      const input = $('input');
+      input.type = q.isMultiple ? 'checkbox' : 'radio';
+      input.name = 'np-exam-answer';
+      input.value = String(idx);
+      input.checked = (state.answers[state.index] || []).includes(idx);
+      input.addEventListener('change', () => {
+        let selected = state.answers[state.index] || [];
+        if (q.isMultiple) {
+          selected = input.checked ? [...selected, idx] : selected.filter(x => x !== idx);
+        } else selected = [idx];
+        state.answers[state.index] = selected;
+        persist();
+        const allAnswered = state.answers.every((answer, questionIndex) => {
+          const required = state.questions[questionIndex].answers.length;
+          return Array.isArray(answer) && answer.length >= Math.max(1, required);
+        });
+        if (allAnswered) finish(false);
+      });
+      label.append(input, $('span', '', String(option)));
+      options.append(label);
+    });
+    card.append(options);
+    const nav = $('nav', 'np-exam-nav');
+    const prev = $('button', 'np-exam-button secondary', '前の問題');
+    prev.disabled = state.index === 0;
+    prev.addEventListener('click', () => { state.index--; persist(); showQuestion(); });
+    const next = $('button', 'np-exam-button', state.index === 49 ? '提出して終了' : '次の問題');
+    next.addEventListener('click', () => {
+      if (state.index === 49) {
+        const unanswered = state.answers.filter(a => !Array.isArray(a) || !a.length).length;
+        if (unanswered && !confirm('未回答が' + unanswered + '問あります。提出しますか？')) return;
+        finish(false);
+      } else { state.index++; persist(); showQuestion(); }
+    });
+    nav.append(prev, next);
+    const jump = $('div', 'np-exam-jump');
+    state.questions.forEach((_, i) => {
+      const b = $('button', state.answers[i]?.length ? 'answered' : '', String(i + 1));
+      b.type = 'button';
+      b.setAttribute('aria-label', '問題 ' + (i + 1));
+      b.addEventListener('click', () => { state.index = i; persist(); showQuestion(); });
+      jump.append(b);
+    });
+    root.append(header, progress, card, nav, jump);
+    updateTimer();
+  }
+  function finish(timeout) {
+    if (!state || state.finished) return;
+    removeTimer();
+    state.finished = true;
+    const questions = state.questions;
+    const answers = state.answers;
+    let score = 0;
+    const rows = questions.map((q, i) => {
+      const selected = answers[i] || [];
+      const correct = selected.length === q.answers.length &&
+        selected.every(a => q.answers.includes(a)) && q.answers.every(a => selected.includes(a));
+      if (correct) score++;
+      return { q, selected, correct, number: i + 1 };
+    });
+    state.result = { score, timeout: !!timeout, rows };
+    localStorage.removeItem(STORAGE_KEY);
+    renderResult(state.result, state.subject);
+    state = null;
+  }
+  function renderResult(result, subject) {
+    const root = getRoot();
+    root.replaceChildren();
+    root.classList.remove('hidden');
+    const heading = $('h1', 'np-exam-result-title', '本番モード 結果');
+    const score = $('p', 'np-exam-score', result.score + ' / 50 問正解（' + Math.round(result.score / 50 * 100) + '%）');
+    const note = $('p', 'np-exam-note', result.timeout ? '制限時間終了により自動提出されました。' : '試験を提出しました。');
+    root.append(heading, $('p', 'np-exam-subject', subject || ''), score, note);
+    result.rows.forEach(row => {
+      const section = $('section', 'np-exam-result-item');
+      section.append($('h2', '', '問題 ' + row.number + '：' + row.q.q));
+      section.append($('p', row.correct ? 'correct' : 'incorrect', row.correct ? '正解' : '不正解'));
+      section.append($('p', '', 'あなたの回答：' + (row.selected.length ? row.selected.map(i => row.q.options[i]).join('、') : '未回答')));
+      section.append($('p', '', '正解：' + row.q.answers.map(i => row.q.options[i]).join('、')));
+      section.append($('p', 'np-exam-explanation', row.q.exp || '解説はありません。'));
+      root.append(section);
+    });
+    const exit = $('button', 'np-exam-button', '設定画面へ戻る');
+    exit.addEventListener('click', () => {
+      root.classList.add('hidden');
+      exitHandler();
+    });
+    root.append(exit);
+  }
+  function start(questions, subject) {
+    if (!validQuestions(questions)) {
+      alert('本番モードに対応した問題を50問確保できません。通常モードで開始してください。');
+      return false;
+    }
+    state = {
+      questions: questions.slice(0, 50).map(q => ({...q, options:[...q.options], answers:[...q.answers]})),
+      answers: Array.from({length:50}, () => []),
+      index: 0,
+      startedAt: Date.now(),
+      deadline: Date.now() + DURATION_MS,
+      subject: subject || '本番モード',
+      finished: false
+    };
+    persist();
+    showQuestion();
+    startTimer();
+    return true;
+  }
+  function restore() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!saved || saved.finished || !Array.isArray(saved.questions) || saved.questions.length !== 50 ||
+          !Array.isArray(saved.answers) || saved.answers.length !== 50) return;
+      if (saved.deadline <= Date.now()) {
+        state = saved;
+        finish(true);
+        return;
+      }
+      state = saved;
+      showQuestion();
+      startTimer();
+    } catch (_) { localStorage.removeItem(STORAGE_KEY); }
+  }
+  window.NursePlusExamMode = {
+    validQuestions,
+    start,
+    restore,
+    setExitHandler(fn) { if (typeof fn === 'function') exitHandler = fn; },
+    clear() { state = null; removeTimer(); localStorage.removeItem(STORAGE_KEY); }
+  };
+  document.addEventListener('DOMContentLoaded', restore, { once: true });
+})();

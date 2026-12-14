@@ -1,0 +1,26 @@
+name: Exam mode validation
+on:
+  pull_request:
+    paths:
+      - 'assets/js/app-core.js'
+      - 'assets/js/exam-mode.js'
+      - 'assets/css/exam-mode.css'
+      - 'index.html'
+      - 'tests/exam-mode-static.test.cjs'
+      - '.github/workflows/exam-mode-validation.yml'
+  push:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check assets/js/app-core.js
+          node --check assets/js/exam-mode.js
+      - name: Run exam mode invariants
+        run: node --test tests/exam-mode-static.test.cjs
