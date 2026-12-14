@@ -344,12 +344,27 @@
       'screen-data-analysis': 'データ分析画面'
     };
     function getPresenceScreenInfo() {
+      const isVisible = element => !!(element && !element.classList.contains('hidden') &&
+        getComputedStyle(element).display !== 'none');
       const examScreen = document.getElementById('np-exam-screen');
-      if (examScreen && !examScreen.classList.contains('hidden')) {
+      if (isVisible(examScreen)) {
         return { screenId: 'np-exam-screen', activityName: '本番モード演習中' };
       }
+      // 下部メニュー専用の画面・モーダルは通常画面IDと別管理のため先に判定する。
+      const bottomSettings = document.getElementById('np-bottom-settings-modal');
+      if (isVisible(bottomSettings)) {
+        return { screenId: 'np-bottom-settings-modal', activityName: '設定画面' };
+      }
+      const noticeModal = document.getElementById('modal-notice');
+      if (isVisible(noticeModal)) {
+        return { screenId: 'modal-notice', activityName: 'お知らせ閲覧中' };
+      }
+      const bottomDashboard = document.getElementById('screen-dashboard-bottom-menu');
+      if (isVisible(bottomDashboard)) {
+        return { screenId: 'screen-dashboard-bottom-menu', activityName: 'ホーム画面' };
+      }
       const visible = Array.from(document.querySelectorAll('[id^="screen-"]'))
-        .filter(screen => !screen.classList.contains('hidden') && screen.id !== 'screen-dashboard-bottom-menu');
+        .filter(screen => isVisible(screen));
       const screen = visible.find(item => Object.prototype.hasOwnProperty.call(PRESENCE_SCREEN_LABELS, item.id));
       return screen
         ? { screenId: screen.id, activityName: PRESENCE_SCREEN_LABELS[screen.id] }
