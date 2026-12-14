@@ -168,6 +168,18 @@
           const semester = v.semester ? ' ・ ' + escapeVisitorHistoryText(v.semester === '2026_autumn' ? '秋学期' : v.semester === '2026_spring' ? '春学期' : v.semester) : '';
           const round = v.roundName ? ' ・ ' + escapeVisitorHistoryText(v.roundName) : '';
           eventDetail = `<div class="text-[9px] text-violet-300 truncate">モード選択：${subject} ・ ${mode}${semester}${round}</div>`;
+        } else if (v.eventType === 'exam_start' || v.eventType === 'exam_abort' || v.eventType === 'exam_complete') {
+          const subject = escapeVisitorHistoryText(v.subjectName || '科目');
+          const semester = v.semester ? ' ・ ' + escapeVisitorHistoryText(v.semester === '2026_autumn' ? '秋学期' : v.semester === '2026_spring' ? '春学期' : v.semester) : '';
+          const round = v.roundName ? ' ・ ' + escapeVisitorHistoryText(v.roundName) : '';
+          const count = Number.isFinite(Number(v.questionCount)) && Number(v.questionCount) > 0 ? ' ・ ' + Number(v.questionCount) + '問' : '';
+          const limit = Number.isFinite(Number(v.timeLimitSeconds)) && Number(v.timeLimitSeconds) > 0 ? ' ・ 制限時間' + Math.round(Number(v.timeLimitSeconds) / 60) + '分' : '';
+          const elapsed = Number.isFinite(Number(v.elapsedSeconds)) && Number(v.elapsedSeconds) >= 0 ? ' ・ 経過' + Math.floor(Number(v.elapsedSeconds) / 60) + '分' + (Number(v.elapsedSeconds) % 60) + '秒' : '';
+          const result = v.eventType === 'exam_complete' && Number.isFinite(Number(v.score)) && Number.isFinite(Number(v.total))
+            ? ' ・ ' + Number(v.score) + '問／' + Number(v.total) + '問正解' : '';
+          const label = v.eventType === 'exam_start' ? '本番モード開始' : v.eventType === 'exam_abort' ? '本番モード中断' : '本番モード完了';
+          const color = v.eventType === 'exam_start' ? 'text-violet-300' : v.eventType === 'exam_abort' ? 'text-amber-300' : 'text-emerald-300';
+          eventDetail = '<div class="text-[9px] ' + color + ' !whitespace-normal break-words leading-relaxed">' + label + '：' + subject + semester + round + count + limit + elapsed + result + '</div>';
         } else if (v.eventType === 'quiz_abort') {
           const subject = escapeVisitorHistoryText(v.subjectName || '科目');
           const mode = v.modeName ? ' ・ ' + escapeVisitorHistoryText(v.modeName) : '';
@@ -487,7 +499,10 @@
         semester: String(details.semester || '').slice(0, 30),
         roundName: String(details.roundName || '').slice(0, 30),
         score: Number.isFinite(Number(details.score)) ? Number(details.score) : null,
-        total: Number.isFinite(Number(details.total)) ? Number(details.total) : null
+        total: Number.isFinite(Number(details.total)) ? Number(details.total) : null,
+        questionCount: Number.isInteger(details.questionCount) ? details.questionCount : null,
+        timeLimitSeconds: Number.isInteger(details.timeLimitSeconds) ? details.timeLimitSeconds : null,
+        elapsedSeconds: Number.isInteger(details.elapsedSeconds) ? details.elapsedSeconds : null
       };
       const headers = { 'Content-Type': 'application/json' };
       if (lineSession) headers.Authorization = 'Bearer ' + lineSession;
@@ -497,6 +512,7 @@
         if (!response.ok) console.warn('[Nurse＋] 操作履歴の保存に失敗:', response.status);
       }).catch(error => console.warn('[Nurse＋] 操作履歴を送信できませんでした:', error));
     }
+    window.recordExamPresenceEvent = (eventType, details) => recordPresenceEvent(eventType, details);
 
     // アプリ／タブを閉じる、再読み込みするなど pagehide 時も演習中断として記録する。
     // visibilitychange はアプリ切替だけでも発火するため使用しない。
@@ -6271,7 +6287,11 @@ list = list.map(q => {
         }
         npExamModeSelected = false;
         window.NursePlusExamMode.setExitHandler(() => showTimeSelectionScreen());
-        const examStarted = window.NursePlusExamMode.start(examQuestions.slice(0, 50), currentSubject.name);
+        const examStarted = window.NursePlusExamMode.start(examQuestions.slice(0, 50), currentSubject.name, {
+          subjectId: currentSubject.id,
+          semester: currentSemester,
+          roundName: getCurrentStudyRoundLabel()
+        });
         if (examStarted) {
           hideAllScreens();
           nurseQuizSessionActive = false;
