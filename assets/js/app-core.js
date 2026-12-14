@@ -5196,12 +5196,9 @@
       const section = document.getElementById('exam-mode-setting');
       const toggle = document.getElementById('exam-mode-toggle');
       if (!section || !toggle) return;
-      const eligible = npGetExamModeEligibleQuestions().length >= 50;
-      section.classList.toggle('hidden', !eligible);
-      if (!eligible) {
-        toggle.checked = false;
-        npExamModeSelected = false;
-      }
+      // 対応可否にかかわらずトグルは表示し、ON操作時に理由を案内する。
+      section.classList.remove('hidden');
+      toggle.checked = !!npExamModeSelected;
       const timeSetting = document.getElementById('normal-time-limit-setting');
       if (timeSetting) timeSetting.classList.remove('hidden');
       const examTimeSetting = document.getElementById('exam-mode-time-limit');
@@ -5214,6 +5211,19 @@
       const toggle = document.getElementById('exam-mode-toggle');
       if (!enabled) {
         npExamModeSelected = false;
+        const timeSetting = document.getElementById('normal-time-limit-setting');
+        if (timeSetting) timeSetting.classList.remove('hidden');
+        const examTimeSetting = document.getElementById('exam-mode-time-limit');
+        if (examTimeSetting) examTimeSetting.classList.add('hidden');
+        const countSetting = document.getElementById('combined-count-selector');
+        if (countSetting) countSetting.classList.toggle('hidden', !!currentSubject?.fixedCount);
+        return;
+      }
+      const eligibleCount = npGetExamModeEligibleQuestions().length;
+      if (eligibleCount < 50) {
+        npExamModeSelected = false;
+        if (toggle) toggle.checked = false;
+        alert('この科目・出題範囲は本番モードに非対応です。\n本番モードには、対応形式の問題が50問必要です。');
         const timeSetting = document.getElementById('normal-time-limit-setting');
         if (timeSetting) timeSetting.classList.remove('hidden');
         const examTimeSetting = document.getElementById('exam-mode-time-limit');
