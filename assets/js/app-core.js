@@ -5335,7 +5335,7 @@
     }
 
     let currentPublicHealthAiLecture = null;
-    const publicHealthAiLectureVideoSources = {};
+    const publicHealthAiLectureVideoSources = Object.fromEntries(Array.from({ length: 8 }, (_, index) => [index + 1, 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v1/_._._.1-8.mp4']));
     const publicHealthAiLectureStartTimes = { 1: 38, 2: 590, 3: 1215, 4: 1865, 5: 2618, 6: 3195, 7: 3725, 8: 4177 };
     const PUBLIC_HEALTH_AI_PROGRESS_KEY = 'nurse_public_health_ai_lecture_progress_v1';
     function getPublicHealthAiProgress() {
