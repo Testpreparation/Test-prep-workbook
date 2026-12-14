@@ -3395,8 +3395,7 @@
         const noticeArray = val ? Object.keys(val).map(key => ({
           id: key,
           ...val[key]
-        })).filter(item => item.published !== false && (!item.scheduledAt || new Date(item.scheduledAt).getTime() <= Date.now()))
-          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)) : [];
+        })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)) : [];
         applyNoticeSnapshot(noticeArray);
 
         if (val) {
