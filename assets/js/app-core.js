@@ -5135,7 +5135,9 @@
           currentSubject.hasNursingModes || currentSubject.id === 'constitution' ||
           currentSubject.id === 'pathology' || currentSubject.id === 'pharmacology' ||
           currentSubject.id === 'nutrition' || currentSubject.id === 'nursing_method_3' ||
-          currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro') return [];
+          currentSubject.id === 'gerontological_nursing_intro' || currentSubject.id === 'adult_nursing_intro' ||
+          currentSubject.id === 'mind_behavior' || currentSubject.id === 'medical_intro' ||
+          currentSubject.id === 'microbiology' || currentSubject.id === 'psychology') return [];
       const raw = window.QUIZ_DB?.[currentSubject.id];
       if (!Array.isArray(raw)) return [];
       let selected = [...raw];
@@ -5143,8 +5145,9 @@
         selected = selected.filter(q => q && q.round == currentRound);
       }
       const normalized = selected.map(q => normalizeQuestion(q)).filter(Boolean);
-      return normalized.filter(q => !q.enableKeyboard && q.answerMode !== 'truefalse-term' &&
+      return normalized.filter(q => !q.enableKeyboard && !q.wordBox && q.answerMode !== 'truefalse-term' &&
         Array.isArray(q.options) && q.options.length >= 2 &&
+        q.options.every(option => typeof option === 'string' || typeof option === 'number') &&
         Array.isArray(q.answers) && q.answers.length > 0 &&
         q.answers.every(a => Number.isInteger(a) && a >= 0 && a < q.options.length));
     }
@@ -5970,8 +5973,9 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
       }
 
       if (npExamModeSelected) {
-        const examQuestions = list.filter(q => !q.enableKeyboard && q.answerMode !== 'truefalse-term' &&
+        const examQuestions = list.filter(q => !q.enableKeyboard && !q.wordBox && q.answerMode !== 'truefalse-term' &&
           Array.isArray(q.options) && q.options.length >= 2 &&
+          q.options.every(option => typeof option === 'string' || typeof option === 'number') &&
           Array.isArray(q.answers) && q.answers.length > 0 &&
           q.answers.every(a => Number.isInteger(a) && a >= 0 && a < q.options.length));
         if (examQuestions.length < 50 || !window.NursePlusExamMode?.validQuestions(examQuestions)) {
