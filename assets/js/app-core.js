@@ -5965,7 +5965,7 @@ list = list.map(q => normalizeQuestion(q)).filter(Boolean);
 
       list = list.sort(() => Math.random() - 0.5);
 
-      if (prioritizeWeakQuestions) {
+      if (prioritizeWeakQuestions && !npExamModeSelected) {
         const weakStats = getWeakQuestionStats();
         const weakList = list.filter(q => isWeakQuestion(q, weakStats));
         const normalList = list.filter(q => !isWeakQuestion(q, weakStats));
