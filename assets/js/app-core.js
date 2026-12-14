@@ -5387,10 +5387,10 @@
       const value = Number(rate);
       if (video && [0.5,0.75,1,1.25,1.5,1.75,2].includes(value)) video.playbackRate = value;
     }
-    function renderPublicHealthAiLectureProgressPlaceholder() { renderPublicHealthAiLectureProgress(); }
     function showPublicHealthAiLectures() {
       hideAllScreens();
       document.getElementById('screen-publichealth-ai-lectures')?.classList.remove('hidden');
+      renderPublicHealthAiLectureProgress();
       updateStudyBreadcrumb();
     }
     function openPublicHealthAiLecture(round) {
@@ -5436,7 +5436,9 @@
     document.addEventListener('timeupdate', event => {
       if (event.target?.id !== 'publichealth-ai-lecture-video' || !currentPublicHealthAiLecture) return;
       const video = event.target;
-      if (video.duration > 0 && Math.floor(video.currentTime) % 5 === 0) {
+      const lastSaved = Number(video.dataset.npLastSavedTime) || 0;
+      if (video.duration > 0 && Math.floor(video.currentTime / 5) > Math.floor(lastSaved / 5)) {
+        video.dataset.npLastSavedTime = String(video.currentTime);
         savePublicHealthAiProgress(currentPublicHealthAiLecture, video.currentTime, video.duration, false);
       }
     }, true);
@@ -5450,6 +5452,8 @@
     }, true);
     window.addEventListener('pagehide', () => {
       if (!currentPublicHealthAiLecture) return;
+      const video = document.getElementById('publichealth-ai-lecture-video');
+      if (video && video.duration > 0) savePublicHealthAiProgress(currentPublicHealthAiLecture, video.currentTime, video.duration, false);
       recordPresenceEvent('lecture_exit', {
         subjectId: 'public_health', subjectName: '公衆衛生学',
         modeName: 'AI講義', semester: currentSemester, roundName: '第' + currentPublicHealthAiLecture + '回'
