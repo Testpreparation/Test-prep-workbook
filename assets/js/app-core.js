@@ -312,8 +312,8 @@
     }
 
     const PRESENCE_SCREEN_LABELS = {
-      'screen-dashboard': 'ホーム画面',
-      'screen-dashboard-bottom-menu': 'ホーム画面（下部メニュー）',
+      'screen-dashboard': '待機中',
+      'screen-dashboard-bottom-menu': '待機中',
       'screen-subjects': '科目選択中',
       'screen-bottom-menu-flashcard-subjects': '暗記カードの科目選択中',
       'screen-data-analysis': 'データ分析画面',
@@ -362,7 +362,7 @@
       }
       const bottomDashboard = document.getElementById('screen-dashboard-bottom-menu');
       if (isVisible(bottomDashboard)) {
-        return { screenId: 'screen-dashboard-bottom-menu', activityName: 'ホーム画面（下部メニュー）' };
+        return { screenId: 'screen-dashboard-bottom-menu', activityName: '待機中' };
       }
       const dataAnalysis = document.getElementById('screen-data-analysis');
       if (isVisible(dataAnalysis)) {
@@ -376,12 +376,15 @@
           activityName: isFlashcardPage ? '暗記カードの科目選択中' : '演習科目の選択中'
         };
       }
-      const visible = Array.from(document.querySelectorAll('[id^="screen-"]'))
-        .filter(screen => isVisible(screen));
-      const screen = visible.find(item => Object.prototype.hasOwnProperty.call(PRESENCE_SCREEN_LABELS, item.id));
+      // DOM上の並び順に依存せず、ラベル定義の順序で表示中画面を判定する。
+      // ホーム画面は活動中として扱わず、待機中に統一する。
+      const screen = Object.keys(PRESENCE_SCREEN_LABELS)
+        .map(id => document.getElementById(id))
+        .find(item => isVisible(item) && item.id !== 'screen-dashboard' &&
+          item.id !== 'screen-dashboard-bottom-menu');
       return screen
         ? { screenId: screen.id, activityName: PRESENCE_SCREEN_LABELS[screen.id] }
-        : { screenId: '', activityName: '待機中' };
+        : { screenId: 'screen-dashboard', activityName: '待機中' };
     }
 
     // 科目情報は、科目に紐づく学習フロー画面を表示している間だけアクセス状況へ送る。
