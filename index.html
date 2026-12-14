@@ -966,42 +966,42 @@
           <button onclick="openPublicHealthAiLecture(1)" class="card-item p-4 rounded-xl text-left">
             <div class="text-xs text-amber-500 font-mono">AI LECTURE 01</div>
             <div class="text-sm font-medium text-slate-100 mt-1">第1回</div>
-            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+            <div id="publichealth-ai-lecture-progress-1" class="text-[10px] text-slate-400 mt-1">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-2 overflow-hidden"><div id="publichealth-ai-progress-bar-1" class="h-full bg-amber-500 rounded-full" style="width:0%"></div></div>
           </button>
           <button onclick="openPublicHealthAiLecture(2)" class="card-item p-4 rounded-xl text-left">
             <div class="text-xs text-amber-500 font-mono">AI LECTURE 02</div>
             <div class="text-sm font-medium text-slate-100 mt-1">第2回</div>
-            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+            <div id="publichealth-ai-lecture-progress-2" class="text-[10px] text-slate-400 mt-1">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-2 overflow-hidden"><div id="publichealth-ai-progress-bar-2" class="h-full bg-amber-500 rounded-full" style="width:0%"></div></div>
           </button>
           <button onclick="openPublicHealthAiLecture(3)" class="card-item p-4 rounded-xl text-left">
             <div class="text-xs text-amber-500 font-mono">AI LECTURE 03</div>
             <div class="text-sm font-medium text-slate-100 mt-1">第3回</div>
-            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+            <div id="publichealth-ai-lecture-progress-3" class="text-[10px] text-slate-400 mt-1">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-2 overflow-hidden"><div id="publichealth-ai-progress-bar-3" class="h-full bg-amber-500 rounded-full" style="width:0%"></div></div>
           </button>
           <button onclick="openPublicHealthAiLecture(4)" class="card-item p-4 rounded-xl text-left">
             <div class="text-xs text-amber-500 font-mono">AI LECTURE 04</div>
             <div class="text-sm font-medium text-slate-100 mt-1">第4回</div>
-            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+            <div id="publichealth-ai-lecture-progress-4" class="text-[10px] text-slate-400 mt-1">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-2 overflow-hidden"><div id="publichealth-ai-progress-bar-4" class="h-full bg-amber-500 rounded-full" style="width:0%"></div></div>
           </button>
           <button onclick="openPublicHealthAiLecture(5)" class="card-item p-4 rounded-xl text-left">
             <div class="text-xs text-amber-500 font-mono">AI LECTURE 05</div>
             <div class="text-sm font-medium text-slate-100 mt-1">第5回</div>
-            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+            <div id="publichealth-ai-lecture-progress-5" class="text-[10px] text-slate-400 mt-1">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-2 overflow-hidden"><div id="publichealth-ai-progress-bar-5" class="h-full bg-amber-500 rounded-full" style="width:0%"></div></div>
           </button>
           <button onclick="openPublicHealthAiLecture(6)" class="card-item p-4 rounded-xl text-left">
             <div class="text-xs text-amber-500 font-mono">AI LECTURE 06</div>
             <div class="text-sm font-medium text-slate-100 mt-1">第6回</div>
-            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+            <div id="publichealth-ai-lecture-progress-6" class="text-[10px] text-slate-400 mt-1">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-2 overflow-hidden"><div id="publichealth-ai-progress-bar-6" class="h-full bg-amber-500 rounded-full" style="width:0%"></div></div>
           </button>
           <button onclick="openPublicHealthAiLecture(7)" class="card-item p-4 rounded-xl text-left">
             <div class="text-xs text-amber-500 font-mono">AI LECTURE 07</div>
             <div class="text-sm font-medium text-slate-100 mt-1">第7回</div>
-            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+            <div id="publichealth-ai-lecture-progress-7" class="text-[10px] text-slate-400 mt-1">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-2 overflow-hidden"><div id="publichealth-ai-progress-bar-7" class="h-full bg-amber-500 rounded-full" style="width:0%"></div></div>
           </button>
           <button onclick="openPublicHealthAiLecture(8)" class="card-item p-4 rounded-xl text-left">
             <div class="text-xs text-amber-500 font-mono">AI LECTURE 08</div>
             <div class="text-sm font-medium text-slate-100 mt-1">第8回</div>
-            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+            <div id="publichealth-ai-lecture-progress-8" class="text-[10px] text-slate-400 mt-1">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-2 overflow-hidden"><div id="publichealth-ai-progress-bar-8" class="h-full bg-amber-500 rounded-full" style="width:0%"></div></div>
           </button>
         </div>
       </div>
@@ -1013,6 +1013,13 @@
         </div>
         <div class="card-item rounded-xl p-4 space-y-3">
           <video id="publichealth-ai-lecture-video" class="w-full rounded-lg bg-black aspect-video" controls playsinline preload="metadata"></video>
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <span class="text-[11px] text-slate-400">再生速度</span>
+            <select aria-label="再生速度" onchange="setPublicHealthAiPlaybackRate(this.value)" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-xs">
+              <option value="0.5">0.5倍</option><option value="0.75">0.75倍</option><option value="1" selected>1.0倍</option><option value="1.25">1.25倍</option><option value="1.5">1.5倍</option><option value="1.75">1.75倍</option><option value="2">2.0倍</option>
+            </select>
+          </div>
+          <p class="text-[10px] text-slate-500">再生位置はこの端末に自動保存され、次回は続きから再生できます。</p>
           <p id="publichealth-ai-lecture-status" class="text-xs text-slate-400">この講義の動画は準備中です。</p>
         </div>
       </div>
