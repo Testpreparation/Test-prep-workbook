@@ -5435,6 +5435,23 @@
         }
       }, 1000);
     }
+    function publicHealthAiYouTubeLastFrameSetup(player) {
+      try {
+        const iframe = player.getIframe();
+        if (iframe) iframe.style.pointerEvents = 'none';
+      } catch (_) {}
+      updatePublicHealthAiPlaybackButton(false);
+    }
+    function togglePublicHealthAiPlayback() {
+      if (!publicHealthAiYouTubeReady || !publicHealthAiYouTubePlayer) return;
+      const state = publicHealthAiYouTubePlayer.getPlayerState();
+      if (state === window.YT.PlayerState.PLAYING) publicHealthAiYouTubePlayer.pauseVideo();
+      else publicHealthAiYouTubePlayer.playVideo();
+    }
+    function updatePublicHealthAiPlaybackButton(isPlaying) {
+      const button = document.getElementById('publichealth-ai-lecture-play-toggle');
+      if (button) button.textContent = isPlaying ? 'Ⅱ 一時停止' : '▶ 再生';
+    }
     function setPublicHealthAiPlaybackRate(rate) {
       const value = Number(rate);
       if (publicHealthAiYouTubeReady && publicHealthAiYouTubePlayer && [0.5,0.75,1,1.25,1.5,1.75,2].includes(value)) {
@@ -5472,7 +5489,7 @@
           videoId: PUBLIC_HEALTH_AI_YOUTUBE_VIDEO_ID,
           host: 'https://www.youtube-nocookie.com',
           playerVars: {
-            autoplay: 0, controls: 1, rel: 0, modestbranding: 1,
+            autoplay: 0, controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1,
             playsinline: 1, iv_load_policy: 3, start: Math.floor(startAt),
             enablejsapi: 1, origin: location.origin
           },
@@ -5483,6 +5500,7 @@
                 return;
               }
               publicHealthAiYouTubeReady = true;
+              publicHealthAiYouTubeLastFrameSetup(event.target);
               publicHealthAiLastSavedTime = startAt;
               if (startAt > 0) event.target.seekTo(startAt, true);
               const rateSelect = document.querySelector('#screen-publichealth-ai-lecture-player select[aria-label="再生速度"]');
@@ -5492,6 +5510,7 @@
             onStateChange: event => {
               if (currentPublicHealthAiLecture !== Number(round)) return;
               if (event.data === YT.PlayerState.PLAYING) {
+                updatePublicHealthAiPlaybackButton(true);
                 recordPresenceEvent('lecture_start', {
                   subjectId: 'public_health', subjectName: '公衆衛生学',
                   modeName: 'AI講義', semester: currentSemester, roundName: '第' + round + '回'
@@ -5499,6 +5518,7 @@
                 startPublicHealthAiProgressTimer();
                 status.textContent = '講義を再生中です。';
               } else if (event.data === YT.PlayerState.PAUSED) {
+                updatePublicHealthAiPlaybackButton(false);
                 if (publicHealthAiCompletingSegment) {
                   publicHealthAiCompletingSegment = false;
                   clearPublicHealthAiProgressTimer();
@@ -5508,6 +5528,7 @@
                 clearPublicHealthAiProgressTimer();
                 status.textContent = '一時停止中です。';
               } else if (event.data === YT.PlayerState.ENDED) {
+                updatePublicHealthAiPlaybackButton(false);
                 saveCurrentPublicHealthAiYouTubeProgress(true);
                 clearPublicHealthAiProgressTimer();
                 recordPresenceEvent('lecture_complete', {

@@ -1014,7 +1014,10 @@
           <button onclick="showSubjectScreen()" class="text-xs text-amber-500 hover:underline">科目一覧</button>
         </div>
         <div class="card-item rounded-xl p-4 space-y-3">
-          <div id="publichealth-ai-lecture-video" class="w-full rounded-lg bg-black aspect-video overflow-hidden" aria-label="公衆衛生学AI講義動画"></div>
+          <div class="relative w-full rounded-lg bg-black aspect-video overflow-hidden" aria-label="公衆衛生学AI講義動画">
+            <div id="publichealth-ai-lecture-video" class="absolute inset-0 w-full h-full"></div>
+            <button id="publichealth-ai-lecture-play-toggle" type="button" onclick="togglePublicHealthAiPlayback()" class="absolute inset-x-0 bottom-3 mx-auto w-fit px-5 py-2 rounded-full bg-black/75 border border-white/30 text-white text-sm font-medium z-10">▶ 再生</button>
+          </div>
           <div class="flex items-center justify-between gap-3 flex-wrap">
             <span class="text-[11px] text-slate-400">再生速度</span>
             <select aria-label="再生速度" onchange="setPublicHealthAiPlaybackRate(this.value)" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-xs">
@@ -1928,7 +1931,7 @@
   </div>
 
   <script src="./assets/js/exam-mode.js?v=20261214-presence-result-1" defer></script>
-  <script id="${s.id}" src="./assets/js/app-core.js?v=20261214-exam-mode-4&presence=20261214-1&notice=20261214-3&lecture=20261215-youtube-embed-1" defer></script>
+  <script id="${s.id}" src="./assets/js/app-core.js?v=20261214-exam-mode-4&presence=20261214-1&notice=20261214-3&lecture=20261215-inapp-controls-1" defer></script>
    <script src="./科目/生理学/2026秋学期/過去問/physiology_past2026akigakki.js?v=20261208-autumn-past-1" defer></script>
   <script src="./科目/生理学/2026秋学期/過去問/physiology_autumn_longtext_additions.js?v=20261208-longtext-1" defer></script>
   <script id="nurse-plus-multiplayer-race" src="./assets/js/multiplayer-race.js?v=20261206-drawer-1" defer></script>
