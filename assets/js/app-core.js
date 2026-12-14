@@ -5403,9 +5403,33 @@
       const video = document.getElementById('publichealth-ai-lecture-video');
       const status = document.getElementById('publichealth-ai-lecture-status');
       const source = publicHealthAiLectureVideoSources[round];
+      if (!video.dataset.npLectureMediaEventsBound) {
+        video.addEventListener('loadedmetadata', () => {
+          const activeStatus = document.getElementById('publichealth-ai-lecture-status');
+          if (activeStatus && currentPublicHealthAiLecture) activeStatus.textContent = '動画を読み込みました。再生できます。';
+        });
+        video.addEventListener('canplay', () => {
+          const activeStatus = document.getElementById('publichealth-ai-lecture-status');
+          if (activeStatus && currentPublicHealthAiLecture) activeStatus.textContent = '動画を再生できます。';
+        });
+        video.addEventListener('error', () => {
+          const activeStatus = document.getElementById('publichealth-ai-lecture-status');
+          if (!activeStatus || !currentPublicHealthAiLecture) return;
+          const mediaError = video.error;
+          const messages = {
+            1: '動画の読み込みが中断されました。画面を開き直して再度お試しください。',
+            2: '動画を取得できません。通信環境または動画URLを確認してください。',
+            3: '動画をデコードできません。動画形式・コーデックが端末に対応していない可能性があります。',
+            4: 'この端末で再生できる動画形式として認識されません。動画ファイルの形式を確認してください。'
+          };
+          activeStatus.textContent = messages[mediaError?.code] || '動画を読み込めませんでした。通信環境と動画ファイルを確認してください。';
+        });
+        video.dataset.npLectureMediaEventsBound = '1';
+      }
       if (source) {
         if (video.src !== new URL(source, location.href).href) video.src = source;
-        status.textContent = '動画を再生できます。';
+        status.textContent = '動画を読み込んでいます...';
+        video.load();
         resumePublicHealthAiLecture();
       } else {
         video.removeAttribute('src');
