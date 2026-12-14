@@ -44,5 +44,13 @@ test('exam toggle hides normal per-question timer and question count controls', 
   assert.match(html, /id="normal-time-limit-setting"/);
   assert.match(html, /id="exam-mode-setting"/);
   assert.match(html, /50問固定・全体30分/);
-  assert.ok(html.indexOf('exam-mode.js') < html.indexOf('app-core.js?v=20261214-exam-mode-2'));
+  assert.ok(html.indexOf('id="exam-mode-setting"') < html.indexOf('id="normal-time-limit-setting"'));
+  assert.match(html, /data-time-option="10"/);
+  assert.match(html, /data-time-option="20"/);
+  assert.match(html, /data-time-option="30"/);
+  assert.match(html, /data-count-option="5"/);
+  assert.match(html, /data-count-option="30"/);
+  assert.match(html, /function selectPracticeTime/);
+  assert.match(html, /function selectPracticeCount/);
+  assert.ok(html.indexOf('exam-mode.js') < html.indexOf('app-core.js?v=20261214-exam-mode-3'));
 });
