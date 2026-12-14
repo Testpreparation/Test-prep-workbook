@@ -233,7 +233,9 @@
         const result = await response.json();
         if (onlineEl) onlineEl.textContent = (Number(result.onlineCount) || 0) + ' 人';
         if (todayEl) todayEl.textContent = (Number(result.todayCount) || 0) + ' 人';
-        renderAdminOnlineDevices(result.onlineDevices || []);
+        presenceAdminRealtimeDevices=result.onlineDevices||[];
+        renderAdminOnlineDevices(presenceAdminRealtimeDevices);
+        bindPresenceAdminRealtime();
         nurseLastVisitorHistoryData = result.history || {};
         renderVisitorHistory(nurseLastVisitorHistoryData);
       } catch (error) {
@@ -250,6 +252,7 @@
       const chevron = document.getElementById('admin-online-devices-chevron');
       if (!toggle || !panel || !list || !count) return;
       const rows = Array.isArray(devices) ? devices : [];
+      if(rows.some(device=>device&&device.visitorId))presenceAdminRealtimeDevices=rows;
       count.textContent = rows.length + '台';
       if (!toggle.dataset.bound) {
         toggle.addEventListener('click', () => {
@@ -278,6 +281,13 @@
         const subjectName = escapeVisitorHistoryText(device.currentState?.subjectName || '');
         const modeName = escapeVisitorHistoryText(device.currentState?.modeName || '');
         const roundName = escapeVisitorHistoryText(device.currentState?.roundName || '');
+        const answeredCount=Math.max(0,Number(device.currentState?.answeredCount)||0);
+        const totalCount=Math.max(0,Number(device.currentState?.totalCount)||0);
+        const currentQuestion=Math.max(0,Number(device.currentState?.currentQuestion)||0);
+        const progress=totalCount?Math.min(100,Math.round(answeredCount/totalCount*100)):0;
+        const startedAt=Number(device.currentState?.startedAt)||0;
+        const elapsedSeconds=startedAt&&device.currentState?.status==='studying'?Math.max(0,Math.floor((Date.now()-startedAt)/1000)):0;
+        const elapsedText=elapsedSeconds?Math.floor(elapsedSeconds/60)+'分'+String(elapsedSeconds%60).padStart(2,'0')+'秒':'--';
         const activity = device.currentState?.status === 'studying' ? '演習中'
           : device.currentState?.status === 'selecting' ? '設定・問題選択中' : '待機中';
         const lastSeen = Number(device.lastSeen);
@@ -289,8 +299,37 @@
           '<div class="text-[9px] text-slate-500 truncate">' + deviceName + '</div></div>' +
           '<div class="text-[9px] text-emerald-400 whitespace-nowrap">接続中 ・ ' + time + '</div></div>' +
           '<div class="flex items-center gap-2 text-[10px]"><span class="text-amber-300">' + activity + '</span>' +
-          (detail ? '<span class="text-slate-400 truncate">' + detail + '</span>' : '') + '</div></div>';
+          (detail ? '<span class="text-slate-400 truncate">' + detail + '</span>' : '') + '</div>' +
+          (device.currentState?.status === 'studying' ? '<div class="pt-1 space-y-1"><div class="flex justify-between text-[10px] text-slate-300"><span>回答済み / 総問題数</span><span>' + answeredCount + ' / ' + totalCount + '問</span></div>' +
+          '<div class="text-[10px] text-slate-400">現在表示：第' + (currentQuestion || '--') + '問 ・ 進捗 ' + progress + '%</div>' +
+          '<div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:' + progress + '%"></div></div>' +
+          '<div class="text-[10px] text-slate-400">演習経過時間：' + elapsedText + '</div></div>' : '') + '</div>';
       }).join('');
+    }
+
+    let presenceAdminRealtimeBound = false;
+    let presenceAdminRealtimeDevices = [];
+    function sendPresenceStudyProgress() {
+      if (!myPlayerId || !/^usr_[a-z0-9]{5,20}$/i.test(String(myPlayerId))) return;
+      const playScreen=document.getElementById('screen-quiz-play');
+      const studying=!!(playScreen&&!playScreen.classList.contains('hidden'));
+      const total=studying&&Array.isArray(activeQuestions)?activeQuestions.length:0;
+      const answered=studying?Math.min(total,Math.max(0,currentQIndex+(isAnswered?1:0))):0;
+      const currentState={status:studying?'studying':(currentSubject?'selecting':'idle'),subjectName:currentSubject?.name||'',
+        modeName:currentSubject?getCurrentStudyModeName():'',roundName:currentSubject?getCurrentStudyRoundLabel():'',
+        answeredCount:answered,totalCount:total,currentQuestion:studying&&total?Math.min(total,currentQIndex+1):0,
+        startedAt:studying?(Number(studySessionStartedAt)||Date.now()):0};
+      fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/,'')+'/api/presence/state',{method:'POST',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId:myPlayerId,currentState}),keepalive:true,cache:'no-store'
+      }).catch(error=>console.warn('[Nurse＋] 演習進捗の同期に失敗:',error));
+    }
+    function bindPresenceAdminRealtime() {
+      if(presenceAdminRealtimeBound||!db||!sessionStorage.getItem('nurse_line_admin_session'))return;
+      presenceAdminRealtimeBound=true;
+      db.ref('presence/current').on('value',snapshot=>{
+        const states=snapshot.val()||{};
+        renderAdminOnlineDevices(presenceAdminRealtimeDevices.map(device=>({...device,currentState:states[device.visitorId]||device.currentState||{}})));
+      },error=>{console.warn('[Nurse＋] 接続端末のリアルタイム監視に失敗:',error);presenceAdminRealtimeBound=false;});
     }
 
     function getCurrentStudyModeName() {
@@ -6129,6 +6168,7 @@ list = list.map(q => {
       document.getElementById('screen-quiz-play').classList.remove('hidden');
       nurseQuizSessionActive = true;
       renderQuestion();
+      sendPresenceStudyProgress();
     }
 
     function renderQuestion() {
@@ -6138,6 +6178,7 @@ list = list.map(q => {
       const total = activeQuestions.length;
 
       document.getElementById('quiz-progress-text').textContent = `QUESTION ${currentQIndex + 1} / ${total}`;
+      sendPresenceStudyProgress();
       document.getElementById('quiz-score-live').textContent = `正解: ${score}`;
      
       const qNumText = `Q${currentQIndex + 1}` + (q.isMultiple ? ` 【複数選択問題 (${q.answers.length}つ選択)】` : '');
@@ -6372,6 +6413,7 @@ list = list.map(q => {
       const q = activeQuestions[currentQIndex];
       if (!q || isAnswered) return;
       isAnswered = true;
+      sendPresenceStudyProgress();
       const normalize = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[\s　]/g, '').replace(/[。．、，]/g, '');
       const correct = !isTimeout && selectedTrue === q.answer &&
         (q.answer === true || [q.correctTerm, ...(q.acceptedTerms || [])].some(target => normalize(term) === normalize(target)));
@@ -6431,6 +6473,7 @@ list = list.map(q => {
 
     function evaluateFillAnswers(userTexts, isTimeout) {
       isAnswered = true;
+      sendPresenceStudyProgress();
       const q = activeQuestions[currentQIndex];
       const inputs = Array.from(document.querySelectorAll('[id^="fill-answer-"]')).sort((a, b) => {
         const order = (el) => String(el.dataset.fillNumber || '').charCodeAt(0);
@@ -6492,6 +6535,7 @@ list = list.map(q => {
 
     function evaluateKeyboardAnswer(userText, isTimeout) {
       isAnswered = true;
+      sendPresenceStudyProgress();
       const q = activeQuestions[currentQIndex];
       const kbInput = document.getElementById('quiz-keyboard-input');
       const fbBox = document.getElementById('quiz-feedback-box');
@@ -6534,6 +6578,7 @@ list = list.map(q => {
 
     function evaluateAnswers(userSelectedArray, isTimeout) {
       isAnswered = true;
+      sendPresenceStudyProgress();
       const q = activeQuestions[currentQIndex];
       const buttons = document.querySelectorAll('.quiz-opt-btn');
       const submitBtn = document.getElementById('quiz-submit-multi-btn');
@@ -6606,6 +6651,7 @@ list = list.map(q => {
 
     function nextQuestion() {
       currentQIndex++;
+      sendPresenceStudyProgress();
       if (currentQIndex >= activeQuestions.length) {
         showResultScreen();
       } else {
