@@ -58,9 +58,21 @@
     const q = state.questions[state.index];
     const header = $('header', 'np-exam-header');
     const title = $('div', 'np-exam-title', state.subject || '本番モード');
+    const headerActions = $('div', 'np-exam-header-actions');
     const timer = $('strong', 'np-exam-timer');
     timer.id = 'np-exam-countdown';
-    header.append(title, timer);
+    const abort = $('button', 'np-exam-button secondary np-exam-abort', '中断');
+    abort.type = 'button';
+    abort.addEventListener('click', () => {
+      if (!confirm('本番モードを中断して設定画面に戻りますか？\n回答内容は保存されません。')) return;
+      state = null;
+      removeTimer();
+      localStorage.removeItem(STORAGE_KEY);
+      root.classList.add('hidden');
+      exitHandler();
+    });
+    headerActions.append(timer, abort);
+    header.append(title, headerActions);
     const progress = $('p', 'np-exam-progress', '問題 ' + (state.index + 1) + ' / 50');
     const card = $('section', 'np-exam-card');
     card.append($('h2', 'np-exam-question', q.q || '問題文がありません'));
@@ -155,7 +167,7 @@
       section.append($('p', 'np-exam-explanation', row.q.exp || '解説はありません。'));
       root.append(section);
     });
-    const exit = $('button', 'np-exam-button', '設定画面へ戻る');
+    const exit = $('button', 'np-exam-button', '終了する');
     exit.addEventListener('click', () => {
       root.classList.add('hidden');
       exitHandler();
