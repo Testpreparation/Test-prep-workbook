@@ -289,9 +289,9 @@
         const startedAt=Number(device.currentState?.startedAt)||0;
         const elapsedSeconds=startedAt&&(presenceStatus==='studying'||presenceStatus==='result')?Math.max(0,Math.floor((Date.now()-startedAt)/1000)):0;
         const elapsedText=elapsedSeconds?Math.floor(elapsedSeconds/60)+'分'+String(elapsedSeconds%60).padStart(2,'0')+'秒':'--';
-        const activity = presenceStatus === 'studying' ? '演習中'
+        const activity = escapeVisitorHistoryText(device.currentState?.activityName || (presenceStatus === 'studying' ? '演習中'
           : presenceStatus === 'result' ? '結果確認中'
-          : presenceStatus === 'selecting' ? '設定・問題選択中' : '待機中';
+          : presenceStatus === 'selecting' ? '設定・問題選択中' : '待機中'));
         const lastSeen = Number(device.lastSeen);
         const time = Number.isFinite(lastSeen) && lastSeen > 0
           ? new Date(lastSeen).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) : '--:--';
@@ -311,6 +311,50 @@
       }).join('');
     }
 
+    const PRESENCE_SCREEN_LABELS = {
+      'screen-dashboard': 'ホーム画面',
+      'screen-subjects': '科目選択中',
+      'screen-semester-select': '学期選択中',
+      'screen-constitution-mode-select': 'モード選択中',
+      'screen-physiology-mode-select': 'モード選択中',
+      'screen-physiology-autumn-mode-select': 'モード選択中',
+      'screen-anatomy-mode-select': 'モード選択中',
+      'screen-anatomy-format-select': '出題形式選択中',
+      'screen-nursing-overview-mode-select': 'モード選択中',
+      'screen-publichealth-mode-select': 'モード選択中',
+      'screen-publichealth-exercise-type': '演習形式選択中',
+      'screen-publichealth-round-select': '回数選択中',
+      'screen-phn-mode-select': 'モード選択中',
+      'screen-pathology-mode-select': 'モード選択中',
+      'screen-pathology-round-select': '回数選択中',
+      'screen-pharmacology-mode-select': 'モード選択中',
+      'screen-nursing-method-3-mode-select': 'モード選択中',
+      'screen-nutrition-mode-select': 'モード選択中',
+      'screen-nutrition-round-select': '回数選択中',
+      'screen-nursing-mode-select': 'モード選択中',
+      'screen-biochemistry-format-select': '出題形式選択中',
+      'screen-time-select': '制限時間設定中',
+      'screen-round-select': '回数選択中',
+      'screen-quiz-start': '演習開始前',
+      'screen-public-health-people': '人数・対象選択中',
+      'screen-quiz-play': '演習中',
+      'screen-quiz-result': '結果確認中',
+      'screen-past-exams': '過去問閲覧中',
+      'screen-data-analysis': 'データ分析画面'
+    };
+    function getPresenceScreenInfo() {
+      const examScreen = document.getElementById('np-exam-screen');
+      if (examScreen && !examScreen.classList.contains('hidden')) {
+        return { screenId: 'np-exam-screen', activityName: '本番モード演習中' };
+      }
+      const visible = Array.from(document.querySelectorAll('[id^="screen-"]'))
+        .filter(screen => !screen.classList.contains('hidden') && screen.id !== 'screen-dashboard-bottom-menu');
+      const screen = visible.find(item => Object.prototype.hasOwnProperty.call(PRESENCE_SCREEN_LABELS, item.id));
+      return screen
+        ? { screenId: screen.id, activityName: PRESENCE_SCREEN_LABELS[screen.id] }
+        : { screenId: '', activityName: '待機中' };
+    }
+
     let presenceAdminRealtimeBound = false;
     let presenceAdminRealtimeDevices = [];
     let presenceClientStateOverride = null;
@@ -322,7 +366,9 @@
       const showingResult=!!(resultScreen&&!resultScreen.classList.contains('hidden'));
       const total=(studying||showingResult)&&Array.isArray(activeQuestions)?activeQuestions.length:0;
       const answered=showingResult?total:(studying?Math.min(total,Math.max(0,currentQIndex+(isAnswered?1:0))):0);
+      const screenInfo = getPresenceScreenInfo();
       const currentState={status:showingResult?'result':(studying?'studying':(currentSubject?'selecting':'idle')),
+        activityName:screenInfo.activityName,screenId:screenInfo.screenId,
         subjectName:currentSubject?.name||'',modeName:currentSubject?getCurrentStudyModeName():'',roundName:currentSubject?getCurrentStudyRoundLabel():'',
         answeredCount:answered,totalCount:total,currentQuestion:(studying||showingResult)&&total?Math.min(total,currentQIndex+1):0,
         startedAt:(studying||showingResult)?(Number(studySessionStartedAt)||Date.now()):0,...(override||{})};
@@ -427,8 +473,10 @@
           const isStudying = !!(quizPlayScreen && !quizPlayScreen.classList.contains('hidden'));
           const isResult = !!(quizResultScreen && !quizResultScreen.classList.contains('hidden'));
           const isExamModeVisible = !!(examScreen && !examScreen.classList.contains('hidden'));
-          const currentState = isExamModeVisible && presenceClientStateOverride ? presenceClientStateOverride : {
+          const screenInfo = getPresenceScreenInfo();
+          const currentState = isExamModeVisible && presenceClientStateOverride ? { ...presenceClientStateOverride, ...screenInfo } : {
             status: isResult ? 'result' : (isStudying ? 'studying' : (currentSubject ? 'selecting' : 'idle')),
+            ...screenInfo,
             subjectName: currentSubject?.name || '',
             modeName: currentSubject ? getCurrentStudyModeName() : '',
             roundName: currentSubject ? getCurrentStudyRoundLabel() : '',
