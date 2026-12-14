@@ -4974,14 +4974,14 @@
     function npRefreshQuizStars() {
       npPrimePhysiologyQuizData();
       npPrimePublicHealthNursingQuizData();
-      const addStar=(button,yes)=>{
+      const addStar=(button,yes,label='問題あり')=>{
         if(!button)return;
         button.querySelectorAll(':scope > .np-quiz-star').forEach(el=>el.remove());
         if(!yes)return;
         if(!button.style.position && !button.classList.contains('relative'))button.classList.add('relative');
         const star=document.createElement('span');
         star.className='np-quiz-star';
-        star.setAttribute('aria-label','問題あり');
+        star.setAttribute('aria-label',label);
         star.textContent='★';
         star.style.cssText='position:absolute;left:8px;bottom:6px;font-size:9px;line-height:1;color:#8b72a8;pointer-events:none;z-index:2;';
         button.appendChild(star);
@@ -4999,7 +4999,8 @@
         if(!screen)return;
         screen.querySelectorAll('button[onclick]').forEach(button=>{
           const keys=npQuizKeysForSelection(button);
-          if(keys)addStar(button,npHasQuizData(keys));
+          const isAiLecture= id==='screen-publichealth-mode-select' && button.getAttribute('onclick')?.includes("selectPublicHealthMode('ai_lecture')");
+          if(keys || isAiLecture)addStar(button,isAiLecture || npHasQuizData(keys),isAiLecture?'講義あり':'問題あり');
         });
       });
       const roundScreen=document.getElementById('screen-round-select');
