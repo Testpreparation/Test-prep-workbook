@@ -84,6 +84,11 @@
         } else selected = [idx];
         state.answers[state.index] = selected;
         persist();
+        const allAnswered = state.answers.every((answer, questionIndex) => {
+          const required = state.questions[questionIndex].answers.length;
+          return Array.isArray(answer) && answer.length >= Math.max(1, required);
+        });
+        if (allAnswered) finish(false);
       });
       label.append(input, $('span', '', String(option)));
       options.append(label);
