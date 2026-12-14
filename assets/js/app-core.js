@@ -5348,13 +5348,23 @@
       const remainingSeconds = Math.round(seconds % 60);
       return minutes + '分' + String(remainingSeconds).padStart(2, '0') + '秒';
     }
+    function formatPublicHealthAiLectureClock(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return '--:--';
+      const total = Math.floor(seconds);
+      return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+    }
     function renderPublicHealthAiLectureDurations(videoDuration = 0) {
       for (let round = 1; round <= 8; round++) {
         const start = publicHealthAiLectureStartTimes[round];
         const end = getPublicHealthAiLectureEndTime(round, videoDuration);
         const seconds = publicHealthAiLectureDurationsSeconds[round] || (Number.isFinite(end) ? end - start : 0);
         const label = document.getElementById('publichealth-ai-lecture-duration-' + round);
-        if (label) label.textContent = '再生時間：' + formatPublicHealthAiLectureDuration(seconds);
+        if (label) {
+          const range = Number.isFinite(end)
+            ? formatPublicHealthAiLectureClock(start) + '〜' + formatPublicHealthAiLectureClock(end)
+            : '終了時刻は動画読み込み後に表示';
+          label.textContent = '動画内 ' + range + ' ／ 視聴時間 ' + formatPublicHealthAiLectureDuration(seconds);
+        }
       }
     }
     const PUBLIC_HEALTH_AI_PROGRESS_KEY = 'nurse_public_health_ai_lecture_progress_v1';
