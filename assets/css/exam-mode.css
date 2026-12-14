@@ -26,3 +26,39 @@
 .np-exam-result-item .incorrect{color:#fb7185;font-weight:700}
 .np-exam-explanation{margin-top:10px;white-space:pre-wrap;line-height:1.7;color:#cbd5e1}
 @media(max-width:480px){.np-exam-jump{grid-template-columns:repeat(5,minmax(0,1fr))}.np-exam-nav .np-exam-button{flex:1;padding:12px 8px}}
+
+/* 本番モード画面：ライトテーマ */
+html.np-light-theme .np-exam-screen{
+  background:linear-gradient(145deg,#fffdfd 0%,#f8f3ff 58%,#f0f9f6 100%);
+  color:#51465f;
+}
+html.np-light-theme .np-exam-header{border-color:#e8def3}
+html.np-light-theme .np-exam-progress,
+html.np-light-theme .np-exam-note,
+html.np-light-theme .np-exam-subject{color:#81758f}
+html.np-light-theme .np-exam-card,
+html.np-light-theme .np-exam-result-item{
+  background:linear-gradient(145deg,#fff 0%,#faf7ff 72%,#f1faf6 100%);
+  border-color:#e8def3;
+  box-shadow:0 8px 24px rgba(91,72,116,.08);
+}
+html.np-light-theme .np-exam-option{
+  background:#fff;
+  border-color:#e2d8f0;
+  color:#51465f;
+}
+html.np-light-theme .np-exam-option:has(input:checked){
+  background:#f3edfb;
+  border-color:#b9a2df;
+}
+html.np-light-theme .np-exam-button{
+  background:#d8c8f4;
+  color:#514166;
+}
+html.np-light-theme .np-exam-button.secondary{
+  background:#eee7f7;
+  color:#67547e;
+}
+html.np-light-theme .np-exam-jump button{border-color:#d8c8f4;color:#67547e}
+html.np-light-theme .np-exam-jump button.answered{background:#eaf7f2;border-color:#8acdb5;color:#276b57}
+html.np-light-theme .np-exam-explanation{color:#675d75}
