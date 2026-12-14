@@ -898,6 +898,17 @@
 
         <div class="space-y-3 pt-2">
 
+          <button onclick="selectPublicHealthMode('ai_lecture')" class="card-item w-full p-4 rounded-xl text-left flex items-center justify-between group">
+            <div class="flex items-center gap-3">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 font-mono text-xs font-bold">PUB-AI</span>
+              <div>
+                <div class="text-sm font-medium text-slate-100 group-hover:text-amber-300 transition">AI講義</div>
+                <div class="text-[11px] text-slate-400 font-light mt-0.5">第1回〜第8回の講義動画・解説</div>
+              </div>
+            </div>
+            <span class="text-slate-500 group-hover:text-amber-400 transition text-sm">→</span>
+          </button>
+
           <button onclick="selectPublicHealthMode('exercise')" class="card-item w-full p-4 rounded-xl text-left flex items-center justify-between group">
             <div class="flex items-center gap-3">
               <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-xs font-bold">PUB-2</span>
@@ -941,6 +952,68 @@
             </div>
             <span class="text-slate-500 group-hover:text-amber-400 transition text-sm">→</span>
           </button>
+        </div>
+      </div>
+
+      <div id="screen-publichealth-ai-lectures" class="hidden space-y-4">
+        <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
+          <button onclick="showPublicHealthModeSelectionScreen()" class="text-xs text-amber-500 hover:underline">← モード選択へ戻る</button>
+          <span class="serif-title text-sm text-slate-300">公衆衛生学 AI講義</span>
+          <button onclick="showSubjectScreen()" class="text-xs text-amber-500 hover:underline">科目一覧</button>
+        </div>
+        <p class="text-[11px] text-slate-400">講義を選択してください。</p>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="openPublicHealthAiLecture(1)" class="card-item p-4 rounded-xl text-left">
+            <div class="text-xs text-amber-500 font-mono">AI LECTURE 01</div>
+            <div class="text-sm font-medium text-slate-100 mt-1">第1回</div>
+            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+          </button>
+          <button onclick="openPublicHealthAiLecture(2)" class="card-item p-4 rounded-xl text-left">
+            <div class="text-xs text-amber-500 font-mono">AI LECTURE 02</div>
+            <div class="text-sm font-medium text-slate-100 mt-1">第2回</div>
+            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+          </button>
+          <button onclick="openPublicHealthAiLecture(3)" class="card-item p-4 rounded-xl text-left">
+            <div class="text-xs text-amber-500 font-mono">AI LECTURE 03</div>
+            <div class="text-sm font-medium text-slate-100 mt-1">第3回</div>
+            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+          </button>
+          <button onclick="openPublicHealthAiLecture(4)" class="card-item p-4 rounded-xl text-left">
+            <div class="text-xs text-amber-500 font-mono">AI LECTURE 04</div>
+            <div class="text-sm font-medium text-slate-100 mt-1">第4回</div>
+            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+          </button>
+          <button onclick="openPublicHealthAiLecture(5)" class="card-item p-4 rounded-xl text-left">
+            <div class="text-xs text-amber-500 font-mono">AI LECTURE 05</div>
+            <div class="text-sm font-medium text-slate-100 mt-1">第5回</div>
+            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+          </button>
+          <button onclick="openPublicHealthAiLecture(6)" class="card-item p-4 rounded-xl text-left">
+            <div class="text-xs text-amber-500 font-mono">AI LECTURE 06</div>
+            <div class="text-sm font-medium text-slate-100 mt-1">第6回</div>
+            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+          </button>
+          <button onclick="openPublicHealthAiLecture(7)" class="card-item p-4 rounded-xl text-left">
+            <div class="text-xs text-amber-500 font-mono">AI LECTURE 07</div>
+            <div class="text-sm font-medium text-slate-100 mt-1">第7回</div>
+            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+          </button>
+          <button onclick="openPublicHealthAiLecture(8)" class="card-item p-4 rounded-xl text-left">
+            <div class="text-xs text-amber-500 font-mono">AI LECTURE 08</div>
+            <div class="text-sm font-medium text-slate-100 mt-1">第8回</div>
+            <div class="text-[10px] text-slate-400 mt-1">講義動画・解説</div>
+          </button>
+        </div>
+      </div>
+      <div id="screen-publichealth-ai-lecture-player" class="hidden space-y-4">
+        <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
+          <button onclick="showPublicHealthAiLectures()" class="text-xs text-amber-500 hover:underline">← 講義一覧へ戻る</button>
+          <span id="publichealth-ai-lecture-title" class="serif-title text-sm text-slate-300">AI講義</span>
+          <button onclick="showSubjectScreen()" class="text-xs text-amber-500 hover:underline">科目一覧</button>
+        </div>
+        <div class="card-item rounded-xl p-4 space-y-3">
+          <video id="publichealth-ai-lecture-video" class="w-full rounded-lg bg-black aspect-video" controls playsinline preload="metadata"></video>
+          <p id="publichealth-ai-lecture-status" class="text-xs text-slate-400">この講義の動画は準備中です。</p>
         </div>
       </div>
 
