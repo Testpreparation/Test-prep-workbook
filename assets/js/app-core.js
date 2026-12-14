@@ -313,8 +313,11 @@
 
     const PRESENCE_SCREEN_LABELS = {
       'screen-dashboard': 'ホーム画面',
+      'screen-dashboard-bottom-menu': 'ホーム画面（下部メニュー）',
       'screen-subjects': '科目選択中',
       'screen-bottom-menu-flashcard-subjects': '暗記カードの科目選択中',
+      'screen-data-analysis': 'データ分析画面',
+      'screen-past-exams': '過去問一覧画面',
       'screen-semester-select': '学期選択中',
       'screen-constitution-mode-select': 'モード選択中',
       'screen-physiology-mode-select': 'モード選択中',
@@ -361,7 +364,19 @@
       }
       const bottomDashboard = document.getElementById('screen-dashboard-bottom-menu');
       if (isVisible(bottomDashboard)) {
-        return { screenId: 'screen-dashboard-bottom-menu', activityName: 'ホーム画面' };
+        return { screenId: 'screen-dashboard-bottom-menu', activityName: 'ホーム画面（下部メニュー）' };
+      }
+      const dataAnalysis = document.getElementById('screen-data-analysis');
+      if (isVisible(dataAnalysis)) {
+        return { screenId: 'screen-data-analysis', activityName: 'データ分析画面' };
+      }
+      const subjectScreen = document.getElementById('screen-subjects');
+      if (isVisible(subjectScreen)) {
+        const isFlashcardPage = currentSubjectPageIndex === 1 || flashcardOpenedFromBottomMenu;
+        return {
+          screenId: 'screen-subjects',
+          activityName: isFlashcardPage ? '暗記カードの科目選択中' : '演習科目の選択中'
+        };
       }
       const visible = Array.from(document.querySelectorAll('[id^="screen-"]'))
         .filter(screen => isVisible(screen));
