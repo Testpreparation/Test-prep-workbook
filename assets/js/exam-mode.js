@@ -13,7 +13,7 @@
     return el;
   };
   const validQuestions = questions => Array.isArray(questions) && questions.length >= 50 &&
-    questions.every(q => q && !q.enableKeyboard && !q.wordBox && q.answerMode !== 'truefalse-term' &&
+    questions.every(q => q && q._npExamExplicitOptions === true && !q.enableKeyboard && !q.wordBox && q.answerMode !== 'truefalse-term' &&
       Array.isArray(q.options) && q.options.length >= 2 &&
       q.options.every(option => typeof option === 'string' || typeof option === 'number') &&
       Array.isArray(q.answers) && q.answers.length > 0 &&
