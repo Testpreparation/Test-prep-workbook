@@ -5343,6 +5343,7 @@
     let publicHealthAiYouTubeApiPromise = null;
     let publicHealthAiProgressTimer = null;
     let publicHealthAiLastSavedTime = 0;
+    let publicHealthAiCompletingSegment = false;
 
     function getPublicHealthAiProgress() {
       try {
@@ -5419,6 +5420,7 @@
         const duration = publicHealthAiYouTubePlayer.getDuration();
         const nextStartTime = publicHealthAiLectureStartTimes[Number(currentPublicHealthAiLecture) + 1];
         if (nextStartTime && currentTime >= nextStartTime) {
+          publicHealthAiCompletingSegment = true;
           publicHealthAiYouTubePlayer.pauseVideo();
           saveCurrentPublicHealthAiYouTubeProgress(true, nextStartTime);
           recordPresenceEvent('lecture_complete', {
@@ -5466,6 +5468,7 @@
         const savedTime = savedItem.completed ? 0 : (Number(savedItem.currentTime) || 0);
         const startAt = Math.max(startTime, savedTime);
         publicHealthAiYouTubePlayer = new YT.Player('publichealth-ai-lecture-video', {
+          width: '100%', height: '100%',
           videoId: PUBLIC_HEALTH_AI_YOUTUBE_VIDEO_ID,
           host: 'https://www.youtube-nocookie.com',
           playerVars: {
@@ -5481,6 +5484,7 @@
               }
               publicHealthAiYouTubeReady = true;
               publicHealthAiLastSavedTime = startAt;
+              if (startAt > 0) event.target.seekTo(startAt, true);
               const rateSelect = document.querySelector('#screen-publichealth-ai-lecture-player select[aria-label="再生速度"]');
               if (rateSelect) event.target.setPlaybackRate(Number(rateSelect.value) || 1);
               status.textContent = '動画を読み込みました。再生できます。';
@@ -5495,6 +5499,11 @@
                 startPublicHealthAiProgressTimer();
                 status.textContent = '講義を再生中です。';
               } else if (event.data === YT.PlayerState.PAUSED) {
+                if (publicHealthAiCompletingSegment) {
+                  publicHealthAiCompletingSegment = false;
+                  clearPublicHealthAiProgressTimer();
+                  return;
+                }
                 saveCurrentPublicHealthAiYouTubeProgress(false);
                 clearPublicHealthAiProgressTimer();
                 status.textContent = '一時停止中です。';
