@@ -247,7 +247,6 @@
         if (todayEl) todayEl.textContent = (Number(result.todayCount) || 0) + ' 人';
         presenceAdminRealtimeDevices=result.onlineDevices||[];
         renderAdminOnlineDevices(presenceAdminRealtimeDevices);
-        bindPresenceAdminRealtime();
         nurseLastVisitorHistoryData = result.history || {};
         renderVisitorHistory(nurseLastVisitorHistoryData);
       } catch (error) {
@@ -447,13 +446,29 @@
       }).catch(error=>console.warn('[Nurse＋] 演習進捗の同期に失敗:',error));
     }
     window.sendPresenceStudyProgress=sendPresenceStudyProgress;
-    function bindPresenceAdminRealtime() {
-      if(presenceAdminRealtimeBound||!db||!sessionStorage.getItem('nurse_line_admin_session'))return;
-      presenceAdminRealtimeBound=true;
-      db.ref('presence/current').on('value',snapshot=>{
-        const states=snapshot.val()||{};
-        renderAdminOnlineDevices(presenceAdminRealtimeDevices.map(device=>({...device,currentState:states[device.visitorId]||device.currentState||{}})));
-      },error=>{console.warn('[Nurse＋] 接続端末のリアルタイム監視に失敗:',error);presenceAdminRealtimeBound=false;});
+    let presenceAdminStreamController = null;
+    let presenceAdminStreamStarting = false;
+    async function bindPresenceAdminRealtime() {
+      const adminToken = sessionStorage.getItem('nurse_line_admin_session');
+      if (presenceAdminStreamStarting || (presenceAdminStreamController && !presenceAdminStreamController.signal.aborted) || !adminToken) return;
+      presenceAdminStreamStarting = true;
+      const controller = new AbortController(); presenceAdminStreamController = controller; presenceAdminRealtimeBound = true;
+      try {
+        while (!controller.signal.aborted && sessionStorage.getItem('nurse_line_admin_session') === adminToken) {
+          try {
+            const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\\/$/, '') + '/api/admin/presence/stream', { headers: { Authorization: 'Bearer ' + adminToken }, cache: 'no-store', signal: controller.signal });
+            if (response.status === 401) { promptAdminReauthentication(); break; }
+            if (!response.ok || !response.body) throw new Error('SSE接続失敗: ' + response.status);
+            const reader = response.body.getReader(), decoder = new TextDecoder(); let buffer = '';
+            while (!controller.signal.aborted) {
+              const chunk = await reader.read(); if (chunk.done) break;
+              buffer += decoder.decode(chunk.value, { stream: true }); const events = buffer.split('\\n\\n'); buffer = events.pop() || '';
+              if (events.some(event => event.split('\\n').some(line => line.trim() === 'event: presence'))) refreshAdminPresence();
+            }
+          } catch (error) { if (controller.signal.aborted) break; console.warn('[Nurse＋] Firebaseリアルタイム通知が切断されました。再接続します:', error); }
+          if (!controller.signal.aborted) await new Promise(resolve => setTimeout(resolve, 3000));
+        }
+      } finally { if (presenceAdminStreamController === controller) presenceAdminStreamController = null; presenceAdminStreamStarting = false; presenceAdminRealtimeBound = false; }
     }
 
     function getCurrentStudyModeName() {
@@ -569,6 +584,7 @@
       }
       if (sessionStorage.getItem('nurse_line_admin_session')) {
         refreshAdminPresence();
+        bindPresenceAdminRealtime();
         if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 5000);
       }
       loadSecurePastExamHistory();
