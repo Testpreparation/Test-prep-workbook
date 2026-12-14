@@ -311,6 +311,7 @@
 
     let presenceAdminRealtimeBound = false;
     let presenceAdminRealtimeDevices = [];
+    let presenceClientStateOverride = null;
     function sendPresenceStudyProgress(override) {
       if (!myPlayerId || !/^usr_[a-z0-9]{5,20}$/i.test(String(myPlayerId))) return;
       const playScreen=document.getElementById('screen-quiz-play');
@@ -323,6 +324,7 @@
         subjectName:currentSubject?.name||'',modeName:currentSubject?getCurrentStudyModeName():'',roundName:currentSubject?getCurrentStudyRoundLabel():'',
         answeredCount:answered,totalCount:total,currentQuestion:(studying||showingResult)&&total?Math.min(total,currentQIndex+1):0,
         startedAt:(studying||showingResult)?(Number(studySessionStartedAt)||Date.now()):0,...(override||{})};
+      if (override) presenceClientStateOverride = currentState;
       fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/,'')+'/api/presence/state',{method:'POST',
         headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId:myPlayerId,currentState}),keepalive:true,cache:'no-store'
       }).catch(error=>console.warn('[Nurse＋] 演習進捗の同期に失敗:',error));
@@ -418,16 +420,20 @@
       if (!presenceHeartbeatTimer) {
         presenceHeartbeatTimer = setInterval(() => {
           const quizPlayScreen = document.getElementById('screen-quiz-play');
+          const quizResultScreen = document.getElementById('screen-quiz-result');
+          const examScreen = document.getElementById('np-exam-screen');
           const isStudying = !!(quizPlayScreen && !quizPlayScreen.classList.contains('hidden'));
-          const currentState = {
-            status: isStudying ? 'studying' : (currentSubject ? 'selecting' : 'idle'),
+          const isResult = !!(quizResultScreen && !quizResultScreen.classList.contains('hidden'));
+          const isExamModeVisible = !!(examScreen && !examScreen.classList.contains('hidden'));
+          const currentState = isExamModeVisible && presenceClientStateOverride ? presenceClientStateOverride : {
+            status: isResult ? 'result' : (isStudying ? 'studying' : (currentSubject ? 'selecting' : 'idle')),
             subjectName: currentSubject?.name || '',
             modeName: currentSubject ? getCurrentStudyModeName() : '',
             roundName: currentSubject ? getCurrentStudyRoundLabel() : '',
-            answeredCount: isStudying ? Math.min(activeQuestions.length, Math.max(0, currentQIndex + (isAnswered ? 1 : 0))) : 0,
-            totalCount: isStudying && Array.isArray(activeQuestions) ? activeQuestions.length : 0,
-            currentQuestion: isStudying && activeQuestions.length ? currentQIndex + 1 : 0,
-            startedAt: isStudying ? Number(studySessionStartedAt) || Date.now() : 0
+            answeredCount: isResult ? activeQuestions.length : (isStudying ? Math.min(activeQuestions.length, Math.max(0, currentQIndex + (isAnswered ? 1 : 0))) : 0),
+            totalCount: (isStudying || isResult) && Array.isArray(activeQuestions) ? activeQuestions.length : 0,
+            currentQuestion: (isStudying || isResult) && activeQuestions.length ? currentQIndex + 1 : 0,
+            startedAt: (isStudying || isResult) ? Number(studySessionStartedAt) || Date.now() : 0
           };
           fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/presence/heartbeat', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
