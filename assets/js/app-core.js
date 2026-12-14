@@ -275,13 +275,21 @@
       list.innerHTML = rows.map(device => {
         const displayName = escapeVisitorHistoryText(device.displayName || device.deviceName || '不明な端末');
         const deviceName = escapeVisitorHistoryText(device.deviceName || '不明な端末');
+        const subjectName = escapeVisitorHistoryText(device.currentState?.subjectName || '');
+        const modeName = escapeVisitorHistoryText(device.currentState?.modeName || '');
+        const roundName = escapeVisitorHistoryText(device.currentState?.roundName || '');
+        const activity = device.currentState?.status === 'studying' ? '演習中'
+          : device.currentState?.status === 'selecting' ? '設定・問題選択中' : '待機中';
         const lastSeen = Number(device.lastSeen);
         const time = Number.isFinite(lastSeen) && lastSeen > 0
           ? new Date(lastSeen).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) : '--:--';
-        return '<div class="flex items-center justify-between gap-3 rounded-lg bg-slate-950 border border-slate-800 p-2.5">' +
-          '<div class="min-w-0"><div class="text-[11px] text-slate-200 truncate">' + displayName + '</div>' +
+        const detail = [subjectName, modeName, roundName].filter(Boolean).join(' ・ ');
+        return '<div class="rounded-lg bg-slate-950 border border-slate-800 p-2.5 space-y-1.5">' +
+          '<div class="flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-[11px] text-slate-200 truncate">' + displayName + '</div>' +
           '<div class="text-[9px] text-slate-500 truncate">' + deviceName + '</div></div>' +
-          '<div class="text-[9px] text-emerald-400 whitespace-nowrap">接続中 ・ ' + time + '</div></div>';
+          '<div class="text-[9px] text-emerald-400 whitespace-nowrap">接続中 ・ ' + time + '</div></div>' +
+          '<div class="flex items-center gap-2 text-[10px]"><span class="text-amber-300">' + activity + '</span>' +
+          (detail ? '<span class="text-slate-400 truncate">' + detail + '</span>' : '') + '</div></div>';
       }).join('');
     }
 
@@ -365,12 +373,21 @@
       }).catch(error => console.warn('[Nurse＋] 閲覧記録を送信できませんでした:', error));
       if (!presenceHeartbeatTimer) {
         presenceHeartbeatTimer = setInterval(() => {
+          const quizPlayScreen = document.getElementById('screen-quiz-play');
+          const isStudying = !!(quizPlayScreen && !quizPlayScreen.classList.contains('hidden'));
+          const currentState = {
+            status: isStudying ? 'studying' : (currentSubject ? 'selecting' : 'idle'),
+            subjectName: currentSubject?.name || '',
+            modeName: currentSubject ? getCurrentStudyModeName() : '',
+            roundName: currentSubject ? getCurrentStudyRoundLabel() : ''
+          };
           fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/presence/heartbeat', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitorId: myPlayerId }), keepalive: true, cache: 'no-store'
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ visitorId: myPlayerId, currentState }), keepalive: true, cache: 'no-store'
           }).then(response => {
             if (!response.ok) console.warn('[Nurse＋] オンライン状態の更新に失敗:', response.status);
           }).catch(error => console.warn('[Nurse＋] オンライン状態を更新できませんでした:', error));
-        }, 30000);
+        }, 5000);
       }
       if (sessionStorage.getItem('nurse_line_admin_session')) {
         refreshAdminPresence();
