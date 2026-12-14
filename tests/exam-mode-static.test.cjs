@@ -66,3 +66,14 @@ test('exam mode screen supports the light theme', () => {
   assert.match(fs.readFileSync('assets/css/exam-mode.css', 'utf8'), /html\.np-light-theme \.np-exam-screen/);
   assert.match(fs.readFileSync('assets/css/exam-mode.css', 'utf8'), /html\.np-light-theme \.np-exam-option/);
 });
+
+
+test('exam mode uses a fixed-height question area and provides interrupt and finish controls', () => {
+  const examJs = fs.readFileSync('assets/js/exam-mode.js', 'utf8');
+  const examCss = fs.readFileSync('assets/css/exam-mode.css', 'utf8');
+  assert.match(examJs, /np-exam-abort', '中断'/);
+  assert.match(examJs, /終了する/);
+  assert.match(examJs, /localStorage\.removeItem\(STORAGE_KEY\)/);
+  assert.match(examCss, /height:180px/);
+  assert.match(examCss, /overflow-y:auto/);
+});
