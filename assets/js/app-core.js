@@ -5214,6 +5214,12 @@
       const toggle = document.getElementById('exam-mode-toggle');
       if (!enabled) {
         npExamModeSelected = false;
+        const timeSetting = document.getElementById('normal-time-limit-setting');
+        if (timeSetting) timeSetting.classList.remove('hidden');
+        const examTimeSetting = document.getElementById('exam-mode-time-limit');
+        if (examTimeSetting) examTimeSetting.classList.add('hidden');
+        const countSetting = document.getElementById('combined-count-selector');
+        if (countSetting) countSetting.classList.toggle('hidden', !!currentSubject?.fixedCount);
         return;
       }
       const accepted = confirm('本番モードでは、50問を30分で解答します。\n\n・試験中は正解・不正解と解説は表示されません。\n・回答は試験終了まで変更できます。\n・50問の回答完了または30分経過で自動提出されます。\n・終了後に採点結果と解説を確認できます。\n・試験中は通常モードへ切り替えられません。\n\n本番モードを開始する設定にしますか？');
