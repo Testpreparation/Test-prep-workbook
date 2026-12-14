@@ -364,6 +364,11 @@
       if (isVisible(bottomDashboard)) {
         return { screenId: 'screen-dashboard-bottom-menu', activityName: '待機中' };
       }
+      // 通常ホームも明示的に優先する。非表示切替が遅れた選択画面が残っていても待機中を維持する。
+      const dashboard = document.getElementById('screen-dashboard');
+      if (isVisible(dashboard)) {
+        return { screenId: 'screen-dashboard', activityName: '待機中' };
+      }
       const dataAnalysis = document.getElementById('screen-data-analysis');
       if (isVisible(dataAnalysis)) {
         return { screenId: 'screen-data-analysis', activityName: 'データ分析画面' };
