@@ -158,15 +158,24 @@
     const score = $('p', 'np-exam-score', result.score + ' / 50 問正解（' + Math.round(result.score / 50 * 100) + '%）');
     const note = $('p', 'np-exam-note', result.timeout ? '制限時間終了により自動提出されました。' : '試験を提出しました。');
     root.append(heading, $('p', 'np-exam-subject', subject || ''), score, note);
+    const resultList = $('div', 'np-exam-result-list');
     result.rows.forEach(row => {
-      const section = $('section', 'np-exam-result-item');
-      section.append($('h2', '', '問題 ' + row.number + '：' + row.q.q));
-      section.append($('p', row.correct ? 'correct' : 'incorrect', row.correct ? '正解' : '不正解'));
-      section.append($('p', '', 'あなたの回答：' + (row.selected.length ? row.selected.map(i => row.q.options[i]).join('、') : '未回答')));
-      section.append($('p', '', '正解：' + row.q.answers.map(i => row.q.options[i]).join('、')));
-      section.append($('p', 'np-exam-explanation', row.q.exp || '解説はありません。'));
-      root.append(section);
+      const section = $('details', 'np-exam-result-item');
+      const summary = $('summary', 'np-exam-result-summary');
+      summary.append(
+        $('span', 'np-exam-result-number', '第' + row.number + '問'),
+        $('span', row.correct ? 'correct' : 'incorrect', row.correct ? '正解' : '不正解')
+      );
+      section.append(summary);
+      const content = $('div', 'np-exam-result-content');
+      content.append($('p', 'np-exam-result-question', row.q.q || '問題文がありません'));
+      content.append($('p', 'np-exam-result-answer', 'あなたの回答：' + (row.selected.length ? row.selected.map(i => row.q.options[i]).join('、') : '未回答')));
+      content.append($('p', 'np-exam-result-answer', '正解：' + row.q.answers.map(i => row.q.options[i]).join('、')));
+      content.append($('p', 'np-exam-explanation', row.q.exp || '解説はありません。'));
+      section.append(content);
+      resultList.append(section);
     });
+    root.append(resultList);
     const exit = $('button', 'np-exam-button', '終了する');
     exit.addEventListener('click', () => {
       root.classList.add('hidden');

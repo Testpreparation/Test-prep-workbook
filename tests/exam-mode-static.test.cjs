@@ -88,3 +88,19 @@ test('exam mode toggle is visible from initial markup and has distinct ON/OFF tr
   assert.match(css, /input:checked \+ span \{ background:#16a34a; \}/);
   assert.match(css, /input \+ span \{[\s\S]*background:#64748b/);
 });
+
+
+test('exam result renders all 50 questions as compact, initially closed independent accordions', () => {
+  assert.match(exam, /const resultList = \$\('div', 'np-exam-result-list'\)/);
+  assert.match(exam, /\$\('details', 'np-exam-result-item'\)/);
+  assert.match(exam, /\$\('summary', 'np-exam-result-summary'\)/);
+  assert.match(exam, /result\.rows\.forEach\(row =>/);
+  assert.match(exam, /np-exam-result-question/);
+  assert.match(exam, /np-exam-result-answer/);
+  assert.match(exam, /np-exam-explanation/);
+  assert.doesNotMatch(exam, /section\.open\s*=\s*true/);
+  const resultCss = fs.readFileSync('assets/css/exam-mode.css', 'utf8');
+  assert.match(resultCss, /\.np-exam-result-list[\s\S]*display:grid/);
+  assert.match(resultCss, /\.np-exam-result-item\[open\]/);
+  assert.match(resultCss, /html\.np-light-theme \.np-exam-result-item/);
+});
