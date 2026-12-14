@@ -49,6 +49,7 @@
   <!-- Nurse＋: subtle native-app tap feedback; no launch-screen changes. -->
   <link rel="stylesheet" href="./assets/css/nurse-plus-tap-feedback.css" id="nurse-plus-tap-feedback">
   <link rel="stylesheet" href="./assets/css/nurse-plus-selection-screens.css?v=20261210-card-size-3" id="nurse-plus-selection-screens-css">
+  <link rel="stylesheet" href="./assets/css/exam-mode.css?v=20261214-1">
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 relative selection:bg-amber-500/30 selection:text-amber-200">
   <!-- 起動画面は重いアプリ本体より先に配置し、外部通信・JS読込の成否に依存せず解除する。 -->
@@ -1260,6 +1261,15 @@
           </section>
         </div>
 
+        <section id="exam-mode-setting" class="hidden p-4 rounded-xl border border-amber-500/40 bg-amber-950/20 text-left">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <span>
+              <span class="block text-sm font-semibold text-amber-300">本番モード</span>
+              <span class="block mt-1 text-[11px] leading-relaxed text-slate-400">50問・全体30分／試験終了後に採点と解説を表示</span>
+            </span>
+            <input id="exam-mode-toggle" type="checkbox" class="w-5 h-5 accent-amber-500" onchange="toggleExamMode(this.checked)">
+          </label>
+        </section>
         <button onclick="proceedToCountOrStart()" class="w-full py-3.5 bg-amber-700 hover:bg-amber-600 text-amber-50 rounded-xl text-xs font-semibold transition shadow-lg tracking-widest">演習を開始する</button>
       </div>
 
@@ -1824,6 +1834,7 @@
     </div>
   </div>
 
+  <script src="./assets/js/exam-mode.js?v=20261214-1" defer></script>
   <script id="${s.id}" src="./assets/js/app-core.js?v=20261214-visitor-history-wrap-3" defer></script>
    <script src="./科目/生理学/2026秋学期/過去問/physiology_past2026akigakki.js?v=20261208-autumn-past-1" defer></script>
   <script src="./科目/生理学/2026秋学期/過去問/physiology_autumn_longtext_additions.js?v=20261208-longtext-1" defer></script>
