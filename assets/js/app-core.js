@@ -587,7 +587,7 @@
       if (sessionStorage.getItem('nurse_line_admin_session')) {
         refreshAdminPresence();
         bindPresenceAdminRealtime();
-        if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 5000);
+        if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 30000);
       }
       loadSecurePastExamHistory();
     }
