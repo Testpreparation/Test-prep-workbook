@@ -22,6 +22,20 @@
   function persist() {
     if (state) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
+  function recordHistory(eventType, extra = {}) {
+    if (!state || typeof window.recordExamPresenceEvent !== 'function') return;
+    window.recordExamPresenceEvent(eventType, {
+      subjectId: state.subjectId || '',
+      subjectName: state.subject || '',
+      modeName: '本番モード',
+      semester: state.semester || '',
+      roundName: state.roundName || '',
+      questionCount: 50,
+      timeLimitSeconds: 1800,
+      elapsedSeconds: Math.max(0, Math.floor((Date.now() - state.startedAt) / 1000)),
+      ...extra
+    });
+  }
   function removeTimer() {
     if (timerId) clearInterval(timerId);
     timerId = null;
@@ -65,6 +79,7 @@
     abort.type = 'button';
     abort.addEventListener('click', () => {
       if (!confirm('本番モードを中断して設定画面に戻りますか？\n回答内容は保存されません。')) return;
+      recordHistory('exam_abort');
       state = null;
       removeTimer();
       localStorage.removeItem(STORAGE_KEY);
@@ -153,6 +168,7 @@
       return { q, selected, correct, number: i + 1 };
     });
     state.result = { score, timeout: !!timeout, rows };
+    recordHistory('exam_complete', { score, total: questions.length });
     localStorage.removeItem(STORAGE_KEY);
     renderResult(state.result, state.subject, state.startedAt);
     state = null;
@@ -197,7 +213,7 @@
     });
     root.append(exit);
   }
-  function start(questions, subject) {
+  function start(questions, subject, metadata = {}) {
     if (!validQuestions(questions)) {
       alert('本番モードに対応した問題を50問確保できません。通常モードで開始してください。');
       return false;
@@ -209,9 +225,13 @@
       startedAt: Date.now(),
       deadline: Date.now() + DURATION_MS,
       subject: subject || '本番モード',
+      subjectId: metadata.subjectId || '',
+      semester: metadata.semester || '',
+      roundName: metadata.roundName || '',
       finished: false
     };
     persist();
+    recordHistory('exam_start');
     showQuestion();
     startTimer();
     return true;
@@ -238,5 +258,10 @@
     setExitHandler(fn) { if (typeof fn === 'function') exitHandler = fn; },
     clear() { state = null; removeTimer(); localStorage.removeItem(STORAGE_KEY); }
   };
+  window.addEventListener('pagehide', () => {
+    if (!state || state.finished || state.historyAbortRecorded) return;
+    state.historyAbortRecorded = true;
+    recordHistory('exam_abort');
+  });
   document.addEventListener('DOMContentLoaded', restore, { once: true });
 })();
