@@ -5254,6 +5254,27 @@
     function updateTimeSliderValue(val) {
       document.getElementById('time-slider-display').textContent = val;
       QUIZ_LIMIT_TIME = parseInt(val, 10);
+      document.querySelectorAll('[data-time-option]').forEach(button => {
+        const selected = button.dataset.timeOption === String(val);
+        button.classList.toggle('border-amber-500', selected);
+        button.classList.toggle('bg-amber-500/10', selected);
+        button.classList.toggle('font-semibold', selected);
+        button.classList.toggle('text-amber-400', selected);
+        button.classList.toggle('border-slate-700', !selected);
+        button.classList.toggle('text-slate-300', !selected);
+      });
+    }
+
+    function selectPracticeTime(val) {
+      const slider = document.getElementById('time-select-slider');
+      if (slider) slider.value = String(val);
+      updateTimeSliderValue(val);
+    }
+
+    function selectPracticeCount(val) {
+      const slider = document.getElementById('quiz-count-slider');
+      if (slider) slider.value = String(val);
+      updateSliderValue(val);
     }
 
     function proceedToCountOrStart() {
@@ -5434,6 +5455,15 @@
 
     function updateSliderValue(val) {
       document.getElementById('slider-count-display').textContent = val;
+      document.querySelectorAll('[data-count-option]').forEach(button => {
+        const selected = button.dataset.countOption === String(val);
+        button.classList.toggle('border-amber-500', selected);
+        button.classList.toggle('bg-amber-500/10', selected);
+        button.classList.toggle('font-semibold', selected);
+        button.classList.toggle('text-amber-400', selected);
+        button.classList.toggle('border-slate-700', !selected);
+        button.classList.toggle('text-slate-300', !selected);
+      });
     }
 
     function getHighscoreKey() {
