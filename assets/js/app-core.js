@@ -599,6 +599,28 @@
     let knownNoticeIds = null;
     let noticeToastTimer = null;
     let noticeInitialSnapshotHandled = false;
+    const noticeScheduleTimers = new Map();
+
+    function scheduleNoticeBanner(item) {
+      const id = String(item.id);
+      if (noticeScheduleTimers.has(id)) return;
+      const scheduledTime = item.scheduledAt ? new Date(item.scheduledAt).getTime() : NaN;
+      if (!Number.isFinite(scheduledTime) || scheduledTime <= Date.now()) return;
+      const wait = Math.min(scheduledTime - Date.now(), 2147480000);
+      const timer = setTimeout(() => {
+        noticeScheduleTimers.delete(id);
+        if (Date.now() < scheduledTime) {
+          scheduleNoticeBanner(item);
+          return;
+        }
+        const unreadIds = new Set(getStoredNoticeIds('nurse_plus_read_notice_ids'));
+        const dueUnread = currentNoticeItems.filter(current =>
+          String(current.id) === id && !unreadIds.has(String(current.id))
+        );
+        if (dueUnread.length) showNoticeInAppToast(dueUnread, 10000);
+      }, wait);
+      noticeScheduleTimers.set(id, timer);
+    }
 
     function getStoredNoticeIds(key) {
       try {
@@ -710,7 +732,15 @@
         setStoredNoticeIds('nurse_plus_known_notice_ids', ids);
         noticeInitialSnapshotHandled = true;
         const unread = updateNoticeIndicators();
-        if (unread.length) showNoticeInAppToast(unread, 30000);
+        const immediatelyAvailable = unread.filter(item => {
+          const scheduledTime = item.scheduledAt ? new Date(item.scheduledAt).getTime() : NaN;
+          if (Number.isFinite(scheduledTime) && scheduledTime > Date.now()) {
+            scheduleNoticeBanner(item);
+            return false;
+          }
+          return true;
+        });
+        if (immediatelyAvailable.length) showNoticeInAppToast(immediatelyAvailable, 30000);
         return;
       }
 
@@ -718,7 +748,12 @@
       ids.forEach(id => knownNoticeIds.add(id));
       setStoredNoticeIds('nurse_plus_known_notice_ids', [...knownNoticeIds]);
       const unread = updateNoticeIndicators();
-      if (newItems.length) showNoticeInAppToast(newItems, 10000);
+      newItems.forEach(item => scheduleNoticeBanner(item));
+      const immediatelyAvailable = newItems.filter(item => {
+        const scheduledTime = item.scheduledAt ? new Date(item.scheduledAt).getTime() : NaN;
+        return !Number.isFinite(scheduledTime) || scheduledTime <= Date.now();
+      });
+      if (immediatelyAvailable.length) showNoticeInAppToast(immediatelyAvailable, 10000);
     }
 
     function openNoticeModal() {
