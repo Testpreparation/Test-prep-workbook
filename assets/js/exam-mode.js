@@ -130,6 +130,13 @@
     });
     root.append(header, progress, card, nav, jump);
     updateTimer();
+    if (typeof window.sendPresenceStudyProgress === 'function') {
+      window.sendPresenceStudyProgress({
+        status: 'studying', subjectName: state.subject || '本番モード', modeName: '本番モード',
+        answeredCount: state.answers.filter(answer => Array.isArray(answer) && answer.length > 0).length,
+        totalCount: 50, currentQuestion: state.index + 1, startedAt: state.startedAt
+      });
+    }
   }
   function finish(timeout) {
     if (!state || state.finished) return;
@@ -147,10 +154,10 @@
     });
     state.result = { score, timeout: !!timeout, rows };
     localStorage.removeItem(STORAGE_KEY);
-    renderResult(state.result, state.subject);
+    renderResult(state.result, state.subject, state.startedAt);
     state = null;
   }
-  function renderResult(result, subject) {
+  function renderResult(result, subject, startedAt) {
     const root = getRoot();
     root.replaceChildren();
     root.classList.remove('hidden');
@@ -176,6 +183,13 @@
       resultList.append(section);
     });
     root.append(resultList);
+    if (typeof window.sendPresenceStudyProgress === 'function') {
+      window.sendPresenceStudyProgress({
+        status: 'result', subjectName: subject || '本番モード', modeName: '本番モード',
+        answeredCount: result.rows.filter(row => Array.isArray(row.selected) && row.selected.length > 0).length,
+        totalCount: 50, currentQuestion: 50, startedAt: Number(startedAt) || Date.now()
+      });
+    }
     const exit = $('button', 'np-exam-button', '終了する');
     exit.addEventListener('click', () => {
       root.classList.add('hidden');
