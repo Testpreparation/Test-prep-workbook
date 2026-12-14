@@ -52,5 +52,39 @@ test('exam toggle hides normal per-question timer and question count controls', 
   assert.match(html, /data-count-option="30"/);
   assert.match(core, /function selectPracticeTime/);
   assert.match(core, /function selectPracticeCount/);
-  assert.ok(html.indexOf('exam-mode.js') < html.indexOf('app-core.js?v=20261214-exam-mode-3'));
+  assert.ok(html.indexOf('exam-mode.js') < html.indexOf('app-core.js?v=20261214-exam-mode-4'));
+});
+
+
+test('exam mode toggle remains visible without 50 eligible questions and rejects ON with OFF reset', () => {
+  assert.match(core, /section\.classList\.remove\('hidden'\)/);
+  assert.match(core, /eligibleCount < 50/);
+  assert.match(core, /本番モードに非対応です/);
+  assert.match(core, /toggle\.checked = false/);
+});
+test('exam mode screen supports the light theme', () => {
+  assert.match(fs.readFileSync('assets/css/exam-mode.css', 'utf8'), /html\.np-light-theme \.np-exam-screen/);
+  assert.match(fs.readFileSync('assets/css/exam-mode.css', 'utf8'), /html\.np-light-theme \.np-exam-option/);
+});
+
+
+test('exam mode uses a fixed-height question area and provides interrupt and finish controls', () => {
+  const examJs = fs.readFileSync('assets/js/exam-mode.js', 'utf8');
+  const examCss = fs.readFileSync('assets/css/exam-mode.css', 'utf8');
+  assert.match(examJs, /np-exam-abort', '中断'/);
+  assert.match(examJs, /終了する/);
+  assert.match(examJs, /localStorage\.removeItem\(STORAGE_KEY\)/);
+  assert.match(examCss, /height:180px/);
+  assert.match(examCss, /overflow-y:auto/);
+});
+
+
+test('exam mode toggle is visible from initial markup and has distinct ON/OFF track colors', () => {
+  assert.match(html, /<section id="exam-mode-setting">/);
+  assert.doesNotMatch(html, /<section id="exam-mode-setting" class="hidden">/);
+  assert.match(html, /np-exam-mode-switch/);
+  const css = fs.readFileSync('assets/css/exam-mode.css', 'utf8');
+  assert.match(css, /#exam-mode-setting \{ display:block !important; \}/);
+  assert.match(css, /input:checked \+ span \{ background:#16a34a; \}/);
+  assert.match(css, /input \+ span \{[\s\S]*background:#64748b/);
 });
