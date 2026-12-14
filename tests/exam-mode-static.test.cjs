@@ -77,3 +77,14 @@ test('exam mode uses a fixed-height question area and provides interrupt and fin
   assert.match(examCss, /height:180px/);
   assert.match(examCss, /overflow-y:auto/);
 });
+
+
+test('exam mode toggle is visible from initial markup and has distinct ON/OFF track colors', () => {
+  assert.match(html, /<section id="exam-mode-setting">/);
+  assert.doesNotMatch(html, /<section id="exam-mode-setting" class="hidden">/);
+  assert.match(html, /np-exam-mode-switch/);
+  const css = fs.readFileSync('assets/css/exam-mode.css', 'utf8');
+  assert.match(css, /#exam-mode-setting \{ display:block !important; \}/);
+  assert.match(css, /input:checked \+ span \{ background:#16a34a; \}/);
+  assert.match(css, /input \+ span \{[\s\S]*background:#64748b/);
+});
