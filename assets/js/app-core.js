@@ -593,15 +593,141 @@
     }
 
     // ---------------------------------------------------------
-    // お知らせモーダル表示制御
+    // お知らせ通知表示制御（アプリ内表示のみ。OS通知・Web Pushは使用しない）
     // ---------------------------------------------------------
-    function openNoticeModal() {
-      document.getElementById('modal-notice').classList.remove('hidden');
+    let currentNoticeItems = [];
+    let knownNoticeIds = null;
+    let noticeToastTimer = null;
+    let noticeInitialSnapshotHandled = false;
+
+    function getStoredNoticeIds(key) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(value) ? value.map(String) : [];
+      } catch (_) { return []; }
+    }
+
+    function setStoredNoticeIds(key, ids) {
+      try { localStorage.setItem(key, JSON.stringify([...new Set(ids.map(String))])); } catch (_) {}
+    }
+
+    function updateNoticeIndicators() {
+      const readIds = new Set(getStoredNoticeIds('nurse_plus_read_notice_ids'));
+      const unread = currentNoticeItems.filter(item => !readIds.has(String(item.id)));
+      const hasUnread = unread.length > 0;
       const redDot = document.getElementById('notice-red-dot');
-      if (redDot) {
-        redDot.classList.add('hidden');
+      if (redDot) redDot.classList.toggle('hidden', !hasUnread);
+
+      document.querySelectorAll('[data-np-bottom-nav="notices"]').forEach(button => {
+        let dot = button.querySelector('.np-notice-unread-dot');
+        if (hasUnread && !dot) {
+          dot = document.createElement('span');
+          dot.className = 'np-notice-unread-dot';
+          dot.setAttribute('aria-label', '未読のお知らせあり');
+          dot.style.cssText = 'position:absolute;top:7px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#ef4444;border:2px solid currentColor;';
+          button.style.position = 'relative';
+          button.appendChild(dot);
+        } else if (!hasUnread && dot) dot.remove();
+      });
+
+      const dashboard = document.getElementById('screen-dashboard');
+      const bottomMode = document.documentElement.classList.contains('np-bottom-menu-enabled');
+      if (!bottomMode && dashboard) {
+        let button = document.getElementById('np-dashboard-notice-button');
+        if (!button) {
+          button = document.createElement('button');
+          button.id = 'np-dashboard-notice-button';
+          button.type = 'button';
+          button.setAttribute('aria-label', 'お知らせ');
+          button.title = 'お知らせ';
+          button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="np-dashboard-notice-dot" aria-hidden="true"></span>';
+          button.style.cssText = 'position:absolute;top:12px;right:12px;z-index:20;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid rgba(245,158,11,.35);background:rgba(245,158,11,.10);color:#fcd34d;';
+          button.addEventListener('click', openNoticeModal);
+          dashboard.style.position = 'relative';
+          dashboard.appendChild(button);
+        }
+        button.style.display = hasUnread ? 'flex' : 'none';
+        const dot = button.querySelector('.np-dashboard-notice-dot');
+        if (dot) dot.style.cssText = hasUnread ? 'position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#ef4444;border:2px solid #0f172a;' : 'display:none';
       }
+
+      if (hasUnread && typeof navigator.setAppBadge === 'function') {
+        navigator.setAppBadge(unread.length).catch(() => {});
+      } else if (!hasUnread && typeof navigator.clearAppBadge === 'function') {
+        navigator.clearAppBadge().catch(() => {});
+      }
+      return unread;
+    }
+
+    function showNoticeInAppToast(items, duration) {
+      if (!Array.isArray(items) || !items.length) return;
+      let toast = document.getElementById('np-inapp-notice-toast');
+      if (!toast) {
+        toast = document.createElement('button');
+        toast.id = 'np-inapp-notice-toast';
+        toast.type = 'button';
+        toast.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;z-index:100010;max-width:520px;margin:0 auto;padding:12px 14px;border-radius:16px;border:1px solid rgba(148,163,184,.28);background:rgba(15,23,42,.96);color:#f8fafc;text-align:left;box-shadow:0 12px 32px rgba(0,0,0,.28);display:block;opacity:0;transform:translateY(-14px);transition:opacity .2s ease,transform .2s ease;';
+        toast.innerHTML = '<span style="display:flex;align-items:center;gap:8px;font-size:11px;color:#fbbf24;font-weight:700"><span aria-hidden="true">🔔</span>Nurse＋<span class="np-toast-time" style="margin-left:auto;color:#94a3b8;font-weight:400">お知らせ</span><span aria-hidden="true" style="font-size:15px;color:#94a3b8">×</span></span><span class="np-toast-title" style="display:block;margin-top:6px;font-size:13px;font-weight:700"></span><span class="np-toast-body" style="display:block;margin-top:3px;font-size:11px;line-height:1.5;color:#cbd5e1"></span>';
+        toast.addEventListener('click', () => {
+          hideNoticeInAppToast();
+          openNoticeModal();
+        });
+        document.body.appendChild(toast);
+      }
+      const latest = items[0];
+      const title = items.length > 1 ? '新しいお知らせが' + items.length + '件あります' : String(latest.title || '新しいお知らせがあります');
+      const body = items.length > 1 ? 'タップしてお知らせを確認してください。' : String(latest.content || 'タップして内容を確認してください。');
+      toast.querySelector('.np-toast-title').textContent = title;
+      toast.querySelector('.np-toast-body').textContent = body.length > 100 ? body.slice(0, 100) + '…' : body;
+      toast.style.display = 'block';
+      requestAnimationFrame(() => { toast.style.opacity = '1'; toast.style.transform = 'translateY(0)'; });
+      if (noticeToastTimer) clearTimeout(noticeToastTimer);
+      noticeToastTimer = setTimeout(hideNoticeInAppToast, duration);
+    }
+
+    function hideNoticeInAppToast() {
+      const toast = document.getElementById('np-inapp-notice-toast');
+      if (!toast) return;
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(-14px)';
+      if (noticeToastTimer) clearTimeout(noticeToastTimer);
+      noticeToastTimer = setTimeout(() => { toast.style.display = 'none'; }, 220);
+      noticeToastTimer = null;
+    }
+
+    function applyNoticeSnapshot(noticeArray) {
+      currentNoticeItems = Array.isArray(noticeArray) ? noticeArray : [];
+      const ids = currentNoticeItems.map(item => String(item.id));
+      const storedReadIds = getStoredNoticeIds('nurse_plus_read_notice_ids');
+
+      if (knownNoticeIds === null) {
+        const legacyRead = localStorage.getItem('notice_read_status') === 'read';
+        const savedKnown = getStoredNoticeIds('nurse_plus_known_notice_ids');
+        if (legacyRead && !storedReadIds.length && !savedKnown.length) {
+          setStoredNoticeIds('nurse_plus_read_notice_ids', ids);
+        }
+        knownNoticeIds = new Set(ids);
+        setStoredNoticeIds('nurse_plus_known_notice_ids', ids);
+        noticeInitialSnapshotHandled = true;
+        const unread = updateNoticeIndicators();
+        if (unread.length) showNoticeInAppToast(unread, 30000);
+        return;
+      }
+
+      const newItems = currentNoticeItems.filter(item => !knownNoticeIds.has(String(item.id)));
+      ids.forEach(id => knownNoticeIds.add(id));
+      setStoredNoticeIds('nurse_plus_known_notice_ids', [...knownNoticeIds]);
+      const unread = updateNoticeIndicators();
+      if (newItems.length) showNoticeInAppToast(newItems, 10000);
+    }
+
+    function openNoticeModal() {
+      const modal = document.getElementById('modal-notice');
+      if (modal) modal.classList.remove('hidden');
+      setStoredNoticeIds('nurse_plus_read_notice_ids', currentNoticeItems.map(item => String(item.id)));
       localStorage.setItem('notice_read_status', 'read');
+      updateNoticeIndicators();
+      hideNoticeInAppToast();
     }
     function closeNoticeModal() {
       document.getElementById('modal-notice').classList.add('hidden');
@@ -3266,14 +3392,14 @@
         const val = snapshot.val();
         const container = document.getElementById('notice-list-container');
         const adminManageContainer = document.getElementById('admin-notice-manage-list');
+        const noticeArray = val ? Object.keys(val).map(key => ({
+          id: key,
+          ...val[key]
+        })).filter(item => item.published !== false && (!item.scheduledAt || new Date(item.scheduledAt).getTime() <= Date.now()))
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)) : [];
+        applyNoticeSnapshot(noticeArray);
 
         if (val) {
-          const noticeArray = Object.keys(val).map(key => ({
-            id: key,
-            ...val[key]
-          })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-          if (container) {
             container.innerHTML = noticeArray.map(item => `
               <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1">
                 <div class="text-[10px] text-amber-400 font-mono">${item.timestamp ? new Date(item.timestamp).toLocaleDateString() : 'お知らせ'}</div>
