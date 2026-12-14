@@ -5336,6 +5336,7 @@
 
     let currentPublicHealthAiLecture = null;
     const publicHealthAiLectureVideoSources = {};
+    const publicHealthAiLectureStartTimes = { 1: 38, 2: 590, 3: 1215, 4: 1865, 5: 2618, 6: 3195, 7: 3725, 8: 4177 };
     const PUBLIC_HEALTH_AI_PROGRESS_KEY = 'nurse_public_health_ai_lecture_progress_v1';
     function getPublicHealthAiProgress() {
       try {
@@ -5372,11 +5373,12 @@
       if (!currentPublicHealthAiLecture) return;
       const item = getPublicHealthAiProgress()[String(currentPublicHealthAiLecture)];
       const video = document.getElementById('publichealth-ai-lecture-video');
-      if (!video || !item || !Number.isFinite(Number(item.currentTime))) return;
+      if (!video) return;
+      const startTime = Number(publicHealthAiLectureStartTimes[currentPublicHealthAiLecture]) || 0;
+      const savedTime = Number(item?.currentTime) || 0;
       const seek = () => {
-        if (Number(item.currentTime) > 0 && Number(item.currentTime) < (video.duration || Infinity) - 1) {
-          video.currentTime = Number(item.currentTime);
-        }
+        const targetTime = savedTime > startTime ? savedTime : startTime;
+        if (targetTime < (video.duration || Infinity) - 1) video.currentTime = targetTime;
         video.removeEventListener('loadedmetadata', seek);
       };
       if (video.readyState >= 1) seek();
@@ -5436,6 +5438,18 @@
     document.addEventListener('timeupdate', event => {
       if (event.target?.id !== 'publichealth-ai-lecture-video' || !currentPublicHealthAiLecture) return;
       const video = event.target;
+      const nextRound = Number(currentPublicHealthAiLecture) + 1;
+      const nextStartTime = publicHealthAiLectureStartTimes[nextRound];
+      if (nextStartTime && video.currentTime >= nextStartTime) {
+        video.pause();
+        savePublicHealthAiProgress(currentPublicHealthAiLecture, nextStartTime, video.duration, true);
+        recordPresenceEvent('lecture_complete', {
+          subjectId: 'public_health', subjectName: '公衆衛生学',
+          modeName: 'AI講義', semester: currentSemester, roundName: '第' + currentPublicHealthAiLecture + '回'
+        });
+        video.dataset.npLectureSegmentCompleted = String(currentPublicHealthAiLecture);
+        return;
+      }
       const lastSaved = Number(video.dataset.npLastSavedTime) || 0;
       if (video.duration > 0 && Math.floor(video.currentTime / 5) > Math.floor(lastSaved / 5)) {
         video.dataset.npLastSavedTime = String(video.currentTime);
