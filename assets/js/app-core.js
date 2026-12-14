@@ -207,7 +207,7 @@
     async function refreshAdminPresence() {
       const adminToken = sessionStorage.getItem('nurse_line_admin_session');
       if (!adminToken || presenceAdminRefreshInFlight) return;
-      if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 10000);
+      if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 5000);
       presenceAdminRefreshInFlight = true;
       try {
         // 過去問ダウンロード履歴も定期的に再取得し、閲覧履歴一覧へ反映する。
@@ -374,7 +374,7 @@
       }
       if (sessionStorage.getItem('nurse_line_admin_session')) {
         refreshAdminPresence();
-        if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 30000);
+        if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 5000);
       }
       loadSecurePastExamHistory();
     }
