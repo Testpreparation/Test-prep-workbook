@@ -54,3 +54,15 @@ test('exam toggle hides normal per-question timer and question count controls', 
   assert.match(core, /function selectPracticeCount/);
   assert.ok(html.indexOf('exam-mode.js') < html.indexOf('app-core.js?v=20261214-exam-mode-3'));
 });
+
+
+test('exam mode toggle remains visible without 50 eligible questions and rejects ON with OFF reset', () => {
+  assert.match(core, /section\.classList\.remove\('hidden'\)/);
+  assert.match(core, /eligibleCount < 50/);
+  assert.match(core, /本番モードに非対応です/);
+  assert.match(core, /toggle\.checked = false/);
+});
+test('exam mode screen supports the light theme', () => {
+  assert.match(fs.readFileSync('assets/css/exam-mode.css', 'utf8'), /html\.np-light-theme \.np-exam-screen/);
+  assert.match(fs.readFileSync('assets/css/exam-mode.css', 'utf8'), /html\.np-light-theme \.np-exam-option/);
+});
