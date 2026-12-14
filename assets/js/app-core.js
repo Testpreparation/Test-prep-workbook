@@ -456,14 +456,14 @@
       try {
         while (!controller.signal.aborted && sessionStorage.getItem('nurse_line_admin_session') === adminToken) {
           try {
-            const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\\/$/, '') + '/api/admin/presence/stream', { headers: { Authorization: 'Bearer ' + adminToken }, cache: 'no-store', signal: controller.signal });
+            const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/admin/presence/stream', { headers: { Authorization: 'Bearer ' + adminToken }, cache: 'no-store', signal: controller.signal });
             if (response.status === 401) { promptAdminReauthentication(); break; }
             if (!response.ok || !response.body) throw new Error('SSE接続失敗: ' + response.status);
             const reader = response.body.getReader(), decoder = new TextDecoder(); let buffer = '';
             while (!controller.signal.aborted) {
               const chunk = await reader.read(); if (chunk.done) break;
-              buffer += decoder.decode(chunk.value, { stream: true }); const events = buffer.split('\\n\\n'); buffer = events.pop() || '';
-              if (events.some(event => event.split('\\n').some(line => line.trim() === 'event: presence'))) refreshAdminPresence();
+              buffer += decoder.decode(chunk.value, { stream: true }); const events = buffer.split('\n\n'); buffer = events.pop() || '';
+              if (events.some(event => event.split('\n').some(line => line.trim() === 'event: presence'))) refreshAdminPresence();
             }
           } catch (error) { if (controller.signal.aborted) break; console.warn('[Nurse＋] Firebaseリアルタイム通知が切断されました。再接続します:', error); }
           if (!controller.signal.aborted) await new Promise(resolve => setTimeout(resolve, 3000));
@@ -6154,7 +6154,7 @@
                       return indexes;
                     }, [])
                   : (Array.isArray(item.answers) ? item.answers : []),
-                exp: answerOptions.map(option => option && option.rationale).filter(Boolean).join('\\n') || item.exp || item.explanation || ''
+                exp: answerOptions.map(option => option && option.rationale).filter(Boolean).join('\n') || item.exp || item.explanation || ''
               };
             });
           }
