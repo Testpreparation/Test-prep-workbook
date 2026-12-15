@@ -5508,9 +5508,19 @@
       preloadPublicHealthAiLectureDurations();
       updateStudyBreadcrumb();
     }
+    function goToNextPublicHealthAiLecture() {
+      if (!currentPublicHealthAiLecture) return;
+      if (currentPublicHealthAiLecture >= 8) {
+        showPublicHealthAiLectures();
+        return;
+      }
+      openPublicHealthAiLecture(currentPublicHealthAiLecture + 1);
+    }
     async function openPublicHealthAiLecture(round) {
       hideAllScreens();
       currentPublicHealthAiLecture = Number(round);
+      const nextButton = document.getElementById('publichealth-ai-next-lecture');
+      if (nextButton) nextButton.classList.add('hidden');
       document.getElementById('screen-publichealth-ai-lecture-player')?.classList.remove('hidden');
       document.getElementById('publichealth-ai-lecture-title').textContent = '公衆衛生学 第' + round + '回';
       const status = document.getElementById('publichealth-ai-lecture-status');
@@ -5577,6 +5587,11 @@
           modeName: 'AI講義', semester: currentSemester, roundName: '第' + round + '回'
         });
         status.textContent = 'この講義の視聴が完了しました。';
+        const nextButton = document.getElementById('publichealth-ai-next-lecture');
+        if (nextButton) {
+          nextButton.textContent = Number(round) >= 8 ? '講義一覧へ戻る' : '次の講義へ';
+          nextButton.classList.remove('hidden');
+        }
       };
       video.onerror = () => {
         if (currentPublicHealthAiLecture !== Number(round)) return;
