@@ -154,6 +154,11 @@
         };
       });
       $('np-sug-admin-refresh').onclick = openAdmin;
+      const requestedId = new URLSearchParams(window.location.search).get('suggestionId');
+      if (requestedId) {
+        const target = document.querySelector('[data-suggestion-id="' + CSS.escape(requestedId) + '"]');
+        if (target) { target.open = true; target.scrollIntoView({behavior:'smooth',block:'center'}); }
+      }
     } catch (error) {
       show('目安箱管理', `<p class="text-xs text-rose-600">${esc(error.message)}</p><button id="np-sug-admin-back" class="w-full rounded-lg border py-2 text-xs">閉じる</button>`);
       $('np-sug-admin-back').onclick = close;
