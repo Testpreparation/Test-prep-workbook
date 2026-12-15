@@ -6404,6 +6404,39 @@
       return (hash >>> 0).toString(36);
     }
 
+    const RECENT_QUESTION_ANSWERS_KEY = 'nurse_plus_recent_question_answers_v1';
+    const RECENT_QUESTION_WINDOW_MS = 60 * 60 * 1000;
+
+    function getRecentQuestionAnswers() {
+      const cutoff = Date.now() - RECENT_QUESTION_WINDOW_MS;
+      try {
+        const saved = JSON.parse(localStorage.getItem(RECENT_QUESTION_ANSWERS_KEY) || '[]');
+        const recent = Array.isArray(saved) ? saved.filter(item => item && Number(item.at) >= cutoff) : [];
+        if (recent.length !== saved.length) localStorage.setItem(RECENT_QUESTION_ANSWERS_KEY, JSON.stringify(recent));
+        return recent;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function recordRecentQuestionAnswer(question, isCorrect) {
+      if (!currentSubject || !question) return;
+      const key = currentSubject.id + ':' + getQuestionPeerId(question);
+      const recent = getRecentQuestionAnswers();
+      recent.push({ key, correct: !!isCorrect, at: Date.now() });
+      localStorage.setItem(RECENT_QUESTION_ANSWERS_KEY, JSON.stringify(recent.slice(-10000)));
+    }
+
+    function getQuestionFrequencyWeight(question, stats) {
+      const key = currentSubject.id + ':' + getQuestionPeerId(question);
+      const item = stats.get(key);
+      if (!item || item.total < 5) return 1;
+      const accuracy = item.correct / item.total * 100;
+      if (accuracy >= 80) return 0.55;
+      if (accuracy < 50) return 1.8;
+      return 1;
+    }
+
     async function loadQuestionPeerAccuracy(question, isCorrect, targetId) {
       const target = document.getElementById(targetId || 'quiz-question-peer-rate');
       if (!target || !currentSubject || !question) return;
@@ -6434,6 +6467,7 @@
     }
 
     function saveWeakQuestionResult(q, isCorrect) {
+      recordRecentQuestionAnswer(q, isCorrect);
       const key = getWeakQuestionId(q);
       if (!key) return;
       const stats = getWeakQuestionStats();
@@ -6937,7 +6971,21 @@ list = list.map(q => {
         };
       });
 
-      list = list.sort(() => Math.random() - 0.5);
+      if (!npExamModeSelected) {
+        const recentStats = new Map();
+        getRecentQuestionAnswers().forEach(item => {
+          const stat = recentStats.get(item.key) || { correct: 0, total: 0 };
+          stat.total++;
+          if (item.correct) stat.correct++;
+          recentStats.set(item.key, stat);
+        });
+        list = list.map(question => ({
+          question,
+          randomOrder: -Math.log(Math.max(Number.EPSILON, Math.random())) / getQuestionFrequencyWeight(question, recentStats)
+        })).sort((a, b) => a.randomOrder - b.randomOrder).map(item => item.question);
+      } else {
+        list = list.sort(() => Math.random() - 0.5);
+      }
 
       if (prioritizeWeakQuestions && !npExamModeSelected) {
         const weakStats = getWeakQuestionStats();
