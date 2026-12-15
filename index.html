@@ -71,11 +71,10 @@
       #screen-quiz-result #quiz-peer-statistics .h-2\.5 { height: .35rem !important; }
       #screen-quiz-result > .text-left { padding: .55rem .7rem !important; gap: .35rem !important; }
       #screen-quiz-result #quiz-attempt-history-list {
-        max-height: none !important; overflow: visible !important; padding-right: 0 !important;
-        display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .3rem !important;
+        max-height: 7.5rem !important; overflow-y: auto !important; overflow-x: hidden !important;
+        padding-right: .2rem !important; display: flex !important; flex-direction: column !important; gap: .3rem !important;
       }
-      #screen-quiz-result #quiz-attempt-history-list > :nth-child(n+3) { display: none !important; }
-      #screen-quiz-result #quiz-attempt-history-list > * { padding: .35rem .45rem !important; min-width: 0 !important; }
+      #screen-quiz-result #quiz-attempt-history-list > * { padding: .35rem .45rem !important; min-width: 0 !important; flex: 0 0 auto !important; }
       #screen-quiz-result > .flex.gap-3 { padding-top: 0 !important; gap: .5rem !important; }
       #screen-quiz-result > .flex.gap-3 button { padding-top: .6rem !important; padding-bottom: .6rem !important; }
     }
