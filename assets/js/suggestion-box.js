@@ -163,6 +163,33 @@
   window.openAdminSuggestions = openAdmin;
   window.closeSuggestionBox = close;
 
+  let adminBadgeTimer = null;
+  async function refreshAdminBadge() {
+    if (!adminToken()) return;
+    try {
+      const {items} = await api('/api/admin/suggestions', {}, true);
+      const unread = items.filter(item => !item.adminReadAt).length;
+      const badge = $('np-admin-suggestions-count');
+      if (badge) badge.textContent = unread ? '未確認 ' + unread : '確認済み';
+    } catch (_) {}
+  }
+  function observeAdminModal() {
+    const modal = $('modal-admin');
+    if (!modal || modal.dataset.suggestionObserver) return;
+    modal.dataset.suggestionObserver = '1';
+    const update = () => {
+      const isOpen = !modal.classList.contains('hidden');
+      if (isOpen) {
+        refreshAdminBadge();
+        if (!adminBadgeTimer) adminBadgeTimer = window.setInterval(refreshAdminBadge, 30000);
+      } else if (adminBadgeTimer) {
+        window.clearInterval(adminBadgeTimer);
+        adminBadgeTimer = null;
+      }
+    };
+    new MutationObserver(update).observe(modal, {attributes:true, attributeFilter:['class']});
+    update();
+  }
   function bindAdminButton() {
     const modal = $('modal-admin');
     if (!modal || $('np-admin-suggestions-button')) return;
@@ -186,7 +213,7 @@
     });
   }
   function observe() {
-    bindAdminButton(); bindHomeIcons();
+    bindAdminButton(); bindHomeIcons(); observeAdminModal();
     const observer = new MutationObserver(() => { bindAdminButton(); bindHomeIcons(); });
     observer.observe(document.body,{childList:true,subtree:true});
   }
