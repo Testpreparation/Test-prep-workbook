@@ -5516,7 +5516,53 @@
       }
       openPublicHealthAiLecture(currentPublicHealthAiLecture + 1);
     }
-    async function openPublicHealthAiLecture(round) {
+    // 公衆衛生学AI講義の用語検索インデックス（動画内の秒数）
+    const PUBLIC_HEALTH_AI_SEARCH_INDEX = [["ウィンスロー",1,21],["公衆衛生",1,0],["WHO",1,194],["健康の定義",1,559],["ヘルスプロモーション",8,392],["憲法第25条",1,247],["健康の改善",1,142],["健康の保持",1,157],["サービスの改善",1,173],["ヒポクラテス",2,33],["ジョン・スノー",2,58],["平均寿命",2,239],["健康寿命",2,521],["年齢調整死亡率",2,178],["疫学",1,514],["分析疫学",3,358],["介入研究",3,83],["横断研究",3,116],["相対危険度",3,163],["感度",3,190],["標準治療",3,276],["環境基本法",4,48],["感染症法",4,287],["感染源",4,217],["感染経路",4,27],["感受性",4,27],["ワクチン",4,651],["健康日本21",5,21],["健康増進法",5,21],["ポピュレーションアプローチ",5,619],["母子健康手帳",6,44],["地域包括ケア",6,385],["健康危機管理",6,17],["作業環境管理",7,66],["作業管理",7,74],["健康管理",7,82],["労働安全衛生法",5,426],["ストレスチェック",7,254],["自殺対策",7,274],["社会保障",1,121],["社会保険",8,35],["社会福祉",1,494],["公的扶助",8,44],["メディケア",8,149],["メディケイド",8,157],["NHS",8,137],["モラルハザード",8,378],["逆選択",8,378],["診療報酬",8,223],["特異度",3,204,"得意度"],["陽性的中度",3,212,"陽性反応適中度"],["症例対照研究",3,124,"省例対象研究"],["コホート研究",3,136,"古法と研究"],["人口静態統計",2,333,"人工生態統計"],["人口動態統計",2,341,"人口動体統計"],["保健所",5,72,"保険所"],["市町村保健センター",5,54,"市町村保険センター"],["特定健康診査",5,403,"特定健康審査"],["特定保健指導",5,418,"特定保険指導"],["母子保健法",6,31,"母子保険法"],["介護保険",6,118],["後期高齢者医療制度",6,133],["トリアージ",6,401,"治療の優先順位"]];
+    function normalizePublicHealthAiSearchText(value) {
+      return String(value || "").normalize("NFKC").toLowerCase().replace(/[\\s　。、・「」『』（）()!?？,，]/g, "");
+    }
+    function searchPublicHealthAiTranscript(value) {
+      const container = document.getElementById("publichealth-ai-search-results");
+      if (!container) return;
+      container.replaceChildren();
+      const query = normalizePublicHealthAiSearchText(value);
+      if (!query) return;
+      const matches = PUBLIC_HEALTH_AI_SEARCH_INDEX.filter(item => {
+        const searchable = normalizePublicHealthAiSearchText([item[0], item[3] || ""].join(" "));
+        return searchable.includes(query) || query.includes(searchable);
+      }).slice(0, 30);
+      if (!matches.length) {
+        const empty = document.createElement("p");
+        empty.className = "text-xs text-slate-400 py-2";
+        empty.textContent = "該当する用語は見つかりませんでした。文字起こしの誤変換や表記違いにより検索できない場合があります。";
+        container.appendChild(empty);
+        return;
+      }
+      const titles = ["理念","歴史・保健統計","疫学","環境・感染症","地域・成人保健","母子・高齢者・危機管理","産業・精神保健","社会保障・医療制度"];
+      matches.forEach(item => {
+        const [term, round, seconds] = item;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "w-full flex items-center justify-between gap-3 rounded-lg border border-slate-700/70 bg-slate-900/60 px-3 py-2.5 text-left hover:border-amber-500/60 transition";
+        button.onclick = () => openPublicHealthAiLecture(round, seconds);
+        const label = document.createElement("span");
+        label.className = "min-w-0";
+        const name = document.createElement("span");
+        name.className = "block text-xs font-medium text-slate-100";
+        name.textContent = term;
+        const location = document.createElement("span");
+        location.className = "block text-[10px] text-slate-400 mt-0.5";
+        location.textContent = "第" + round + "回 " + titles[round - 1];
+        const time = document.createElement("span");
+        time.className = "shrink-0 text-xs font-mono text-amber-400";
+        time.textContent = formatPublicHealthAiLectureClock(seconds);
+        label.append(name, location);
+        button.append(label, time);
+        container.appendChild(button);
+      });
+    }
+
+    async function openPublicHealthAiLecture(round, startAtSeconds = null) {
       hideAllScreens();
       currentPublicHealthAiLecture = Number(round);
       const nextButton = document.getElementById('publichealth-ai-next-lecture');
@@ -5546,7 +5592,9 @@
         if (currentPublicHealthAiLecture !== Number(round)) return;
         publicHealthAiMetadataReady = true;
         const savedItem = getPublicHealthAiProgress()[String(round)] || {};
-        const savedTime = savedItem.completed ? 0 : (Number(savedItem.currentTime) || 0);
+        const savedTime = startAtSeconds !== null && Number.isFinite(Number(startAtSeconds))
+          ? Number(startAtSeconds)
+          : (savedItem.completed ? 0 : (Number(savedItem.currentTime) || 0));
         const safeTime = Math.min(Math.max(0, savedTime), Math.max(0, video.duration - 0.5));
         try { video.currentTime = safeTime; } catch (_) {}
         publicHealthAiLastSavedTime = safeTime;
