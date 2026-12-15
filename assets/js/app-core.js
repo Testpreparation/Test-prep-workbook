@@ -7518,7 +7518,7 @@ list = list.map(q => {
       const requestVersion = ++quizPeerStatisticsRequestVersion;
       target.classList.add('hidden');
       try {
-        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/quiz-statistics/record', {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\\/$/, '') + '/api/quiz-statistics/record', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -7537,13 +7537,39 @@ list = list.map(q => {
         if (!response.ok) return;
         const result = await response.json();
         if (requestVersion !== quizPeerStatisticsRequestVersion || !result.success || !Number.isFinite(Number(result.participants)) || result.participants < 1) return;
+
         const averageCorrect = Number(result.averageCorrect);
         const averageAccuracy = Number(result.averageAccuracy);
         if (!Number.isFinite(averageCorrect) || !Number.isFinite(averageAccuracy)) return;
-        const averageEl = document.getElementById('quiz-peer-average');
+
+        const selfAccuracy = Math.max(0, Math.min(100, details.score / details.total * 100));
+        const peerAccuracy = Math.max(0, Math.min(100, averageAccuracy));
+        const selfBar = document.getElementById('quiz-peer-self-bar');
+        const peerBar = document.getElementById('quiz-peer-average-bar');
+        const selfValue = document.getElementById('quiz-peer-self-value');
+        const peerValue = document.getElementById('quiz-peer-average-value');
+        const diffEl = document.getElementById('quiz-peer-difference');
         const countEl = document.getElementById('quiz-peer-count');
-        if (averageEl) averageEl.textContent = '全プレイヤー平均：' + averageCorrect + ' / ' + details.total + '問（' + averageAccuracy + '%）';
-        if (countEl) countEl.textContent = '集計対象：' + Number(result.participants) + '人';
+
+        if (selfBar) selfBar.style.width = selfAccuracy + '%';
+        if (peerBar) peerBar.style.width = peerAccuracy + '%';
+        if (selfValue) selfValue.textContent = details.score + ' / ' + details.total + '問（' + Math.round(selfAccuracy) + '%）';
+        if (peerValue) peerValue.textContent = averageCorrect + ' / ' + details.total + '問（' + peerAccuracy + '%）';
+
+        const difference = Math.round((details.score - averageCorrect) * 10) / 10;
+        if (diffEl) {
+          if (difference > 0) {
+            diffEl.textContent = '平均より +' + difference + '問';
+            diffEl.className = 'text-sm font-bold text-emerald-300';
+          } else if (difference < 0) {
+            diffEl.textContent = '平均より ' + difference + '問';
+            diffEl.className = 'text-sm font-bold text-amber-300';
+          } else {
+            diffEl.textContent = '全体平均と同じ';
+            diffEl.className = 'text-sm font-bold text-sky-300';
+          }
+        }
+        if (countEl) countEl.textContent = '比較対象 ' + Number(result.participants) + '人';
         target.classList.remove('hidden');
       } catch (error) {
         console.warn('[Nurse＋] 全プレイヤー平均の取得に失敗:', error);
