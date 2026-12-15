@@ -6443,7 +6443,7 @@
       target.textContent = '全体の平均正答率を集計中…';
       target.classList.remove('hidden');
       try {
-        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\\/$/, '') + '/api/quiz-statistics/question', {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/quiz-statistics/question', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
