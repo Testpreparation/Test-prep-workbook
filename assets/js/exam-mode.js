@@ -195,7 +195,7 @@
     }).then(response => response.ok ? response.json() : Promise.reject())
       .then(data => {
         if (!data.success || !Number.isFinite(Number(data.averageAccuracy))) throw new Error('invalid');
-        target.textContent = '全体の平均正答率 ' + Math.round(data.averageAccuracy) + '%（' + data.participants + '人）';
+        target.textContent = '全体の平均正答率 ' + Math.round(data.averageAccuracy) + '%';
       }).catch(() => target.remove());
   }
 
