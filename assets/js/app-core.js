@@ -264,10 +264,11 @@
         renderAdminOnlineDevices(presenceAdminRealtimeDevices);
         nurseLastVisitorHistoryData = result.history || {};
         renderVisitorHistory(nurseLastVisitorHistoryData);
-        await loadSecurePastExamHistory();
       } catch (error) {
         console.warn('[Nurse＋] 閲覧状況の取得に失敗:', error);
       } finally {
+        // 過去問ダウンロード履歴はpresence APIの成否に関係なく独立して更新する。
+        await loadSecurePastExamHistory();
         presenceAdminRefreshInFlight = false;
       }
     }
