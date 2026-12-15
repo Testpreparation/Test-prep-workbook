@@ -93,7 +93,7 @@
       if (!adminToken || pastExamMetadataProtectionRequested) return;
       pastExamMetadataProtectionRequested = true;
       try {
-        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/admin/past-exams/protect-metadata', {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/quiz-statistics/record', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + adminToken }, cache: 'no-store'
         });
