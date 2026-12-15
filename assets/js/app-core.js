@@ -5522,7 +5522,17 @@
       const nextButton = document.getElementById('publichealth-ai-next-lecture');
       if (nextButton) nextButton.classList.add('hidden');
       document.getElementById('screen-publichealth-ai-lecture-player')?.classList.remove('hidden');
-      document.getElementById('publichealth-ai-lecture-title').textContent = '公衆衛生学 第' + round + '回';
+      const lectureTitles = [
+  "理念",
+  "歴史・保健統計",
+  "疫学",
+  "環境・感染症",
+  "地域・成人保健",
+  "母子・高齢者・危機管理",
+  "産業・精神保健",
+  "社会保障・医療制度"
+];
+      document.getElementById('publichealth-ai-lecture-title').textContent = lectureTitles[Number(round) - 1] || 'AI講義';
       const status = document.getElementById('publichealth-ai-lecture-status');
       const video = getPublicHealthAiVideo();
       if (!video) {
