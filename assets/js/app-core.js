@@ -5386,7 +5386,7 @@
         if (label) label.textContent = '視聴時間 ' + formatPublicHealthAiLectureDuration(seconds);
       }
     }
-    const PUBLIC_HEALTH_AI_PROGRESS_KEY = 'nurse_public_health_ai_lecture_progress_v1';
+    const PUBLIC_HEALTH_AI_PROGRESS_KEY = 'nurse_public_health_ai_lecture_progress_v2';
     let publicHealthAiProgressTimer = null;
     let publicHealthAiLastSavedTime = 0;
     let publicHealthAiCompletingSegment = false;
