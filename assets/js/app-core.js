@@ -5368,6 +5368,38 @@
       8: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v2/_.8._.mp4'
     };
     const publicHealthAiLectureDurationsSeconds = {};
+    const PUBLIC_HEALTH_AI_DURATION_CACHE_KEY = 'nurse_public_health_ai_lecture_durations_v1';
+    const publicHealthAiDurationProbeVideos = {};
+    try {
+      const cachedDurations = JSON.parse(localStorage.getItem(PUBLIC_HEALTH_AI_DURATION_CACHE_KEY) || '{}');
+      for (let round = 1; round <= 8; round++) {
+        const seconds = Number(cachedDurations[String(round)]);
+        if (Number.isFinite(seconds) && seconds > 0) publicHealthAiLectureDurationsSeconds[round] = seconds;
+      }
+    } catch (_) {}
+    function preloadPublicHealthAiLectureDurations() {
+      renderPublicHealthAiLectureDurations();
+      for (let round = 1; round <= 8; round++) {
+        if (publicHealthAiLectureDurationsSeconds[round] > 0 || publicHealthAiDurationProbeVideos[round]) continue;
+        const probe = document.createElement('video');
+        publicHealthAiDurationProbeVideos[round] = probe;
+        probe.preload = 'metadata';
+        probe.onloadedmetadata = () => {
+          const seconds = Number(probe.duration);
+          if (!Number.isFinite(seconds) || seconds <= 0) return;
+          publicHealthAiLectureDurationsSeconds[round] = seconds;
+          try {
+            const cached = JSON.parse(localStorage.getItem(PUBLIC_HEALTH_AI_DURATION_CACHE_KEY) || '{}');
+            cached[String(round)] = seconds;
+            localStorage.setItem(PUBLIC_HEALTH_AI_DURATION_CACHE_KEY, JSON.stringify(cached));
+          } catch (_) {}
+          renderPublicHealthAiLectureDurations();
+        };
+        probe.onerror = () => { delete publicHealthAiDurationProbeVideos[round]; };
+        probe.src = PUBLIC_HEALTH_AI_VIDEO_URLS[round];
+        probe.load();
+      }
+    }
     function formatPublicHealthAiLectureDuration(seconds) {
       if (!Number.isFinite(seconds) || seconds <= 0) return '動画読み込み後に表示';
       const minutes = Math.floor(seconds / 60);
@@ -5472,6 +5504,7 @@
       hideAllScreens();
       document.getElementById('screen-publichealth-ai-lectures')?.classList.remove('hidden');
       renderPublicHealthAiLectureProgress();
+      preloadPublicHealthAiLectureDurations();
       updateStudyBreadcrumb();
     }
     async function openPublicHealthAiLecture(round) {
