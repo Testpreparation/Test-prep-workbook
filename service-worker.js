@@ -2,7 +2,7 @@
  * Only same-origin GET responses are cached. Learning data (Firebase/local app storage) is never
  * cleared here; this manager only removes expendable entries from this service-worker cache.
  */
-const CACHE_NAME = 'nurse-plus-pwa-v49';
+const CACHE_NAME = 'nurse-plus-pwa-v50';
 const APP_ROOT = '/Test-prep-workbook/';
 const CACHE_LIMIT_BYTES = 100 * 1024 * 1024; // 100 MiB (approximately 100 MB)
 const CORE_ASSETS = [
@@ -200,8 +200,8 @@ self.addEventListener('notificationclick', event => {
       }
     });
     if (appClient) {
+      if (typeof appClient.navigate === 'function') await appClient.navigate(targetUrl);
       if (typeof appClient.focus === 'function') await appClient.focus();
-      appClient.postMessage({ type: 'NURSE_PLUS_OPEN_NOTICE' });
       return;
     }
     if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
