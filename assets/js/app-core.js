@@ -6298,7 +6298,7 @@
     function npInitAudio(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!npAudio.ctx){npAudio.ctx=new AC();npAudio.master=npAudio.ctx.createGain();npAudio.master.gain.value=npAudio.muted?0:npAudio.volume;npAudio.master.connect(npAudio.ctx.destination);}if(npAudio.ctx.state==='suspended')npAudio.ctx.resume().catch(()=>{});return npAudio.ctx;}
     function npTone(freq,dur,vol,delay=0){const c=npInitAudio();if(!c||npAudio.muted||!npAudio.sfx)return;const t=c.currentTime+delay;const voice=(ratio,level,wave,cutoff,attack=.012,release=.1,detune=0)=>{const o=c.createOscillator(),g=c.createGain(),filter=c.createBiquadFilter();o.type=wave;o.frequency.setValueAtTime(freq*ratio,t);o.detune.setValueAtTime(detune,t);filter.type='lowpass';filter.frequency.setValueAtTime(cutoff,t);filter.Q.value=.55;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0001,vol*level),t+attack);g.gain.setTargetAtTime(.0001,t+Math.min(dur*.52,.16),Math.max(.025,release));o.connect(filter);filter.connect(g);g.connect(npAudio.master);o.onended=()=>{try{o.disconnect();filter.disconnect();g.disconnect();}catch(e){}};o.start(t);o.stop(t+dur+.12);};voice(1,.72,'sine',4200,.012,Math.max(.04,dur*.18));voice(2,.14,'sine',5200,.008,Math.max(.04,dur*.16),2);if(dur>.09)voice(.5,.09,'triangle',1300,.02,Math.max(.04,dur*.22),-2);}
     function npUiSound(kind='tap'){if(npAudio.muted||!npAudio.sfx)return;const sets={tap:[[880,.045,.008,0],[1174.66,.065,.006,.025]],select:[[659.25,.075,.012,0],[987.77,.1,.009,.045]],open:[[523.25,.1,.011,0],[659.25,.12,.012,.045],[783.99,.16,.009,.09]],close:[[783.99,.07,.009,0],[587.33,.1,.01,.035]],next:[[698.46,.075,.011,0],[880,.1,.012,.045],[1046.5,.12,.008,.09]],success:[[659.25,.16,.018,0],[830.61,.19,.017,.065],[987.77,.23,.016,.13],[1318.51,.29,.012,.21]],error:[[392,.12,.014,0],[311.13,.17,.015,.055],[261.63,.22,.011,.12]],toggle:[[659.25,.07,.009,0],[987.77,.09,.009,.035]],start:[[523.25,.1,.012,0],[659.25,.12,.013,.07],[783.99,.14,.012,.14],[1046.5,.22,.01,.22]],back:[[698.46,.075,.009,0],[523.25,.12,.01,.05]],nav:[[587.33,.07,.009,0],[783.99,.1,.009,.045]],submit:[[587.33,.08,.01,0],[783.99,.1,.012,.05],[1174.66,.16,.012,.12]],finish:[[523.25,.1,.01,0],[659.25,.12,.012,.06],[783.99,.15,.014,.12],[1046.5,.2,.014,.2],[1318.51,.26,.01,.3]],card:[[1046.5,.06,.007,0],[1396.91,.1,.008,.035]],settings:[[659.25,.07,.008,0],[880,.1,.008,.04],[1174.66,.13,.007,.09]]};(sets[kind]||sets.tap).forEach(n=>npTone(n[0],n[1],n[2],n[3]));}
-    const npAnswerAudio={correct:new Audio('/Test-prep-workbook/assets/audio/correct_sound_voice_sfx.wav?v=20261215-6'),incorrect:new Audio('/Test-prep-workbook/assets/audio/incorrect_sound_voice_sfx.wav?v=20261215-6')};
+    const npAnswerAudio={correct:new Audio('/Test-prep-workbook/assets/audio/correct_sound_voice_sfx.wav?v=20261215-7'),incorrect:new Audio('/Test-prep-workbook/assets/audio/incorrect_sound_voice_sfx.wav?v=20261215-7')};
     Object.values(npAnswerAudio).forEach(audio=>{audio.preload='auto';audio.load();});
     function npAnswerSound(ok){
       if(npAudio.muted||!npAudio.sfx)return;
@@ -6311,7 +6311,7 @@
           if(!audio._npAnswerAudioSource){
             const source=context.createMediaElementSource(audio);
             const gain=context.createGain();
-            gain.gain.value=0.01;
+            gain.gain.value=0.03;
             source.connect(gain);
             gain.connect(npAudio.master);
             audio._npAnswerAudioSource=source;
@@ -6319,10 +6319,10 @@
           }
           audio.volume=1;
         }catch(error){
-          audio.volume=npAudio.volume*0.05;
+          audio.volume=npAudio.volume*0.03;
         }
       }else{
-        audio.volume=npAudio.volume*0.05;
+        audio.volume=npAudio.volume*0.03;
       }
       const playback=audio.play();
       if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
