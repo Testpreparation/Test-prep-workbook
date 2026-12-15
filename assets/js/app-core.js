@@ -6302,6 +6302,10 @@
     Object.values(npAnswerAudio).forEach(audio=>{audio.preload='auto';audio.load();});
     function npAnswerSound(ok){
       if(npAudio.muted||!npAudio.sfx)return;
+      // 同一回答処理が重複して呼ばれた場合の二重発音を抑止する。
+      const now=Date.now();
+      if(npAudio._lastAnswerSoundAt&&now-npAudio._lastAnswerSoundAt<450)return;
+      npAudio._lastAnswerSoundAt=now;
       if(!npAudio.answerVoice){npUiSound(ok?'success':'error');return;}
       const audio=ok?npAnswerAudio.correct:npAnswerAudio.incorrect;
       const requestId=(audio._npAnswerRequestId||0)+1;
