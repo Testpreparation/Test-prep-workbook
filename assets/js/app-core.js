@@ -330,7 +330,7 @@
           '<div class="text-[9px] text-emerald-400 whitespace-nowrap">接続中 ・ ' + time + '</div></div>' +
           '<div class="flex items-center gap-2 text-[10px]"><span class="text-amber-300">' + activity + '</span>' +
           (detail ? '<span class="text-slate-400 truncate">' + detail + '</span>' : '') + '</div>' +
-          ((presenceStatus === 'studying' || presenceStatus === 'result') ? '<div class="pt-1 space-y-1"><div class="flex justify-between text-[10px] text-slate-300"><span>回答済み / 総問題数</span><span>' + answeredCount + ' / ' + totalCount + '問</span></div>' +
+          ((presenceStatus === 'studying' || presenceStatus === 'result') && totalCount > 0 ? '<div class="pt-1 space-y-1"><div class="flex justify-between text-[10px] text-slate-300"><span>回答済み / 総問題数</span><span>' + answeredCount + ' / ' + totalCount + '問</span></div>' +
           '<div class="text-[10px] text-slate-300">' + (presenceStatus === 'studying'
             ? '現在：第' + (currentQuestion || '--') + '問目 / 全' + (totalCount || '--') + '問中（回答中）'
             : '演習終了：全' + (totalCount || '--') + '問') + ' ・ 進捗 ' + progress + '%</div>' +
