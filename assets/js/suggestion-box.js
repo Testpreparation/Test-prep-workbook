@@ -219,6 +219,8 @@
   }
   function observe() {
     bindAdminButton(); bindHomeIcons(); observeAdminModal();
+    const notificationSuggestionId = new URLSearchParams(window.location.search).get('suggestionId');
+    if (notificationSuggestionId && adminToken()) window.setTimeout(openAdmin, 350);
     const observer = new MutationObserver(() => { bindAdminButton(); bindHomeIcons(); });
     observer.observe(document.body,{childList:true,subtree:true});
   }
