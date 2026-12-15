@@ -964,6 +964,12 @@
           <span class="serif-title text-sm text-slate-300">公衆衛生学 AI講義</span>
           <button onclick="showSubjectScreen()" class="text-xs text-amber-500 hover:underline">科目一覧</button>
         </div>
+        <section class="card-item rounded-xl p-3 space-y-2" aria-label="講義内検索">
+          <label for="publichealth-ai-search" class="block text-xs font-semibold text-slate-200">講義内の用語を検索</label>
+          <input id="publichealth-ai-search" type="search" autocomplete="off" placeholder="例：ウィンスロー、感染症法、平均寿命" oninput="searchPublicHealthAiTranscript(this.value)" class="w-full px-3 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500">
+          <p class="text-[10px] text-slate-500">検索結果を押すと、該当する講義回・再生位置から開きます。</p>
+          <div id="publichealth-ai-search-results" class="space-y-2" aria-live="polite"></div>
+        </section>
         <p class="text-[11px] text-slate-400">講義を選択してください。</p>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="openPublicHealthAiLecture(1)" class="card-item p-3 rounded-xl text-left">
