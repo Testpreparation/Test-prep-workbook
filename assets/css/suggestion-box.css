@@ -1,0 +1,4 @@
+/* Nurse＋ 目安箱：コンパクトな専用UI。既存画面には影響させない。 */
+#np-suggestion-overlay { font-family: inherit; }
+#np-suggestion-overlay button, #np-suggestion-overlay input, #np-suggestion-overlay select, #np-suggestion-overlay textarea { font-family: inherit; }
+#np-suggestion-overlay button:focus-visible, #np-suggestion-overlay input:focus-visible, #np-suggestion-overlay select:focus-visible, #np-suggestion-overlay textarea:focus-visible { outline: 2px solid #9b7ac4; outline-offset: 2px; }
