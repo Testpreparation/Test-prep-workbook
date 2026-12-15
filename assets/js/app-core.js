@@ -5357,13 +5357,17 @@
     }
 
     let currentPublicHealthAiLecture = null;
-    const PUBLIC_HEALTH_AI_VIDEO_URL = 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v2/_._._.118.mp4';
-    const publicHealthAiLectureStartTimes = { 1: 38, 2: 590, 3: 1215, 4: 1865, 5: 2618, 6: 3195, 7: 3725, 8: 4177 };
-    const publicHealthAiLectureDurationsSeconds = { 1: 552, 2: 625, 3: 650, 4: 753, 5: 577, 6: 530, 7: 452 };
-    function getPublicHealthAiLectureEndTime(round, duration) {
-      const nextStart = publicHealthAiLectureStartTimes[Number(round) + 1];
-      return Number.isFinite(nextStart) ? nextStart : (Number.isFinite(duration) ? duration : Infinity);
-    }
+    const PUBLIC_HEALTH_AI_VIDEO_URLS = {
+      1: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v2/_.1._.mp4',
+      2: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v2/_.2._.mp4',
+      3: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v2/_.3._.mp4',
+      4: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v2/_.4._.mp4',
+      5: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v2/_.5._.mp4',
+      6: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v2/_.6._.mp4',
+      7: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v2/_.7._.mp4',
+      8: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v2/_.8._.mp4'
+    };
+    const publicHealthAiLectureDurationsSeconds = {};
     function formatPublicHealthAiLectureDuration(seconds) {
       if (!Number.isFinite(seconds) || seconds <= 0) return '動画読み込み後に表示';
       const minutes = Math.floor(seconds / 60);
@@ -5375,18 +5379,11 @@
       const total = Math.floor(seconds);
       return String(Math.floor(total / 60)).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
     }
-    function renderPublicHealthAiLectureDurations(videoDuration = 0) {
+    function renderPublicHealthAiLectureDurations() {
       for (let round = 1; round <= 8; round++) {
-        const start = publicHealthAiLectureStartTimes[round];
-        const end = getPublicHealthAiLectureEndTime(round, videoDuration);
-        const seconds = publicHealthAiLectureDurationsSeconds[round] || (Number.isFinite(end) ? end - start : 0);
+        const seconds = publicHealthAiLectureDurationsSeconds[round] || 0;
         const label = document.getElementById('publichealth-ai-lecture-duration-' + round);
-        if (label) {
-          const range = Number.isFinite(end)
-            ? formatPublicHealthAiLectureClock(start) + '〜' + formatPublicHealthAiLectureClock(end)
-            : '終了時刻は動画読み込み後に表示';
-          label.textContent = '動画内 ' + range + ' ／ 視聴時間 ' + formatPublicHealthAiLectureDuration(seconds);
-        }
+        if (label) label.textContent = '視聴時間 ' + formatPublicHealthAiLectureDuration(seconds);
       }
     }
     const PUBLIC_HEALTH_AI_PROGRESS_KEY = 'nurse_public_health_ai_lecture_progress_v1';
@@ -5449,20 +5446,6 @@
         const video = getPublicHealthAiVideo();
         if (!currentPublicHealthAiLecture || !video || video.paused || !publicHealthAiMetadataReady) return;
         const currentTime = video.currentTime;
-        const nextStartTime = getPublicHealthAiLectureEndTime(currentPublicHealthAiLecture, video.duration);
-        if (Number.isFinite(nextStartTime) && currentTime >= nextStartTime) {
-          publicHealthAiCompletingSegment = true;
-          video.pause();
-          saveCurrentPublicHealthAiVideoProgress(true, nextStartTime);
-          recordPresenceEvent('lecture_complete', {
-            subjectId: 'public_health', subjectName: '公衆衛生学',
-            modeName: 'AI講義', semester: currentSemester, roundName: '第' + currentPublicHealthAiLecture + '回'
-          });
-          const status = document.getElementById('publichealth-ai-lecture-status');
-          if (status) status.textContent = '第' + currentPublicHealthAiLecture + '回の視聴が完了しました。';
-          clearPublicHealthAiProgressTimer();
-          return;
-        }
         if (Number.isFinite(video.duration) && video.duration > 0 && Math.floor(currentTime / 5) > Math.floor(publicHealthAiLastSavedTime / 5)) {
           saveCurrentPublicHealthAiVideoProgress(false);
         }
@@ -5509,24 +5492,19 @@
         if (currentPublicHealthAiLecture !== Number(round)) return;
         publicHealthAiMetadataReady = true;
         const savedItem = getPublicHealthAiProgress()[String(round)] || {};
-        const segmentStart = Number(publicHealthAiLectureStartTimes[round]) || 0;
-        const segmentEnd = getPublicHealthAiLectureEndTime(round, video.duration);
-        const savedTime = savedItem.completed ? segmentStart : (Number(savedItem.currentTime) || 0);
-        const requestedTime = Math.max(segmentStart, savedTime);
-        const safeTime = Number.isFinite(segmentEnd)
-          ? Math.min(requestedTime, Math.max(segmentStart, segmentEnd - 0.5)) : requestedTime;
+        const savedTime = savedItem.completed ? 0 : (Number(savedItem.currentTime) || 0);
+        const safeTime = Math.min(Math.max(0, savedTime), Math.max(0, video.duration - 0.5));
         try { video.currentTime = safeTime; } catch (_) {}
         publicHealthAiLastSavedTime = safeTime;
-        renderPublicHealthAiLectureDurations(video.duration);
+        publicHealthAiLectureDurationsSeconds[Number(round)] = video.duration;
+        renderPublicHealthAiLectureDurations();
         const rateSelect = document.querySelector('#screen-publichealth-ai-lecture-player select[aria-label="再生速度"]');
         video.playbackRate = Number(rateSelect?.value) || 1;
         status.textContent = '動画を読み込みました。再生できます。';
       };
       video.onseeking = () => {
         if (currentPublicHealthAiLecture !== Number(round) || !publicHealthAiMetadataReady) return;
-        const segmentStart = Number(publicHealthAiLectureStartTimes[round]) || 0;
-        const segmentEnd = getPublicHealthAiLectureEndTime(round, video.duration);
-        const target = Math.max(segmentStart, Math.min(video.currentTime, segmentEnd - 0.5));
+        const target = Math.max(0, Math.min(video.currentTime, video.duration - 0.5));
         if (Math.abs(target - video.currentTime) > 0.25) {
           try { video.currentTime = target; } catch (_) {}
         }
@@ -5587,7 +5565,7 @@
         status.textContent = '動画ソースを設定できませんでした。';
         return;
       }
-      videoSource.src = PUBLIC_HEALTH_AI_VIDEO_URL;
+      videoSource.src = PUBLIC_HEALTH_AI_VIDEO_URLS[Number(round)] || '';
       video.load();
       recordPresenceEvent('lecture_open', {
         subjectId: 'public_health', subjectName: '公衆衛生学',
