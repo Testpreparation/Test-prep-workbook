@@ -6314,7 +6314,7 @@
             if(!audio._npAnswerAudioSource){
               const source=context.createMediaElementSource(audio);
               const gain=context.createGain();
-              gain.gain.value=0.03;
+              gain.gain.value=0.10;
               source.connect(gain);
               gain.connect(npAudio.master);
               audio._npAnswerAudioSource=source;
@@ -6322,20 +6322,20 @@
             }
             audio.volume=1;
           }else{
-            audio.volume=0.03;
+            audio.volume=0.10;
           }
           const playback=audio.play();
           if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
         }catch(error){
-          // AudioContext非対応時はHTMLAudioの音量を3%にして再生
-          audio.volume=0.03;
+          // AudioContext非対応時はHTMLAudioの音量を10%にして再生
+          audio.volume=0.10;
           const playback=audio.play();
           if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
         }
       };
       const context=npInitAudio();
       if(context&&context.state==='suspended'){
-        context.resume().then(playWav).catch(()=>{audio.volume=0.03;const playback=audio.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{});});
+        context.resume().then(playWav).catch(()=>{audio.volume=0.10;const playback=audio.play();if(playback&&typeof playback.catch==='function')playback.catch(()=>{});});
       }else{
         playWav();
       }
