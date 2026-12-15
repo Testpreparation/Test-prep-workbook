@@ -2278,6 +2278,16 @@
       if (typeof window.closeBottomMenuSettings === 'function') window.closeBottomMenuSettings();
       closeUserSettings();
       closeNavDrawer();
+
+      // 同じアプリ起動中は sessionStorage の管理者セッションを再利用する。
+      // sessionStorage はアプリのページセッション終了時に破棄される。
+      const existingAdminSession = sessionStorage.getItem('nurse_line_admin_session');
+      if (existingAdminSession) {
+        closeAuthModal();
+        openAdminModal();
+        return;
+      }
+
       closeAdminModal();
       modal.style.zIndex = '130';
       openAuthModal();
