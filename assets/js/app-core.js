@@ -230,8 +230,8 @@
       if (!presenceAdminRefreshTimer) presenceAdminRefreshTimer = setInterval(refreshAdminPresence, 30000);
       presenceAdminRefreshInFlight = true;
       try {
-        // 過去問ダウンロード履歴も定期的に再取得し、閲覧履歴一覧へ反映する。
-        await loadSecurePastExamHistory();
+        // 過去問ダウンロード履歴はアクセス状況の取得後に再取得し、
+        // 最新の閲覧履歴データへ確実に統合して表示する。
         const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/admin/presence', {
           headers: { Authorization: 'Bearer ' + adminToken }, cache: 'no-store'
         });
@@ -257,6 +257,7 @@
         renderAdminOnlineDevices(presenceAdminRealtimeDevices);
         nurseLastVisitorHistoryData = result.history || {};
         renderVisitorHistory(nurseLastVisitorHistoryData);
+        await loadSecurePastExamHistory();
       } catch (error) {
         console.warn('[Nurse＋] 閲覧状況の取得に失敗:', error);
       } finally {
