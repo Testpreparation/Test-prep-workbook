@@ -7497,6 +7497,58 @@ list = list.map(q => {
       }
     }
 
+    let quizPeerStatisticsRequestVersion = 0;
+
+    function getQuizQuestionSetFingerprint() {
+      const questions = (Array.isArray(activeQuestions) ? activeQuestions : [])
+        .map(question => String(question?.id || question?.question || question?.q || question?.text || JSON.stringify(question)))
+        .sort();
+      const source = questions.join('\\n');
+      let hash = 2166136261;
+      for (let index = 0; index < source.length; index++) {
+        hash ^= source.charCodeAt(index);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(36);
+    }
+
+    async function loadQuizPeerStatistics(details) {
+      const target = document.getElementById('quiz-peer-statistics');
+      if (!target || !currentSubject || !details || details.total < 1) return;
+      const requestVersion = ++quizPeerStatisticsRequestVersion;
+      target.classList.add('hidden');
+      try {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\\/$/, '') + '/api/quiz-statistics/record', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            playerId: myPlayerId,
+            subjectId: currentSubject.id,
+            semester: currentSemester || '',
+            mode: details.mode,
+            round: details.round,
+            questionSet: getQuizQuestionSetFingerprint(),
+            score: details.score,
+            total: details.total
+          }),
+          cache: 'no-store'
+        });
+        if (!response.ok) return;
+        const result = await response.json();
+        if (requestVersion !== quizPeerStatisticsRequestVersion || !result.success || !Number.isFinite(Number(result.participants)) || result.participants < 1) return;
+        const averageCorrect = Number(result.averageCorrect);
+        const averageAccuracy = Number(result.averageAccuracy);
+        if (!Number.isFinite(averageCorrect) || !Number.isFinite(averageAccuracy)) return;
+        const averageEl = document.getElementById('quiz-peer-average');
+        const countEl = document.getElementById('quiz-peer-count');
+        if (averageEl) averageEl.textContent = '全プレイヤー平均：' + averageCorrect + ' / ' + details.total + '問（' + averageAccuracy + '%）';
+        if (countEl) countEl.textContent = '集計対象：' + Number(result.participants) + '人';
+        target.classList.remove('hidden');
+      } catch (error) {
+        console.warn('[Nurse＋] 全プレイヤー平均の取得に失敗:', error);
+      }
+    }
+
     function showResultScreen() {
       stopQuizTimer();
       nurseQuizSessionActive = false;
@@ -7566,6 +7618,12 @@ list = list.map(q => {
       else if (currentSubject.id === 'nursing_method_3') conditionMode = currentNursingMethod3Mode;
       else if (currentSubject.id === 'pathology') conditionMode = `${currentPathologyMode}_r${currentPathologyRound || 'all'}`;
       const historyModeKey = currentSemester ? `${conditionMode}_${currentSemester}` : conditionMode;
+      loadQuizPeerStatistics({
+        mode: conditionMode,
+        round: getCurrentStudyRoundLabel(),
+        score,
+        total
+      });
       const historyKey = `history_accuracy_${currentSubject.id}_${historyModeKey}`;
       const history = readStoredArray(historyKey);
       history.push(accRate);
