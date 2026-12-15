@@ -141,10 +141,17 @@
       const visitorIdsWithPushRecords = new Set(
         allRows.filter(row => row.visitorId && row.id !== row.visitorId).map(row => row.visitorId)
       );
-      const rows = allRows
+      const visibleRows = allRows
         // 科目選択と、その後の詳細な選択内容の両方を履歴に表示する。
-        .filter(row => !(row.visitorId && row.id === row.visitorId && visitorIdsWithPushRecords.has(row.visitorId)))
-        .sort((a,b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 100);
+        .filter(row => !(row.visitorId && row.id === row.visitorId && visitorIdsWithPushRecords.has(row.visitorId)));
+      // 過去問ダウンロード履歴は通常の閲覧イベント数に押し出されないよう、別枠で保持する。
+      const pastExamRows = visibleRows.filter(row => row.eventType === 'past_exam_download');
+      const otherRows = visibleRows
+        .filter(row => row.eventType !== 'past_exam_download')
+        .sort((a,b) => (b.timestamp || 0) - (a.timestamp || 0))
+        .slice(0, 100);
+      const rows = [...otherRows, ...pastExamRows]
+        .sort((a,b) => (b.timestamp || 0) - (a.timestamp || 0));
       if (!rows.length) {
         el.innerHTML = '<div class="text-[11px] text-slate-500 text-center py-3">閲覧履歴はありません。</div>';
         return;
