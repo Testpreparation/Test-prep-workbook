@@ -173,7 +173,7 @@
     if (!adminToken()) return;
     try {
       const {items} = await api('/api/admin/suggestions', {}, true);
-      const unread = items.filter(item => !item.adminReadAt).length;
+      const unread = items.filter(item => !item.adminRead).length;
       const badge = $('np-admin-suggestions-count');
       if (badge) badge.textContent = unread ? '未確認 ' + unread : '確認済み';
     } catch (_) {}
