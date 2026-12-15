@@ -582,7 +582,19 @@
           const isAiLectureOpen = !!(aiLecturePlayer && !aiLecturePlayer.classList.contains('hidden') && currentPublicHealthAiLecture);
           const screenInfo = getPresenceScreenInfo();
           const hasSubjectContext = hasPresenceSubjectContext(screenInfo);
-          const currentState = isAiLectureOpen ? {
+          const isPastExamPdfOpen = !!(nursePastExamViewingWindow && !nursePastExamViewingWindow.closed);
+          if (!isPastExamPdfOpen) {
+            nursePastExamViewingWindow = null;
+            nursePastExamViewingItem = null;
+          }
+          const currentState = isPastExamPdfOpen ? {
+            status: 'studying', ...screenInfo,
+            subjectName: nursePastExamViewingItem?.subject || '過去問',
+            modeName: 'PDF閲覧',
+            roundName: '',
+            answeredCount: 0, totalCount: 0, currentQuestion: 0, startedAt: nursePastExamViewingStartedAt || Date.now(),
+            activityName: '過去問閲覧中'
+          } : (isAiLectureOpen ? {
             status: 'studying', ...screenInfo, subjectName: '公衆衛生学',
             modeName: 'AI講義', roundName: '第' + currentPublicHealthAiLecture + '回',
             answeredCount: 0, totalCount: 0, currentQuestion: 0, startedAt: Date.now(),
@@ -600,7 +612,7 @@
             totalCount: (isStudying || isResult) && Array.isArray(activeQuestions) ? activeQuestions.length : 0,
             currentQuestion: (isStudying || isResult) && activeQuestions.length ? currentQIndex + 1 : 0,
             startedAt: (isStudying || isResult) ? Number(studySessionStartedAt) || Date.now() : 0
-          });
+          }));
           fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/presence/heartbeat', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ visitorId: myPlayerId, currentState }), keepalive: true, cache: 'no-store'
@@ -7790,6 +7802,10 @@ function filterPastExams() {
 // ダウンロード履歴は認証済みPDF取得API側で暗号化して記録する。
 function recordPastExamDownload() {}
 
+let nursePastExamViewingWindow = null;
+let nursePastExamViewingItem = null;
+let nursePastExamViewingStartedAt = 0;
+
 async function previewPastExam(id) {
   const item = nursePastExamItems.find(row => row.id === id);
   if (!item) return;
@@ -7806,10 +7822,30 @@ async function previewPastExam(id) {
     if (!response.ok || !data.success || !data.ticket) throw new Error(data.message || 'PDFを開けませんでした。');
     const previewTitle = String(item.title || '過去問').trim().replace(/[\\/:*?"<>|\r\n]/g, '_').replace(/\.pdf$/i, '') || '過去問';
     const url = getPastExamApiBase() + '/api/past-exams/' + encodeURIComponent(id) + '/file/' + encodeURIComponent(previewTitle + '.pdf') + '?ticket=' + encodeURIComponent(data.ticket);
-    if (opened) opened.location.replace(url);
-    else window.location.href = url;
+    if (opened) {
+      opened.location.replace(url);
+      nursePastExamViewingWindow = opened;
+      nursePastExamViewingItem = { subject: String(item.subject || '') };
+      nursePastExamViewingStartedAt = Date.now();
+      if (typeof window.sendPresenceStudyProgress === 'function') {
+        window.sendPresenceStudyProgress({
+          status: 'studying',
+          activityName: '過去問閲覧中',
+          subjectName: String(item.subject || '過去問'),
+          modeName: 'PDF閲覧',
+          roundName: ''
+        });
+      }
+    } else {
+      window.location.href = url;
+    }
   } catch (error) {
     if (opened) opened.close();
+    if (nursePastExamViewingWindow === opened) {
+      nursePastExamViewingWindow = null;
+      nursePastExamViewingItem = null;
+      nursePastExamViewingStartedAt = 0;
+    }
     if (error.code !== 'PAST_EXAM_AUTH_CANCELLED') {
       alert(error.message || 'PDFを開けませんでした。');
     }
