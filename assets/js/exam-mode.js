@@ -199,7 +199,7 @@
       }).catch(() => target.remove());
   }
 
-      content.append($('p', 'np-exam-explanation', row.q.exp || '解説はありません。'));
+  function renderResult(result, subject, startedAt) {
     const root = getRoot();
     root.replaceChildren();
     root.classList.remove('hidden');
