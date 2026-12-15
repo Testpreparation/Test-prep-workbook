@@ -222,6 +222,7 @@
       content.append($('p', 'np-exam-result-answer', '正解：' + row.q.answers.map(i => row.q.options[i]).join('、')));
       content.append($('p', 'np-exam-explanation', row.q.exp || '解説はありません。'));
       const peerRate = $('p', 'np-exam-peer-rate', '全体の平均正答率を集計中…');
+      peerRate.style.cssText = 'margin:6px 0 0;color:#94a3b8;font-size:11px;line-height:1.4;';
       content.append(peerRate);
       loadExamQuestionPeerAccuracy(row.q, row.correct, subject, peerRate, result.metadata || {});
       section.append(content);
