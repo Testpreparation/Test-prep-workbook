@@ -179,7 +179,7 @@
     let hash = 2166136261;
     for (let i = 0; i < source.length; i++) { hash ^= source.charCodeAt(i); hash = Math.imul(hash, 16777619); }
     const questionId = (hash >>> 0).toString(36);
-    fetch((window.NURSE_LINE_API_BASE_URL || 'https://nurse-line-system.onrender.com').replace(/\\/$/, '') + '/api/quiz-statistics/question', {
+    fetch((window.NURSE_LINE_API_BASE_URL || 'https://nurse-line-system.onrender.com').replace(/\/$/, '') + '/api/quiz-statistics/question', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
