@@ -5384,6 +5384,7 @@
         const probe = document.createElement('video');
         publicHealthAiDurationProbeVideos[round] = probe;
         probe.preload = 'metadata';
+        probe.crossOrigin = 'anonymous';
         probe.onloadedmetadata = () => {
           const seconds = Number(probe.duration);
           if (!Number.isFinite(seconds) || seconds <= 0) return;
@@ -5401,7 +5402,7 @@
       }
     }
     function formatPublicHealthAiLectureDuration(seconds) {
-      if (!Number.isFinite(seconds) || seconds <= 0) return '動画読み込み後に表示';
+      if (!Number.isFinite(seconds) || seconds <= 0) return '全体時間を取得中';
       const minutes = Math.floor(seconds / 60);
       const remainingSeconds = Math.round(seconds % 60);
       return minutes + '分' + String(remainingSeconds).padStart(2, '0') + '秒';
@@ -5415,7 +5416,7 @@
       for (let round = 1; round <= 8; round++) {
         const seconds = publicHealthAiLectureDurationsSeconds[round] || 0;
         const label = document.getElementById('publichealth-ai-lecture-duration-' + round);
-        if (label) label.textContent = '視聴時間 ' + formatPublicHealthAiLectureDuration(seconds);
+        if (label) label.textContent = '動画全体 ' + formatPublicHealthAiLectureDuration(seconds);
       }
     }
     const PUBLIC_HEALTH_AI_PROGRESS_KEY = 'nurse_public_health_ai_lecture_progress_v2';
