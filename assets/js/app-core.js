@@ -6459,8 +6459,8 @@
         });
         if (!response.ok) throw new Error('statistics unavailable');
         const result = await response.json();
-        if (!result.success || !Number.isFinite(Number(result.averageAccuracy)) || !Number.isFinite(Number(result.participants))) throw new Error('invalid statistics');
-        target.textContent = '全体の平均正答率 ' + Math.round(result.averageAccuracy) + '%（' + result.participants + '人）';
+        if (!result.success || !Number.isFinite(Number(result.averageAccuracy))) throw new Error('invalid statistics');
+        target.textContent = '全体の平均正答率 ' + Math.round(result.averageAccuracy) + '%';
       } catch (_) {
         target.classList.add('hidden');
       }
