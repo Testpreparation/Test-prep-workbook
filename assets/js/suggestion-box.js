@@ -93,10 +93,12 @@
           <textarea id="np-sug-content" required maxlength="3000" rows="4" class="mt-1 w-full resize-y rounded-lg border border-slate-200 px-2.5 py-2 text-xs" placeholder="具体的な要望や状況を入力してください"></textarea>
         </label>
         <label class="flex items-center gap-2 text-xs"><input id="np-sug-anonymous" type="checkbox" class="rounded">匿名で投稿する</label>
+        <p id="np-sug-anonymous-notice" class="hidden rounded-md border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11px] leading-relaxed text-amber-800">匿名で投稿した場合、管理者からの返信は届きません。</p>
         <p id="np-sug-error" class="text-[11px] text-rose-600"></p>
         <div class="flex gap-2"><button type="button" id="np-sug-back" class="w-1/3 rounded-lg border border-slate-200 py-2 text-xs">戻る</button><button class="flex-1 rounded-lg bg-violet-700 py-2 text-xs font-semibold text-white">投稿する</button></div>
       </form>`);
     $('np-sug-category').onchange = e => renderForm(e.target.value);
+    $('np-sug-anonymous').onchange = e => $('np-sug-anonymous-notice').classList.toggle('hidden', !e.target.checked);
     $('np-sug-back').onclick = renderHome;
     $('np-suggestion-form').onsubmit = async e => {
       e.preventDefault();
