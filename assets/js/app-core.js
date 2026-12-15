@@ -128,7 +128,7 @@
         ...nurseSecurePastExamHistory.map((v, index) => ({
           id: 'secure-past-exam-' + index,
           visitorId: v.studentNumber || '',
-          lineName: v.name || '',
+          studentName: v.name || '',
           deviceName: '過去問ダウンロード',
           eventType: 'past_exam_download',
           examTitle: v.examTitle || '過去問',
@@ -161,7 +161,7 @@
         const time = d && !isNaN(d) ? d.toLocaleString('ja-JP', {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}) : '--';
         const lineName = v.lineName ? escapeVisitorHistoryText(v.lineName) : '';
         const deviceName = escapeVisitorHistoryText(v.deviceName || '不明な端末');
-        const displayName = escapeVisitorHistoryText(v.displayName || v.lineName || v.deviceName || '不明な端末');
+        const displayName = escapeVisitorHistoryText(v.lineName || v.studentName || v.name || v.displayName || v.deviceName || '不明な端末');
         const visitorId = escapeVisitorHistoryText(v.visitorId || '');
         let eventDetail = '';
         if (v.eventType === 'past_exam_download') {
@@ -304,7 +304,7 @@
         return;
       }
       list.innerHTML = rows.map(device => {
-        const displayName = escapeVisitorHistoryText(device.displayName || device.deviceName || '不明な端末');
+        const displayName = escapeVisitorHistoryText(device.lineName || device.studentName || device.name || device.displayName || device.deviceName || '不明な端末');
         const deviceName = escapeVisitorHistoryText(device.deviceName || '不明な端末');
         const subjectName = escapeVisitorHistoryText(device.currentState?.subjectName || '');
         const modeName = escapeVisitorHistoryText(device.currentState?.modeName || '');
