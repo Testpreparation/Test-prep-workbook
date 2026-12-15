@@ -93,7 +93,7 @@
       if (!adminToken || pastExamMetadataProtectionRequested) return;
       pastExamMetadataProtectionRequested = true;
       try {
-        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/quiz-statistics/record', {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/admin/past-exams/protect-metadata', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + adminToken }, cache: 'no-store'
         });
@@ -7518,7 +7518,7 @@ list = list.map(q => {
       const requestVersion = ++quizPeerStatisticsRequestVersion;
       target.classList.add('hidden');
       try {
-        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\\/$/, '') + '/api/quiz-statistics/record', {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/quiz-statistics/record', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
