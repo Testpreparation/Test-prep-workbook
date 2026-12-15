@@ -7503,7 +7503,7 @@ list = list.map(q => {
       const questions = (Array.isArray(activeQuestions) ? activeQuestions : [])
         .map(question => String(question?.id || question?.question || question?.q || question?.text || JSON.stringify(question)))
         .sort();
-      const source = questions.join('\\n');
+      const source = questions.join('\n');
       let hash = 2166136261;
       for (let index = 0; index < source.length; index++) {
         hash ^= source.charCodeAt(index);
@@ -7518,7 +7518,7 @@ list = list.map(q => {
       const requestVersion = ++quizPeerStatisticsRequestVersion;
       target.classList.add('hidden');
       try {
-        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\\/$/, '') + '/api/quiz-statistics/record', {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\/$/, '') + '/api/quiz-statistics/record', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
