@@ -170,10 +170,36 @@
     state.result = { score, timeout: !!timeout, rows };
     recordHistory('exam_complete', { score, total: questions.length });
     localStorage.removeItem(STORAGE_KEY);
+    state.result.metadata = { subjectId: state.subjectId, semester: state.semester, roundName: state.roundName };
     renderResult(state.result, state.subject, state.startedAt);
     state = null;
   }
-  function renderResult(result, subject, startedAt) {
+  function loadExamQuestionPeerAccuracy(question, correct, subject, target, metadata) {
+    const source = String(question?.id || question?.q || question?.question || question?.text || '');
+    let hash = 2166136261;
+    for (let i = 0; i < source.length; i++) { hash ^= source.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+    const questionId = (hash >>> 0).toString(36);
+    fetch((window.NURSE_LINE_API_BASE_URL || 'https://nurse-line-system.onrender.com').replace(/\\/$/, '') + '/api/quiz-statistics/question', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        playerId: localStorage.getItem('my_player_id') || sessionStorage.getItem('my_player_id') || '',
+        subjectId: metadata.subjectId || '',
+        semester: metadata.semester || '',
+        modeName: '本番モード',
+        round: metadata.roundName || '',
+        questionId,
+        correct: !!correct
+      }),
+      cache: 'no-store'
+    }).then(response => response.ok ? response.json() : Promise.reject())
+      .then(data => {
+        if (!data.success || !Number.isFinite(Number(data.averageAccuracy))) throw new Error('invalid');
+        target.textContent = '全体の平均正答率 ' + Math.round(data.averageAccuracy) + '%（' + data.participants + '人）';
+      }).catch(() => target.remove());
+  }
+
+      content.append($('p', 'np-exam-explanation', row.q.exp || '解説はありません。'));
     const root = getRoot();
     root.replaceChildren();
     root.classList.remove('hidden');
@@ -195,6 +221,9 @@
       content.append($('p', 'np-exam-result-answer', 'あなたの回答：' + (row.selected.length ? row.selected.map(i => row.q.options[i]).join('、') : '未回答')));
       content.append($('p', 'np-exam-result-answer', '正解：' + row.q.answers.map(i => row.q.options[i]).join('、')));
       content.append($('p', 'np-exam-explanation', row.q.exp || '解説はありません。'));
+      const peerRate = $('p', 'np-exam-peer-rate', '全体の平均正答率を集計中…');
+      content.append(peerRate);
+      loadExamQuestionPeerAccuracy(row.q, row.correct, subject, peerRate, result.metadata || {});
       section.append(content);
       resultList.append(section);
     });
