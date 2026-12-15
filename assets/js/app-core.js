@@ -6397,6 +6397,42 @@
     window.NursePlusWrongQuestions = window.NursePlusWrongQuestions || {};
     window.NursePlusWrongQuestions.getAll = getWrongQuestionReviewRecords;
 
+    function getQuestionPeerId(question) {
+      const source = String(question?.id || question?.q || question?.question || question?.text || '');
+      let hash = 2166136261;
+      for (let i = 0; i < source.length; i++) { hash ^= source.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+      return (hash >>> 0).toString(36);
+    }
+
+    async function loadQuestionPeerAccuracy(question, isCorrect, targetId) {
+      const target = document.getElementById(targetId || 'quiz-question-peer-rate');
+      if (!target || !currentSubject || !question) return;
+      target.textContent = '全体の平均正答率を集計中…';
+      target.classList.remove('hidden');
+      try {
+        const response = await fetch(NURSE_LINE_API_BASE_URL.replace(/\\/$/, '') + '/api/quiz-statistics/question', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            playerId: myPlayerId,
+            subjectId: currentSubject.id,
+            semester: currentSemester || '',
+            modeName: getCurrentStudyModeName(),
+            round: getCurrentStudyRoundLabel(),
+            questionId: getQuestionPeerId(question),
+            correct: !!isCorrect
+          }),
+          cache: 'no-store'
+        });
+        if (!response.ok) throw new Error('statistics unavailable');
+        const result = await response.json();
+        if (!result.success || !Number.isFinite(Number(result.averageAccuracy)) || !Number.isFinite(Number(result.participants))) throw new Error('invalid statistics');
+        target.textContent = '全体の平均正答率 ' + Math.round(result.averageAccuracy) + '%（' + result.participants + '人）';
+      } catch (_) {
+        target.classList.add('hidden');
+      }
+    }
+
     function saveWeakQuestionResult(q, isCorrect) {
       const key = getWeakQuestionId(q);
       if (!key) return;
@@ -6406,6 +6442,7 @@
       else stats[key].wrong++;
       localStorage.setItem(getWeakQuestionStatsKey(), JSON.stringify(stats));
       saveWrongQuestionReviewRecord(q, isCorrect);
+      loadQuestionPeerAccuracy(q, isCorrect);
     }
 
     function isWeakQuestion(q, stats) {
