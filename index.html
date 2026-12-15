@@ -57,6 +57,28 @@
   <style>
     #np-pwa-startup{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(145deg,#fffdfd 0%,#f8f3ff 58%,#f0f9f6 100%);opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
     #np-pwa-startup.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+
+    /* スマホの演習結果を1画面に収める */
+    @media (max-width: 640px) {
+      #screen-quiz-result { padding-top: .35rem !important; padding-bottom: .35rem !important; }
+      #screen-quiz-result > * { margin-top: .45rem !important; }
+      #screen-quiz-result > .en-title { margin-top: 0 !important; }
+      #screen-quiz-result > h2 { font-size: 1.25rem !important; line-height: 1.5rem !important; }
+      #screen-quiz-result > .max-w-xs { padding: .7rem !important; border-radius: 1rem !important; }
+      #screen-quiz-result #final-score-val { font-size: 2rem !important; }
+      #screen-quiz-result #final-eval-text { padding-top: .15rem !important; }
+      #screen-quiz-result #quiz-peer-statistics { margin-top: .45rem !important; padding-top: .45rem !important; gap: .35rem !important; }
+      #screen-quiz-result #quiz-peer-statistics .h-2\.5 { height: .35rem !important; }
+      #screen-quiz-result > .text-left { padding: .55rem .7rem !important; gap: .35rem !important; }
+      #screen-quiz-result #quiz-attempt-history-list {
+        max-height: none !important; overflow: visible !important; padding-right: 0 !important;
+        display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .3rem !important;
+      }
+      #screen-quiz-result #quiz-attempt-history-list > :nth-child(n+3) { display: none !important; }
+      #screen-quiz-result #quiz-attempt-history-list > * { padding: .35rem .45rem !important; min-width: 0 !important; }
+      #screen-quiz-result > .flex.gap-3 { padding-top: 0 !important; gap: .5rem !important; }
+      #screen-quiz-result > .flex.gap-3 button { padding-top: .6rem !important; padding-bottom: .6rem !important; }
+    }
   </style>
   <div id="np-pwa-startup" aria-label="Nurse＋を起動しています">
     <div class="np-pwa-transition-light" aria-hidden="true"></div>
