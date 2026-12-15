@@ -50,6 +50,7 @@
   <link rel="stylesheet" href="./assets/css/nurse-plus-tap-feedback.css" id="nurse-plus-tap-feedback">
   <link rel="stylesheet" href="./assets/css/nurse-plus-selection-screens.css?v=20261210-card-size-3" id="nurse-plus-selection-screens-css">
   <link rel="stylesheet" href="./assets/css/exam-mode.css?v=20261214-toggle-1">
+  <link rel="stylesheet" href="./assets/css/suggestion-box.css?v=20261215-1">
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 relative selection:bg-amber-500/30 selection:text-amber-200">
   <!-- 起動画面は重いアプリ本体より先に配置し、外部通信・JS読込の成否に依存せず解除する。 -->
@@ -310,9 +311,9 @@
       <!-- EVOLUTION: 学習ホーム（科目別コンディション＋学習ログのみ） -->
       <div id="screen-dashboard" class="space-y-4">
         <div class="relative">
-          <span class="absolute right-0 top-0 inline-flex h-9 w-9 items-center justify-center rounded-full border border-amber-500/25 bg-amber-500/10 text-amber-300" role="img" aria-label="目安箱">
+          <button type="button" onclick="openSuggestionBox()" class="absolute right-0 top-0 inline-flex h-9 w-9 items-center justify-center rounded-full border border-amber-500/25 bg-amber-500/10 text-amber-300" aria-label="目安箱を開く">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.7 8.7 0 0 1-4-.9L3 21l1.9-5.5a8.7 8.7 0 0 1-.9-4A8.4 8.4 0 0 1 12.5 3h.5a8.4 8.4 0 0 1 8 8v.5Z"/></svg>
-          </span>
+          </button>
           <div class="en-title text-[10px] text-amber-500 tracking-[.22em] font-semibold">STUDY HOME</div>
           <h2 class="serif-title text-xl text-slate-100 mt-1">学習ホーム</h2>
           <p class="text-[11px] text-slate-400 mt-1">現在の学習状況を確認できます。</p>
@@ -370,9 +371,9 @@
 
       <div id="screen-dashboard-bottom-menu" class="hidden space-y-4" data-np-bottom-menu-dashboard="true">
         <div class="flex justify-end pt-1">
-          <span class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-amber-500/25 bg-amber-500/10 text-amber-300" role="img" aria-label="目安箱">
+          <button type="button" onclick="openSuggestionBox()" class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-amber-500/25 bg-amber-500/10 text-amber-300" aria-label="目安箱を開く">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.7 8.7 0 0 1-4-.9L3 21l1.9-5.5a8.7 8.7 0 0 1-.9-4A8.4 8.4 0 0 1 12.5 3h.5a8.4 8.4 0 0 1 8 8v.5Z"/></svg>
-          </span>
+          </button>
         </div>
         <div id="bottom-menu-subject-list-container" class="grid grid-cols-2 md:grid-cols-3 gap-3 pt-1 max-h-[72vh] overflow-y-auto pr-1.5 custom-scrollbar"></div>
         <div class="pt-2 border-t border-slate-700/50">
@@ -2033,5 +2034,6 @@
   <link rel="stylesheet" href="./assets/css/my-vocabulary.css?v=20261130-healthtalk-2">
   <link rel="stylesheet" href="./assets/css/global-dark-theme.css?v=20261210-unified-dark-2" id="nurse-plus-global-dark-theme-fix">
   <script src="./assets/js/my-vocabulary/my-vocabulary.js?v=20261130-device-local-1" defer></script>
+  <script src="./assets/js/suggestion-box.js?v=20261215-1" defer></script>
 </body>
 </html>
