@@ -7526,6 +7526,7 @@ list = list.map(q => {
             subjectId: currentSubject.id,
             semester: currentSemester || '',
             mode: details.mode,
+            modeName: details.modeName,
             round: details.round,
             questionSet: getQuizQuestionSetFingerprint(),
             score: details.score,
@@ -7620,6 +7621,7 @@ list = list.map(q => {
       const historyModeKey = currentSemester ? `${conditionMode}_${currentSemester}` : conditionMode;
       loadQuizPeerStatistics({
         mode: conditionMode,
+        modeName: getCurrentStudyModeName(),
         round: getCurrentStudyRoundLabel(),
         score,
         total
