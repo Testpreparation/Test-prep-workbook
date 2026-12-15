@@ -6305,7 +6305,7 @@
       const audio=ok?npAnswerAudio.correct:npAnswerAudio.incorrect;
       audio.pause();
       audio.currentTime=0;
-      audio.volume=npAudio.volume;
+      audio.volume=npAudio.volume*0.3;
       const playback=audio.play();
       if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
     }
