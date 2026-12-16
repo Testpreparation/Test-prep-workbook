@@ -2867,6 +2867,8 @@
 
     function openQuestionsEditorModal(subjectId) {
       editingSubjectId = subjectId;
+      const editorSearch = document.getElementById('editor-question-search');
+      if (editorSearch) editorSearch.value = '';
       editingCategory = 'quiz';
       const sub = subjects.find(s => s.id === subjectId);
       document.getElementById('editor-subject-title').textContent = `${sub ? sub.name : '科目'} - 問題編集`;
@@ -3032,6 +3034,8 @@
 
     function changeEditorMode(roundVal) {
       editingSelectedRound = roundVal;
+      const editorSearch = document.getElementById('editor-question-search');
+      if (editorSearch) editorSearch.value = '';
       loadQuestionsForEditor();
     }
 
@@ -3140,8 +3144,11 @@
 
 
       if (editingCategory === 'flashcard') {
-        if (editingQuestionsList.length === 0) {
-          container.innerHTML = `<div class="p-6 text-center text-slate-500 text-xs">暗記カードが登録されていません。「＋ 問題を追加」から追加できます。</div>`;
+        if (editingQuestionsList.length === 0 || filteredItems.length === 0) {
+          const message = editingQuestionsList.length === 0
+            ? '暗記カードが登録されていません。「＋ 問題を追加」から追加できます。'
+            : '検索条件に一致する暗記カードはありません。';
+          container.innerHTML = `<div class="p-6 text-center text-slate-500 text-xs">${message}</div>`;
           return;
         }
 
@@ -3176,8 +3183,11 @@
         return;
       }
 
-      if (editingQuestionsList.length === 0) {
-        container.innerHTML = `<div class="p-6 text-center text-slate-500 text-xs">問題が登録されていません。「＋ 問題を追加」から追加できます。</div>`;
+      if (editingQuestionsList.length === 0 || filteredItems.length === 0) {
+        const message = editingQuestionsList.length === 0
+          ? '問題が登録されていません。「＋ 問題を追加」から追加できます。'
+          : '検索条件に一致する問題はありません。';
+        container.innerHTML = `<div class="p-6 text-center text-slate-500 text-xs">${message}</div>`;
         return;
       }
 
