@@ -1222,117 +1222,125 @@
         </div>
         <section class="card-item rounded-xl p-2.5 space-y-1.5" aria-label="講義内検索">
           <label for="pharmacology-ai-search" class="block text-xs font-semibold text-slate-200">講義内の用語を検索</label>
-          <input id="pharmacology-ai-search" type="search" autocomplete="off" placeholder="講義資料の登録後に検索できます" oninput="searchPharmacologyAiTranscript(this.value)" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500">
-          <div id="pharmacology-ai-search-results" class="space-y-2" aria-live="polite">文字起こしは資料受領後に登録します。</div>
+          <input id="pharmacology-ai-search" type="search" autocomplete="off" placeholder="講義内の用語を検索" oninput="searchPharmacologyAiTranscript(this.value)" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500">
+          <p class="text-[10px] text-slate-500">検索結果を押すと、該当する講義回・再生位置から開きます。</p>
+          <div id="pharmacology-ai-search-results" class="space-y-2" aria-live="polite"></div>
         </section>
         <p class="text-[11px] text-slate-400">講義を選択してください。</p>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="openPharmacologyAiLecture(1)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(1)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 01</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第1回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-1" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-1" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-1" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(2)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(2)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 02</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第2回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-2" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-2" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-2" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(3)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(3)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 03</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第3回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-3" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-3" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-3" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(4)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(4)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 04</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第4回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-4" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-4" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-4" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(5)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(5)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 05</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第5回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-5" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-5" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-5" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(6)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(6)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 06</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第6回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-6" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-6" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-6" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(7)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(7)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 07</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第7回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-7" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-7" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-7" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(8)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(8)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 08</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第8回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-8" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-8" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-8" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(9)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(9)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 09</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第9回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-9" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-9" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-9" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(10)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(10)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 10</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第10回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-10" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-10" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-10" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(11)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(11)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 11</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第11回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-11" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-11" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-11" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(12)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(12)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 12</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第12回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-12" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-12" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-12" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(13)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(13)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 13</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第13回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-13" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-13" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-13" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(14)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(14)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 14</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第14回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-14" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-14" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-14" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
-          <button type="button" onclick="openPharmacologyAiLecture(15)" class="card-item p-2 rounded-xl text-left">
+          <button onclick="openPharmacologyAiLecture(15)" class="card-item p-2 rounded-xl text-left">
             <div class="text-[9px] text-amber-500 font-mono">AI LECTURE 15</div>
             <div class="text-[13px] font-medium text-slate-100 mt-0.5">第15回</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">講義動画・文字起こし準備中</div>
-            <div class="text-[9px] text-slate-400 mt-0.5">資料登録待ち</div>
+            <div id="pharmacology-ai-lecture-duration-15" class="text-[9px] text-slate-400 mt-0.5">動画全体 全体時間を取得中</div>
+            <div id="pharmacology-ai-lecture-progress-15" class="text-[9px] text-slate-400 mt-0.5">未視聴</div><div class="h-1 rounded-full bg-slate-700 mt-1 overflow-hidden"><div id="pharmacology-ai-progress-bar-15" class="h-full bg-emerald-500 rounded-full" style="width:0%"></div></div>
           </button>
         </div>
       </div>
       <div id="screen-pharmacology-ai-lecture-player" class="hidden space-y-4">
         <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
           <button onclick="showPharmacologyAiLectures()" class="text-xs text-amber-500 hover:underline">← 講義一覧へ戻る</button>
-          <span id="pharmacology-ai-lecture-title" class="serif-title text-sm text-slate-300">薬理学 AI講義</span>
+          <span id="pharmacology-ai-lecture-title" class="serif-title text-sm text-slate-300">AI講義</span>
           <button onclick="showSubjectScreen()" class="text-xs text-amber-500 hover:underline">科目一覧</button>
         </div>
-        <section class="card-item rounded-xl p-4 space-y-2">
-          <div class="aspect-video rounded-lg bg-black flex items-center justify-center text-center p-4">
-            <p class="text-sm text-slate-400">この回の講義動画は準備中です。<br>動画を受領後に再生できるようにします。</p>
+        <div class="card-item rounded-xl p-4 space-y-3">
+          <div class="relative w-full rounded-lg bg-black aspect-video overflow-hidden" aria-label="薬理学AI講義動画">
+            <video id="pharmacology-ai-lecture-video" class="absolute inset-0 w-full h-full object-contain" controls playsinline webkit-playsinline preload="metadata" aria-label="薬理学AI講義動画"><source type="video/mp4"></video>
           </div>
-          <p id="pharmacology-ai-lecture-status" class="text-xs text-slate-400">講義資料の登録待ちです。</p>
-        </section>
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <span class="text-[11px] text-slate-400">再生速度</span>
+            <select aria-label="再生速度" onchange="setPharmacologyAiPlaybackRate(this.value)" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-xs">
+              <option value="0.5">0.5倍</option><option value="0.75">0.75倍</option><option value="1" selected>1.0倍</option><option value="1.25">1.25倍</option><option value="1.5">1.5倍</option><option value="1.75">1.75倍</option><option value="2">2.0倍</option>
+            </select>
+          </div>
+          <p class="text-[10px] text-slate-500">再生位置はこの端末に自動保存され、次回は続きから再生できます。</p>
+          <p id="pharmacology-ai-lecture-status" class="text-xs text-slate-400">講義動画は登録後に再生できます。</p>
+          <button id="pharmacology-ai-next-lecture" type="button" onclick="goToNextPharmacologyAiLecture()" class="hidden w-full rounded-lg bg-amber-600 px-4 py-3 text-sm font-semibold text-amber-50 hover:bg-amber-700 transition-colors">次の講義へ</button>
+        </div>
       </div>
-
       <!-- 看護学方法論Ⅲ モード選択 -->
       <div id="screen-nursing-method-3-mode-select" class="hidden space-y-4">
         <div class="flex justify-between items-center pb-3 border-b border-slate-700/50">
