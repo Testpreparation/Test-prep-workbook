@@ -5890,7 +5890,7 @@
     function preloadPharmacologyAiLectureDurations() {
       renderPharmacologyAiLectureDurations();
       for (let round = 1; round <= 15; round++) {
-        if (pharmacologyAiLectureDurationsSeconds[round] > 0 || pharmacologyAiDurationProbeVideos[round]) continue;
+        if (pharmacologyAiLectureDurationsSeconds[round] > 0 || pharmacologyAiDurationProbeVideos[round] || !PHARMACOLOGY_AI_VIDEO_URLS[round]) continue;
         const probe = document.createElement('video');
         pharmacologyAiDurationProbeVideos[round] = probe;
         probe.preload = 'metadata';
@@ -5912,7 +5912,7 @@
       }
     }
     function formatPharmacologyAiLectureDuration(seconds) {
-      if (!Number.isFinite(seconds) || seconds <= 0) return '全体時間を取得中';
+      if (!Number.isFinite(seconds) || seconds <= 0) return '未登録';
       const minutes = Math.floor(seconds / 60);
       const remainingSeconds = Math.round(seconds % 60);
       return minutes + '分' + String(remainingSeconds).padStart(2, '0') + '秒';
