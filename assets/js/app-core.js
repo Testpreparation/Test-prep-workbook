@@ -4853,6 +4853,8 @@
       document.getElementById('screen-pathology-mode-select').classList.add('hidden');
       document.getElementById('screen-pathology-round-select').classList.add('hidden');
       document.getElementById('screen-pharmacology-mode-select').classList.add('hidden');
+      document.getElementById('screen-pharmacology-ai-lectures')?.classList.add('hidden');
+      document.getElementById('screen-pharmacology-ai-lecture-player')?.classList.add('hidden');
       document.getElementById('screen-nursing-mode-select').classList.add('hidden');
       document.getElementById('screen-nursing-overview-mode-select')?.classList.add('hidden');
       document.getElementById('screen-nursing-method-3-mode-select').classList.add('hidden');
@@ -5863,6 +5865,30 @@
       showStartScreen();
     }
 
+    function showPharmacologyAiLectures() {
+      hideAllScreens();
+      document.getElementById('screen-pharmacology-ai-lectures')?.classList.remove('hidden');
+      updateStudyBreadcrumb();
+    }
+
+    function openPharmacologyAiLecture(round) {
+      const number = Number(round);
+      if (!Number.isInteger(number) || number < 1 || number > 15) return;
+      hideAllScreens();
+      const title = document.getElementById('pharmacology-ai-lecture-title');
+      if (title) title.textContent = '第' + number + '回';
+      document.getElementById('screen-pharmacology-ai-lecture-player')?.classList.remove('hidden');
+      updateStudyBreadcrumb();
+    }
+
+    function searchPharmacologyAiTranscript(value) {
+      const results = document.getElementById('pharmacology-ai-search-results');
+      if (!results) return;
+      results.textContent = String(value || '').trim()
+        ? '文字起こしはまだ登録されていません。資料受領後に検索結果と該当箇所への移動を実装します。'
+        : '文字起こしは資料受領後に登録します。';
+    }
+
     function showPharmacologyModeSelectionScreen() {
       hideAllScreens();
       document.getElementById('screen-pharmacology-mode-select').classList.remove('hidden');
@@ -5873,6 +5899,10 @@
     function selectPharmacologyMode(mode) {
       currentPharmacologyMode = mode;
       currentRound = null;
+      if (mode === 'ai_lecture') {
+        showPharmacologyAiLectures();
+        return;
+      }
       showStartScreen();
     }
 
