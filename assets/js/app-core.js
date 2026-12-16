@@ -3134,7 +3134,7 @@
         .filter(({ item }) => {
           const searchable = editingCategory === 'flashcard'
             ? [item.word, item.meaning, item.exp].join(' ')
-            : [item.q, item.keyword, item.exp].join(' ');
+            : [item.q, Array.isArray(item.options) ? item.options.join(' ') : ''].join(' ');
           return searchable.toLocaleLowerCase().includes(searchQuery);
         });
 
