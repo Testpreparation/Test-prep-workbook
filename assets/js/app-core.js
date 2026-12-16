@@ -2980,13 +2980,20 @@
       } else if (editingSubjectId === 'public_health' || (sub && sub.hasPublicHealthModes)) {
         modeSelector.classList.remove('hidden');
         modeSelect.innerHTML = `
-          <option value="exercise">演習問題</option>
-          <option value="national">模擬国家試験</option>
-          <option value="selfstudy">自習問題</option>
-          <option value="person">人物問題</option>
+          <option value="db:public_health_exercise_round1">演習問題・第1回（20問）</option>
+          <option value="db:public_health_exercise_round2">演習問題・第2回（20問）</option>
+          <option value="db:public_health_exercise_round3">演習問題・第3回（20問）</option>
+          <option value="db:public_health_exercise_round4">演習問題・第4回（20問）</option>
+          <option value="db:public_health_exercise_round5">演習問題・第5回（20問）</option>
+          <option value="db:public_health_exercise_round6">演習問題・第6回（20問）</option>
+          <option value="db:public_health_exercise_round7">演習問題・第7回（20問）</option>
+          <option value="db:public_health_exercise_round8">演習問題・第8回（20問）</option>
+          <option value="db:public_health_national">模擬国家試験</option>
+          <option value="db:public_health_selfstudy">自習問題</option>
+          <option value="db:public_health_person">人物問題</option>
         `;
-        editingSelectedRound = 'exercise';
-        modeSelect.value = 'exercise';
+        editingSelectedRound = 'db:public_health_exercise_round1';
+        modeSelect.value = editingSelectedRound;
       } else if (editingSubjectId === 'public_health_nursing' || (sub && sub.hasPHNModes)) {
         modeSelector.classList.remove('hidden');
         modeSelect.innerHTML = `
