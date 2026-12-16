@@ -3118,6 +3118,26 @@
 
     function renderEditorQuestionsList() {
       const container = document.getElementById('editor-questions-list');
+      if (!container) return;
+      let searchWrap = document.getElementById('editor-question-search-wrap');
+      if (!searchWrap && container.parentNode) {
+        searchWrap = document.createElement('div');
+        searchWrap.id = 'editor-question-search-wrap';
+        searchWrap.className = 'mb-3';
+        searchWrap.innerHTML = '<input id="editor-question-search" type="search" autocomplete="off" placeholder="問題文を検索..." aria-label="問題文を検索" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-xs focus:outline-none focus:border-amber-500">';
+        container.parentNode.insertBefore(searchWrap, container);
+        searchWrap.querySelector('input').addEventListener('input', renderEditorQuestionsList);
+      }
+      const searchQuery = (document.getElementById('editor-question-search')?.value || '').trim().toLocaleLowerCase();
+      const filteredItems = editingQuestionsList
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => {
+          const searchable = editingCategory === 'flashcard'
+            ? [item.word, item.meaning, item.exp].join(' ')
+            : [item.q, item.keyword, item.exp].join(' ');
+          return searchable.toLocaleLowerCase().includes(searchQuery);
+        });
+
 
       if (editingCategory === 'flashcard') {
         if (editingQuestionsList.length === 0) {
@@ -3125,7 +3145,7 @@
           return;
         }
 
-        container.innerHTML = editingQuestionsList.map((item, idx) => `
+        container.innerHTML = filteredItems.map(({ item, index: idx }) => `
           <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3 relative">
             <div class="flex justify-between items-center pb-2 border-b border-slate-800">
               <span class="text-xs font-bold text-amber-400 font-mono">カード ${idx + 1}</span>
@@ -3163,7 +3183,7 @@
 
       const isBiochemistryKeyboard = (editingSubjectId === 'biochemistry' && (editingSelectedRound === 'keyboard' || editingSelectedRound === 'db:biochemistry_keyboard'));
 
-      container.innerHTML = editingQuestionsList.map((q, idx) => {
+      container.innerHTML = filteredItems.map(({ item: q, index: idx }) => {
         const isKeyboardMode = isBiochemistryKeyboard || q.enableKeyboard;
 
         return `
