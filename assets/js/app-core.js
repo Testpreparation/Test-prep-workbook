@@ -3123,16 +3123,12 @@
     function renderEditorQuestionsList() {
       const container = document.getElementById('editor-questions-list');
       if (!container) return;
-      let searchWrap = document.getElementById('editor-question-search-wrap');
-      if (!searchWrap && container.parentNode) {
-        searchWrap = document.createElement('div');
-        searchWrap.id = 'editor-question-search-wrap';
-        searchWrap.className = 'mb-3';
-        searchWrap.innerHTML = '<input id="editor-question-search" type="search" autocomplete="off" placeholder="問題文を検索..." aria-label="問題文を検索" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-xs focus:outline-none focus:border-amber-500">';
-        container.parentNode.insertBefore(searchWrap, container);
-        searchWrap.querySelector('input').addEventListener('input', renderEditorQuestionsList);
+      const searchInput = document.getElementById('editor-question-search');
+      if (searchInput && searchInput.dataset.searchBound !== 'true') {
+        searchInput.addEventListener('input', renderEditorQuestionsList);
+        searchInput.dataset.searchBound = 'true';
       }
-      const searchQuery = (document.getElementById('editor-question-search')?.value || '').trim().toLocaleLowerCase();
+      const searchQuery = (searchInput?.value || '').trim().toLocaleLowerCase();
       const filteredItems = editingQuestionsList
         .map((item, index) => ({ item, index }))
         .filter(({ item }) => {
