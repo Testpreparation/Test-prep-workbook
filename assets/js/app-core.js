@@ -5875,38 +5875,30 @@
       updateStudyBreadcrumb();
     }
 
-    function showPharmacologyAiLectures() {
-      hideAllScreens();
-      document.getElementById('screen-pharmacology-ai-lectures')?.classList.remove('hidden');
-      renderPharmacologyAiLectureProgress();
-      preloadPharmacologyAiLectureDurations();
-      updateStudyBreadcrumb();
-    }
-
     let currentPharmacologyAiLecture = null;
     const PHARMACOLOGY_AI_VIDEO_URLS = Object.fromEntries(Array.from({ length: 15 }, (_, index) => [index + 1, "" ]));
-    const publicHealthAiLectureDurationsSeconds = {};
+    const pharmacologyAiLectureDurationsSeconds = {};
     const PHARMACOLOGY_AI_DURATION_CACHE_KEY = 'nurse_pharmacology_ai_lecture_durations_v1';
-    const publicHealthAiDurationProbeVideos = {};
+    const pharmacologyAiDurationProbeVideos = {};
     try {
       const cachedDurations = JSON.parse(localStorage.getItem(PHARMACOLOGY_AI_DURATION_CACHE_KEY) || '{}');
       for (let round = 1; round <= 15; round++) {
         const seconds = Number(cachedDurations[String(round)]);
-        if (Number.isFinite(seconds) && seconds > 0) publicHealthAiLectureDurationsSeconds[round] = seconds;
+        if (Number.isFinite(seconds) && seconds > 0) pharmacologyAiLectureDurationsSeconds[round] = seconds;
       }
     } catch (_) {}
     function preloadPharmacologyAiLectureDurations() {
       renderPharmacologyAiLectureDurations();
       for (let round = 1; round <= 15; round++) {
-        if (publicHealthAiLectureDurationsSeconds[round] > 0 || publicHealthAiDurationProbeVideos[round]) continue;
+        if (pharmacologyAiLectureDurationsSeconds[round] > 0 || pharmacologyAiDurationProbeVideos[round]) continue;
         const probe = document.createElement('video');
-        publicHealthAiDurationProbeVideos[round] = probe;
+        pharmacologyAiDurationProbeVideos[round] = probe;
         probe.preload = 'metadata';
         probe.crossOrigin = 'anonymous';
         probe.onloadedmetadata = () => {
           const seconds = Number(probe.duration);
           if (!Number.isFinite(seconds) || seconds <= 0) return;
-          publicHealthAiLectureDurationsSeconds[round] = seconds;
+          pharmacologyAiLectureDurationsSeconds[round] = seconds;
           try {
             const cached = JSON.parse(localStorage.getItem(PHARMACOLOGY_AI_DURATION_CACHE_KEY) || '{}');
             cached[String(round)] = seconds;
@@ -5914,7 +5906,7 @@
           } catch (_) {}
           renderPharmacologyAiLectureDurations();
         };
-        probe.onerror = () => { delete publicHealthAiDurationProbeVideos[round]; };
+        probe.onerror = () => { delete pharmacologyAiDurationProbeVideos[round]; };
         probe.src = PHARMACOLOGY_AI_VIDEO_URLS[round];
         probe.load();
       }
@@ -5932,16 +5924,16 @@
     }
     function renderPharmacologyAiLectureDurations() {
       for (let round = 1; round <= 15; round++) {
-        const seconds = publicHealthAiLectureDurationsSeconds[round] || 0;
+        const seconds = pharmacologyAiLectureDurationsSeconds[round] || 0;
         const label = document.getElementById('pharmacology-ai-lecture-duration-' + round);
         if (label) label.textContent = '動画全体 ' + formatPharmacologyAiLectureDuration(seconds);
       }
     }
     const PHARMACOLOGY_AI_PROGRESS_KEY = 'nurse_pharmacology_ai_lecture_progress_v2';
-    let publicHealthAiProgressTimer = null;
-    let publicHealthAiLastSavedTime = 0;
-    let publicHealthAiCompletingSegment = false;
-    let publicHealthAiMetadataReady = false;
+    let pharmacologyAiProgressTimer = null;
+    let pharmacologyAiLastSavedTime = 0;
+    let pharmacologyAiCompletingSegment = false;
+    let pharmacologyAiMetadataReady = false;
 
     function getPharmacologyAiProgress() {
       try {
@@ -5978,26 +5970,26 @@
       return document.getElementById('pharmacology-ai-lecture-video');
     }
     function clearPharmacologyAiProgressTimer() {
-      if (publicHealthAiProgressTimer) window.clearInterval(publicHealthAiProgressTimer);
-      publicHealthAiProgressTimer = null;
+      if (pharmacologyAiProgressTimer) window.clearInterval(pharmacologyAiProgressTimer);
+      pharmacologyAiProgressTimer = null;
     }
     function saveCurrentPharmacologyAiVideoProgress(completed = false, forcedTime = null) {
       const video = getPharmacologyAiVideo();
-      if (!currentPharmacologyAiLecture || !video || !publicHealthAiMetadataReady) return;
+      if (!currentPharmacologyAiLecture || !video || !pharmacologyAiMetadataReady) return;
       const currentTime = Number.isFinite(forcedTime) ? forcedTime : video.currentTime;
       const duration = video.duration;
       if (Number.isFinite(currentTime) && Number.isFinite(duration) && duration > 0) {
-        publicHealthAiLastSavedTime = currentTime;
+        pharmacologyAiLastSavedTime = currentTime;
         savePharmacologyAiProgress(currentPharmacologyAiLecture, currentTime, duration, completed);
       }
     }
     function startPharmacologyAiProgressTimer() {
       clearPharmacologyAiProgressTimer();
-      publicHealthAiProgressTimer = window.setInterval(() => {
+      pharmacologyAiProgressTimer = window.setInterval(() => {
         const video = getPharmacologyAiVideo();
-        if (!currentPharmacologyAiLecture || !video || video.paused || !publicHealthAiMetadataReady) return;
+        if (!currentPharmacologyAiLecture || !video || video.paused || !pharmacologyAiMetadataReady) return;
         const currentTime = video.currentTime;
-        if (Number.isFinite(video.duration) && video.duration > 0 && Math.floor(currentTime / 5) > Math.floor(publicHealthAiLastSavedTime / 5)) {
+        if (Number.isFinite(video.duration) && video.duration > 0 && Math.floor(currentTime / 5) > Math.floor(pharmacologyAiLastSavedTime / 5)) {
           saveCurrentPharmacologyAiVideoProgress(false);
         }
       }, 1000);
@@ -6101,22 +6093,22 @@
       video.pause();
       video.onloadedmetadata = () => {
         if (currentPharmacologyAiLecture !== Number(round)) return;
-        publicHealthAiMetadataReady = true;
+        pharmacologyAiMetadataReady = true;
         const savedItem = getPharmacologyAiProgress()[String(round)] || {};
         const savedTime = startAtSeconds !== null && Number.isFinite(Number(startAtSeconds))
           ? Number(startAtSeconds)
           : (savedItem.completed ? 0 : (Number(savedItem.currentTime) || 0));
         const safeTime = Math.min(Math.max(0, savedTime), Math.max(0, video.duration - 0.5));
         try { video.currentTime = safeTime; } catch (_) {}
-        publicHealthAiLastSavedTime = safeTime;
-        publicHealthAiLectureDurationsSeconds[Number(round)] = video.duration;
+        pharmacologyAiLastSavedTime = safeTime;
+        pharmacologyAiLectureDurationsSeconds[Number(round)] = video.duration;
         renderPharmacologyAiLectureDurations();
         const rateSelect = document.querySelector('#screen-pharmacology-ai-lecture-player select[aria-label="再生速度"]');
         video.playbackRate = Number(rateSelect?.value) || 1;
         status.textContent = '動画を読み込みました。再生できます。';
       };
       video.onseeking = () => {
-        if (currentPharmacologyAiLecture !== Number(round) || !publicHealthAiMetadataReady) return;
+        if (currentPharmacologyAiLecture !== Number(round) || !pharmacologyAiMetadataReady) return;
         const target = Math.max(0, Math.min(video.currentTime, video.duration - 0.5));
         if (Math.abs(target - video.currentTime) > 0.25) {
           try { video.currentTime = target; } catch (_) {}
@@ -6138,8 +6130,8 @@
       };
       video.onpause = () => {
         if (currentPharmacologyAiLecture !== Number(round)) return;
-        if (publicHealthAiCompletingSegment) {
-          publicHealthAiCompletingSegment = false;
+        if (pharmacologyAiCompletingSegment) {
+          pharmacologyAiCompletingSegment = false;
           clearPharmacologyAiProgressTimer();
           return;
         }
@@ -6177,7 +6169,7 @@
       video.onwaiting = () => {
         if (currentPharmacologyAiLecture === Number(round)) status.textContent = '動画を読み込んでいます...';
       };
-      publicHealthAiMetadataReady = false;
+      pharmacologyAiMetadataReady = false;
       const videoSource = video.querySelector('source[type="video/mp4"]');
       if (!videoSource) {
         status.textContent = '動画ソースを設定できませんでした。';
@@ -6215,7 +6207,7 @@
         video.onloadedmetadata = video.oncanplay = video.onplay = video.onpause = null;
         video.onended = video.onerror = video.onwaiting = video.onseeking = null;
       }
-      publicHealthAiMetadataReady = false;
+      pharmacologyAiMetadataReady = false;
       currentPharmacologyAiLecture = null;
     }
     window.addEventListener('pagehide', () => {
