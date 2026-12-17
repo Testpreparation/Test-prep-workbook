@@ -16,7 +16,7 @@
   // 問題データはこの配列に直接追加する。
   const sourceQuestions = [
     // { id: "問1", question: "問題文", choices: ["選択肢1", "選択肢2"], answer: [1], why: "解説" }
-  ]; {
+  {
   "id": "問1",
   "question": "薬物の吸収速度が最も遅いのはどれか。1 つ選べ。",
   "choices": [
@@ -1122,8 +1122,9 @@
   ],
   "why": "グルタラール(グルタルアルデヒド)は毒性が強く、内視鏡など器具の高水準消毒専用。皮膚・粘膜には使えない。他は皮膚や粘膜に使用可能。"
  }
+  ];
 
-  // 入力形式（正解番号1始まり）をNurse＋の出題形式（answersは0始まり）へ変換する。
+   // 入力形式（正解番号1始まり）をNurse＋の出題形式（answersは0始まり）へ変換する。
   function convertQuestion(question, index) {
     if (!question || typeof question !== "object") return null;
 
