@@ -5876,7 +5876,10 @@
     }
 
     let currentPharmacologyAiLecture = null;
-    const PHARMACOLOGY_AI_VIDEO_URLS = Object.fromEntries(Array.from({ length: 15 }, (_, index) => [index + 1, "" ]));
+    const PHARMACOLOGY_AI_VIDEO_URLS = {
+      1: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v3/_.3_.7._._.mp4',
+      ...Object.fromEntries(Array.from({ length: 14 }, (_, index) => [index + 2, ""]))
+    };
     const pharmacologyAiLectureDurationsSeconds = {};
     const PHARMACOLOGY_AI_DURATION_CACHE_KEY = 'nurse_pharmacology_ai_lecture_durations_v1';
     const pharmacologyAiDurationProbeVideos = {};
