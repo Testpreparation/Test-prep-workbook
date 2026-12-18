@@ -5870,6 +5870,7 @@
     function showPharmacologyAiLectures() {
       hideAllScreens();
       document.getElementById('screen-pharmacology-ai-lectures')?.classList.remove('hidden');
+      renderPharmacologyAiLectureCards();
       renderPharmacologyAiLectureProgress();
       preloadPharmacologyAiLectureDurations();
       updateStudyBreadcrumb();
@@ -5880,6 +5881,21 @@
       ...Object.fromEntries(Array.from({ length: 15 }, (_, index) => [index + 1, ""])),
       3: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v3/_.3_.7._._.mp4'
     };
+    function renderPharmacologyAiLectureCards() {
+      const screen = document.getElementById('screen-pharmacology-ai-lectures');
+      const grid = screen?.querySelector('.grid.grid-cols-2');
+      if (!grid) return;
+      const cards = Array.from(grid.querySelectorAll('button[onclick^="openPharmacologyAiLecture("]'));
+      cards.sort((a, b) => {
+        const getRound = card => Number(card.getAttribute('onclick').match(/openPharmacologyAiLecture\\((\\d+)\\)/)?.[1] || 0);
+        return getRound(a) - getRound(b);
+      });
+      cards.forEach(card => {
+        const round = Number(card.getAttribute('onclick').match(/openPharmacologyAiLecture\\((\\d+)\\)/)?.[1] || 0);
+        card.classList.toggle('hidden', !PHARMACOLOGY_AI_VIDEO_URLS[round]);
+        grid.appendChild(card);
+      });
+    }
     const pharmacologyAiLectureDurationsSeconds = {};
     const PHARMACOLOGY_AI_DURATION_CACHE_KEY = 'nurse_pharmacology_ai_lecture_durations_v1';
     const pharmacologyAiDurationProbeVideos = {};
