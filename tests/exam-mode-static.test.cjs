@@ -52,7 +52,7 @@ test('exam toggle hides normal per-question timer and question count controls', 
   assert.match(html, /data-count-option="30"/);
   assert.match(core, /function selectPracticeTime/);
   assert.match(core, /function selectPracticeCount/);
-  assert.ok(html.indexOf('exam-mode.js') < html.indexOf('app-core.js?v=20261214-exam-mode-4'));
+  assert.ok(html.indexOf('exam-mode.js') < html.indexOf('app-core.js?v='));
 });
 
 
