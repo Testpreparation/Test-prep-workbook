@@ -6037,6 +6037,7 @@
     function showPharmacologyAiLectures() {
       hideAllScreens();
       document.getElementById('screen-pharmacology-ai-lectures')?.classList.remove('hidden');
+      renderPharmacologyAiLectureCards();
       renderPharmacologyAiLectureProgress();
       preloadPharmacologyAiLectureDurations();
       updateStudyBreadcrumb();
