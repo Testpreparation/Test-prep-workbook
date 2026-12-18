@@ -5886,12 +5886,10 @@
       const grid = screen?.querySelector('.grid.grid-cols-2');
       if (!grid) return;
       const cards = Array.from(grid.querySelectorAll('button[onclick^="openPharmacologyAiLecture("]'));
-      cards.sort((a, b) => {
-        const getRound = card => Number(card.getAttribute('onclick').match(/openPharmacologyAiLecture\\((\\d+)\\)/)?.[1] || 0);
-        return getRound(a) - getRound(b);
-      });
+      const getRound = card => Number(card.getAttribute('onclick').replace('openPharmacologyAiLecture(', '').replace(')', '')) || 0;
+      cards.sort((a, b) => getRound(a) - getRound(b));
       cards.forEach(card => {
-        const round = Number(card.getAttribute('onclick').match(/openPharmacologyAiLecture\\((\\d+)\\)/)?.[1] || 0);
+        const round = getRound(card);
         card.classList.toggle('hidden', !PHARMACOLOGY_AI_VIDEO_URLS[round]);
         grid.appendChild(card);
       });
