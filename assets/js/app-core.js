@@ -5890,7 +5890,13 @@
       cards.sort((a, b) => getRound(a) - getRound(b));
       cards.forEach(card => {
         const round = getRound(card);
-        card.classList.toggle('hidden', !PHARMACOLOGY_AI_VIDEO_URLS[round]);
+        const hasVideo = !!PHARMACOLOGY_AI_VIDEO_URLS[round];
+        card.classList.toggle('hidden', !hasVideo);
+        if (hasVideo) {
+          card.style.removeProperty('display');
+        } else {
+          card.style.setProperty('display', 'none', 'important');
+        }
         grid.appendChild(card);
       });
     }
