@@ -2498,7 +2498,7 @@
         const response = await fetch(NURSE_LINE_API_BASE_URL + '/api/maintenance/status', { cache: 'no-store' });
         if (!response.ok) throw new Error('status ' + response.status);
         const state = await response.json();
-        if (statusEl) { const expiredCanExtend = state.enabled !== true && Number(state.expiredAt || 0) > 0 && state.manuallyStopped !== true; statusEl.textContent = state.enabled ? '実施中' : expiredCanExtend ? '終了（延長可能）' : '停止中'; statusEl.className = state.enabled || expiredCanExtend ? 'text-[10px] text-amber-300' : 'text-[10px] text-emerald-300'; }
+        if (statusEl) { const expiredCanExtend = state.enabled !== true && Number(state.expiredAt || 0) > 0; statusEl.textContent = state.enabled ? '実施中' : expiredCanExtend ? '終了（延長可能）' : '停止中'; statusEl.className = state.enabled || expiredCanExtend ? 'text-[10px] text-amber-300' : 'text-[10px] text-emerald-300'; }
         if (startButton) {
           startButton.disabled = state.enabled === true;
           startButton.textContent = state.enabled === true ? 'メンテナンス中' : 'メンテナンス開始';
@@ -2507,7 +2507,7 @@
         if (updateButton) updateButton.disabled = state.enabled !== true;
         [15, 30, 60].forEach(minutes => {
           const extendButton = document.getElementById('admin-maintenance-extend-' + minutes);
-          if (extendButton) extendButton.disabled = state.enabled !== true && !(Number(state.expiredAt || 0) > 0 && state.manuallyStopped !== true);
+          if (extendButton) extendButton.disabled = state.enabled !== true && !(Number(state.expiredAt || 0) > 0);
         });
         if (endEl) endEl.textContent = state.enabled && state.endAt ? formatNurseMaintenanceEndTime(state.endAt) : '未設定';
         if (endInput && state.enabled && state.endAt) {
