@@ -23,7 +23,7 @@
     const n = daysLeft(item.date);
     if (n < 0) return '試験終了';
     if (n === 0) return '本日試験';
-    return '試験まで ' + n + '日';
+    return '残り ' + n + '日';
   }
   function renderCountdowns() {
     const registered = subjects.filter(s => s && s.id && dates[s.id] && dates[s.id].date);
@@ -45,7 +45,7 @@
       if (!badge) {
         badge = document.createElement('span');
         badge.className = 'np-exam-countdown';
-        badge.style.cssText = 'display:block;position:absolute;left:22px;bottom:5px;font-size:9px !important;line-height:1; margin:0;color:#527f91;white-space:nowrap;pointer-events:none;max-width:calc(100% - 112px);overflow:hidden;text-overflow:ellipsis;';
+        badge.style.cssText = 'display:block;position:absolute;left:21px;bottom:5px;font-size:8px !important;line-height:1; margin:0;color:#7895a0;letter-spacing:-0.2px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 112px);overflow:hidden;text-overflow:ellipsis;';
         card.appendChild(badge);
       }
       const label = countdownText(item);
