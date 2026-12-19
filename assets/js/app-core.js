@@ -4046,7 +4046,7 @@
         });
       });
       conditionRows.sort((a,b)=>a.s.name.localeCompare(b.s.name,'ja') || a.mode.label.localeCompare(b.mode.label,'ja'));
-      box.innerHTML=conditionRows.length?conditionRows.map(x=>`<div data-np-exam-subject-id="${x.s.id}"><div class="flex justify-between text-[10px] mb-1"><span class="text-slate-300 truncate pr-2">${x.s.name} <span class="text-slate-500">/ ${x.mode.label}</span></span><span class="font-mono ${x.avg<70?'text-rose-400':'text-amber-400'}">${x.avg}%</span></div><div class="evo-progress"><span style="width:${x.avg}%"></span></div></div>`).join(''):`<div class="text-[11px] text-slate-500 text-center py-4">${selectedDate?'この日の演習履歴がありません。':'まだ演習履歴がありません。'}</div>`;
+      box.innerHTML=conditionRows.length?conditionRows.map(x=>`<div><div class="flex justify-between text-[10px] mb-1"><span class="text-slate-300 truncate pr-2">${x.s.name} <span class="text-slate-500">/ ${x.mode.label}</span></span><span class="font-mono ${x.avg<70?'text-rose-400':'text-amber-400'}">${x.avg}%</span></div><div class="evo-progress"><span style="width:${x.avg}%"></span></div></div>`).join(''):`<div class="text-[11px] text-slate-500 text-center py-4">${selectedDate?'この日の演習履歴がありません。':'まだ演習履歴がありません。'}</div>`;
     }
 
     function evoConditionPrevDate(){
