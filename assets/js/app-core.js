@@ -2472,10 +2472,27 @@
       }
     }
 
+    function formatNurseMaintenanceEndTime(timestamp) {
+      const date = new Date(Number(timestamp));
+      if (!Number.isFinite(date.getTime())) return '未設定';
+      return date.toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function setNurseMaintenanceDefaultEndTime() {
+      const input = document.getElementById('admin-maintenance-end-input');
+      if (!input || input.value) return;
+      const date = new Date(Date.now() + 2 * 60 * 60 * 1000);
+      date.setMinutes(Math.ceil(date.getMinutes() / 5) * 5, 0, 0);
+      const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      input.value = local.toISOString().slice(0, 16);
+    }
+
     async function refreshNurseMaintenanceStatus() {
       const statusEl = document.getElementById('admin-maintenance-status');
       const startButton = document.getElementById('admin-maintenance-start');
       const stopButton = document.getElementById('admin-maintenance-stop');
+      const endEl = document.getElementById('admin-maintenance-end');
+      const endInput = document.getElementById('admin-maintenance-end-input');
       try {
         const response = await fetch(NURSE_LINE_API_BASE_URL + '/api/maintenance/status', { cache: 'no-store' });
         if (!response.ok) throw new Error('status ' + response.status);
@@ -2486,6 +2503,16 @@
           startButton.textContent = state.enabled === true ? 'メンテナンス中' : 'メンテナンス開始';
         }
         if (stopButton) stopButton.disabled = state.enabled !== true;
+        [15, 30, 60].forEach(minutes => {
+          const extendButton = document.getElementById('admin-maintenance-extend-' + minutes);
+          if (extendButton) extendButton.disabled = state.enabled !== true;
+        });
+        if (endEl) endEl.textContent = state.enabled && state.endAt ? formatNurseMaintenanceEndTime(state.endAt) : '未設定';
+        if (endInput && state.enabled && state.endAt) {
+          const date = new Date(Number(state.endAt));
+          const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+          endInput.value = local.toISOString().slice(0, 16);
+        } else if (!state.enabled) setNurseMaintenanceDefaultEndTime();
       } catch (error) {
         if (statusEl) { statusEl.textContent = '確認できません'; statusEl.className = 'text-[10px] text-rose-300'; }
         console.warn('[Nurse＋] メンテナンス状態の取得に失敗:', error);
@@ -2494,9 +2521,15 @@
 
     async function startNurseMaintenance() {
       const button = document.getElementById('admin-maintenance-start');
+      const input = document.getElementById('admin-maintenance-end-input');
+      const endAt = input && input.value ? new Date(input.value).getTime() : NaN;
+      if (!Number.isFinite(endAt) || endAt <= Date.now()) {
+        alert('現在より後の終了予定時刻を設定してください。');
+        return;
+      }
       if (button) button.disabled = true;
       try {
-        const result = await callNurseLineApi('/api/admin/maintenance/start');
+        const result = await callNurseLineApi('/api/admin/maintenance/start', { endAt });
         if (!result.deviceToken) throw new Error('開始端末の認証情報を受け取れませんでした。');
         localStorage.setItem('nurse_plus_maintenance_device_token', result.deviceToken);
         await refreshNurseMaintenanceStatus();
@@ -2504,6 +2537,17 @@
       } catch (error) {
         alert(error.message || 'メンテナンスを開始できませんでした。');
       } finally { if (button) button.disabled = false; }
+    }
+
+    async function extendNurseMaintenance(minutes) {
+      if (![15, 30, 60].includes(Number(minutes))) return;
+      try {
+        const result = await callNurseLineApi('/api/admin/maintenance/extend', { minutes: Number(minutes) });
+        await refreshNurseMaintenanceStatus();
+        if (result.endAt) alert('終了予定を ' + formatNurseMaintenanceEndTime(result.endAt) + ' に延長しました。');
+      } catch (error) {
+        alert(error.message || '延長できませんでした。');
+      }
     }
 
     async function stopNurseMaintenance() {
@@ -2526,6 +2570,7 @@
         return;
       }
       modal.classList.remove('hidden');
+      setNurseMaintenanceDefaultEndTime();
       refreshNurseMaintenanceStatus();
       try { renderAdminDragList(); }
       catch (err) { console.error('管理者メニューの初期表示に失敗しました:', err); }
