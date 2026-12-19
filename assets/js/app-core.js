@@ -2493,6 +2493,7 @@
       const stopButton = document.getElementById('admin-maintenance-stop');
       const endEl = document.getElementById('admin-maintenance-end');
       const endInput = document.getElementById('admin-maintenance-end-input');
+      const updateButton = document.getElementById('admin-maintenance-update');
       try {
         const response = await fetch(NURSE_LINE_API_BASE_URL + '/api/maintenance/status', { cache: 'no-store' });
         if (!response.ok) throw new Error('status ' + response.status);
@@ -2503,6 +2504,7 @@
           startButton.textContent = state.enabled === true ? 'メンテナンス中' : 'メンテナンス開始';
         }
         if (stopButton) stopButton.disabled = state.enabled !== true;
+        if (updateButton) updateButton.disabled = state.enabled !== true;
         [15, 30, 60].forEach(minutes => {
           const extendButton = document.getElementById('admin-maintenance-extend-' + minutes);
           if (extendButton) extendButton.disabled = state.enabled !== true;
@@ -2537,6 +2539,27 @@
       } catch (error) {
         alert(error.message || 'メンテナンスを開始できませんでした。');
       } finally { if (button) button.disabled = false; }
+    }
+
+    async function updateNurseMaintenanceEndTime() {
+      const button = document.getElementById('admin-maintenance-update');
+      const input = document.getElementById('admin-maintenance-end-input');
+      const endAt = input && input.value ? new Date(input.value).getTime() : NaN;
+      if (!Number.isFinite(endAt) || endAt <= Date.now()) {
+        alert('現在より後の終了予定日時を設定してください。');
+        return;
+      }
+      if (button) button.disabled = true;
+      try {
+        const result = await callNurseLineApi('/api/admin/maintenance/update-end-time', { endAt });
+        await refreshNurseMaintenanceStatus();
+        alert('終了予定を ' + formatNurseMaintenanceEndTime(result.endAt) + ' に更新しました。');
+      } catch (error) {
+        alert(error.message || '終了予定を更新できませんでした。');
+      } finally {
+        if (button) button.disabled = false;
+        await refreshNurseMaintenanceStatus();
+      }
     }
 
     async function extendNurseMaintenance(minutes) {
