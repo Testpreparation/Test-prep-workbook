@@ -43,7 +43,7 @@
           if (endTime) {
             if (status.enabled && Number.isFinite(Number(status.endAt)) && Number(status.endAt) > 0) {
               const date = new Date(Number(status.endAt));
-              endTime.textContent = '終了予定 ' + date.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+              endTime.textContent = '終了予定 ' + date.toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' }) + ' ' + date.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
               endTime.style.display = 'block';
             } else {
               endTime.style.display = 'none';
@@ -1878,6 +1878,7 @@
         <div class="flex items-center justify-between gap-2"><div class="text-xs font-semibold text-slate-200">メンテナンス</div><span id="admin-maintenance-status" class="text-[10px] text-slate-400">状態を確認中</span></div>
         <div class="flex items-center justify-between gap-2 text-[11px]"><span class="text-slate-400">終了予定</span><strong id="admin-maintenance-end" class="text-slate-200">未設定</strong></div>
         <input id="admin-maintenance-end-input" type="datetime-local" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-slate-200">
+        <button type="button" id="admin-maintenance-update" onclick="updateNurseMaintenanceEndTime()" class="w-full rounded-lg bg-slate-700 px-3 py-2 text-xs font-semibold text-slate-100">設定を更新</button>
         <div class="flex gap-2">
           <button type="button" id="admin-maintenance-start" onclick="startNurseMaintenance()" class="flex-1 rounded-lg bg-amber-500/15 border border-amber-500/30 px-3 py-2.5 text-xs font-semibold text-amber-200">メンテナンス開始</button>
           <button type="button" id="admin-maintenance-stop" onclick="stopNurseMaintenance()" class="flex-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2.5 text-xs font-semibold text-emerald-200">終了</button>
