@@ -33,7 +33,8 @@
       let badge = node.querySelector('.np-exam-countdown');
       if (!item || !item.date) { badge?.remove(); return; }
       if (!badge) { badge = document.createElement('div'); badge.className = 'np-exam-countdown text-[9px] text-sky-300 mt-1'; node.appendChild(badge); }
-      badge.textContent = countdownText(item) + ' ・ ' + item.date.replaceAll('-','/');
+      const label = countdownText(item) + ' ・ ' + item.date.replaceAll('-','/');
+      if (badge.textContent !== label) badge.textContent = label;
     });
     document.querySelectorAll('#bottom-menu-subject-list-container button[onclick*="selectSubject("]').forEach(card => {
       const match = card.getAttribute('onclick')?.match(/selectSubject\('([^']+)'\)/);
@@ -47,7 +48,8 @@
         card.style.paddingBottom = '15px';
         card.appendChild(badge);
       }
-      badge.textContent = countdownText(item);
+      const label = countdownText(item);
+      if (badge.textContent !== label) badge.textContent = label;
     });
   }
   function ensureCalendarModal() {
