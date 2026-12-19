@@ -2481,7 +2481,10 @@
         if (!response.ok) throw new Error('status ' + response.status);
         const state = await response.json();
         if (statusEl) { statusEl.textContent = state.enabled ? '実施中' : '停止中'; statusEl.className = state.enabled ? 'text-[10px] text-amber-300' : 'text-[10px] text-emerald-300'; }
-        if (startButton) startButton.disabled = state.enabled === true;
+        if (startButton) {
+          startButton.disabled = state.enabled === true;
+          startButton.textContent = state.enabled === true ? 'メンテナンス中' : 'メンテナンス開始';
+        }
         if (stopButton) stopButton.disabled = state.enabled !== true;
       } catch (error) {
         if (statusEl) { statusEl.textContent = '確認できません'; statusEl.className = 'text-[10px] text-rose-300'; }
