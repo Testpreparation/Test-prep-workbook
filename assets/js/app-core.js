@@ -2503,6 +2503,10 @@
           startButton.textContent = state.enabled === true ? 'メンテナンス中' : 'メンテナンス開始';
         }
         if (stopButton) stopButton.disabled = state.enabled !== true;
+        [15, 30, 60].forEach(minutes => {
+          const extendButton = document.getElementById('admin-maintenance-extend-' + minutes);
+          if (extendButton) extendButton.disabled = state.enabled !== true;
+        });
         if (endEl) endEl.textContent = state.enabled && state.endAt ? formatNurseMaintenanceEndTime(state.endAt) : '未設定';
         if (endInput && state.enabled && state.endAt) {
           const date = new Date(Number(state.endAt));
