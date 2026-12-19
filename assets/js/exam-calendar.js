@@ -23,7 +23,7 @@
     const n = daysLeft(item.date);
     if (n < 0) return '試験終了';
     if (n === 0) return '本日試験';
-    return '試験まで ' + n + ' 日';
+    return '試験まで ' + n + '日';
   }
   function renderCountdowns() {
     const registered = subjects.filter(s => s && s.id && dates[s.id] && dates[s.id].date);
@@ -32,7 +32,7 @@
       const item = dates[id];
       let badge = node.querySelector('.np-exam-countdown');
       if (!item || !item.date) { badge?.remove(); return; }
-      if (!badge) { badge = document.createElement('div'); badge.className = 'np-exam-countdown text-[9px] text-sky-300 mt-1'; node.appendChild(badge); }
+      if (!badge) { badge = document.createElement('div'); badge.className = 'np-exam-countdown'; badge.style.cssText = 'display:block;font-size:10px;line-height:1.2;margin-top:2px;color:#527f91;white-space:nowrap;'; node.appendChild(badge); }
       const label = countdownText(item) + ' ・ ' + item.date.replaceAll('-','/');
       if (badge.textContent !== label) badge.textContent = label;
     });
@@ -44,8 +44,8 @@
       if (!item?.date) { badge?.remove(); return; }
       if (!badge) {
         badge = document.createElement('span');
-        badge.className = 'np-exam-countdown absolute left-3 bottom-1 text-[8px] leading-none text-sky-300 pointer-events-none';
-        card.style.paddingBottom = '15px';
+        badge.className = 'np-exam-countdown';
+        badge.style.cssText = 'display:block;position:static;font-size:10px;line-height:1.2;margin:2px 0 0 0;color:#527f91;white-space:nowrap;pointer-events:none;';
         card.appendChild(badge);
       }
       const label = countdownText(item);
