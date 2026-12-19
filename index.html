@@ -38,7 +38,17 @@
           }
           document.documentElement.classList.toggle('np-maintenance-blocked', status.enabled === true && !allowed);
           const message = document.getElementById('np-maintenance-message');
-          if (message) message.textContent = status.message || '現在、メンテナンスを行っています。終了までしばらくお待ちください。';
+          if (message) message.textContent = status.message || 'メンテナンス終了まで、しばらくお待ちください。';
+          const endTime = document.getElementById('np-maintenance-end-time');
+          if (endTime) {
+            if (status.enabled && Number.isFinite(Number(status.endAt)) && Number(status.endAt) > 0) {
+              const date = new Date(Number(status.endAt));
+              endTime.textContent = '終了予定 ' + date.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+              endTime.style.display = 'block';
+            } else {
+              endTime.style.display = 'none';
+            }
+          }
         } catch (_) {}
         finally { checking = false; }
       }
@@ -126,6 +136,7 @@
       <div style="height:1px;margin:28px 0;background:#e2e8f0"></div>
       <div style="font-size:12px;font-weight:600;letter-spacing:.08em;color:#64748b">ご利用の皆さまへ</div>
       <p id="np-maintenance-message" style="margin:10px 0 0;font-size:13px;line-height:1.9;color:#64748b">メンテナンス終了まで、しばらくお待ちください。</p>
+      <p id="np-maintenance-end-time" style="display:none;margin:12px 0 0;font-size:12px;font-weight:600;color:#64748b"></p>
       <div style="margin-top:32px;font-family:'Noto Serif JP',serif;font-size:15px;letter-spacing:.08em;color:#94a3b8">nurse＋</div>
     </div>
   </section>
@@ -1863,10 +1874,19 @@
       </div>
 
       <!-- メンテナンスモード -->
-      <section class="p-4 rounded-xl bg-slate-900/80 border border-slate-700 space-y-3">
-        <div class="flex items-center justify-between gap-2"><div class="text-xs font-semibold text-slate-200">メンテナンスモード</div><span id="admin-maintenance-status" class="text-[10px] text-slate-400">状態を確認中</span></div>
-        <p class="text-[10px] text-slate-400 leading-relaxed">開始すると、この端末だけがアプリを利用できます。終了すると全員が通常どおり利用できます。</p>
-        <div class="flex gap-2"><button type="button" id="admin-maintenance-start" onclick="startNurseMaintenance()" class="flex-1 rounded-lg bg-amber-500/15 border border-amber-500/30 px-3 py-2.5 text-xs font-semibold text-amber-200">メンテナンス開始</button><button type="button" id="admin-maintenance-stop" onclick="stopNurseMaintenance()" class="flex-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2.5 text-xs font-semibold text-emerald-200">終了</button></div>
+      <section class="p-3 rounded-xl bg-slate-900/80 border border-slate-700 space-y-2.5">
+        <div class="flex items-center justify-between gap-2"><div class="text-xs font-semibold text-slate-200">メンテナンス</div><span id="admin-maintenance-status" class="text-[10px] text-slate-400">状態を確認中</span></div>
+        <div class="flex items-center justify-between gap-2 text-[11px]"><span class="text-slate-400">終了予定</span><strong id="admin-maintenance-end" class="text-slate-200">未設定</strong></div>
+        <input id="admin-maintenance-end-input" type="datetime-local" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs text-slate-200">
+        <div class="flex gap-2">
+          <button type="button" id="admin-maintenance-start" onclick="startNurseMaintenance()" class="flex-1 rounded-lg bg-amber-500/15 border border-amber-500/30 px-3 py-2.5 text-xs font-semibold text-amber-200">メンテナンス開始</button>
+          <button type="button" id="admin-maintenance-stop" onclick="stopNurseMaintenance()" class="flex-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2.5 text-xs font-semibold text-emerald-200">終了</button>
+        </div>
+        <div class="flex items-center gap-2"><span class="text-[10px] text-slate-400 shrink-0">延長</span>
+          <button type="button" onclick="extendNurseMaintenance(15)" class="flex-1 rounded-lg bg-slate-800 px-2 py-1.5 text-[10px] text-slate-200">＋15分</button>
+          <button type="button" onclick="extendNurseMaintenance(30)" class="flex-1 rounded-lg bg-slate-800 px-2 py-1.5 text-[10px] text-slate-200">＋30分</button>
+          <button type="button" onclick="extendNurseMaintenance(60)" class="flex-1 rounded-lg bg-slate-800 px-2 py-1.5 text-[10px] text-slate-200">＋1時間</button>
+        </div>
       </section>
       <!-- 過去問PDF管理 -->
       <section class="p-4 rounded-xl bg-slate-900/80 border border-amber-500/25 space-y-3">
