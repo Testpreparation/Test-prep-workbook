@@ -45,7 +45,7 @@
       if (!badge) {
         badge = document.createElement('span');
         badge.className = 'np-exam-countdown';
-        badge.style.cssText = 'display:block;position:static;font-size:10px;line-height:1.2;margin:2px 0 0 0;color:#527f91;white-space:nowrap;pointer-events:none;';
+        badge.style.cssText = 'display:block;position:absolute;left:34px;bottom:5px;font-size:9px !important;line-height:1; margin:0;color:#527f91;white-space:nowrap;pointer-events:none;max-width:calc(100% - 112px);overflow:hidden;text-overflow:ellipsis;';
         card.appendChild(badge);
       }
       const label = countdownText(item);
