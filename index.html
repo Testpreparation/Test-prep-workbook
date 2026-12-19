@@ -9,6 +9,44 @@
   <meta name="mobile-web-app-capable" content="yes">
   <title>Nurse+</title>
   <script src="./assets/js/theme-preload.js"></script>
+  <style>
+    html.np-maintenance-blocked body>*:not(#np-maintenance-screen){display:none!important}
+    html.np-maintenance-checking body>*:not(#np-pwa-startup){visibility:hidden!important}
+    #np-maintenance-screen{display:none;position:fixed;inset:0;z-index:200000;align-items:center;justify-content:center;padding:24px;background:#f8fafc;color:#334155;text-align:center}
+    html.np-maintenance-blocked #np-maintenance-screen{display:flex}
+  </style>
+  <script>
+    (() => {
+      const api = 'https://nurse-line-system.onrender.com';
+      const tokenKey = 'nurse_plus_maintenance_device_token';
+      document.documentElement.classList.add('np-maintenance-checking');
+      let checking = false;
+      async function checkMaintenance() {
+        if (checking) return;
+        checking = true;
+        try {
+          const statusResponse = await fetch(api + '/api/maintenance/status', { cache: 'no-store' });
+          if (!statusResponse.ok) return;
+          const status = await statusResponse.json();
+          let allowed = false;
+          if (status.enabled) {
+            const token = localStorage.getItem(tokenKey) || "";
+            if (token) {
+              const verifyResponse = await fetch(api + '/api/maintenance/verify-device', { method: 'POST', headers: { 'X-Maintenance-Device-Token': token }, cache: 'no-store' });
+              if (verifyResponse.ok) allowed = (await verifyResponse.json()).allowed === true;
+            }
+          }
+          document.documentElement.classList.toggle('np-maintenance-blocked', status.enabled === true && !allowed);
+          const message = document.getElementById('np-maintenance-message');
+          if (message) message.textContent = status.message || '現在、メンテナンスを行っています。終了までしばらくお待ちください。';
+        } catch (_) {}
+        finally { checking = false; }
+      }
+      checkMaintenance().finally(() => document.documentElement.classList.remove('np-maintenance-checking'));
+      window.setInterval(checkMaintenance, 15000);
+      window.addEventListener("focus", checkMaintenance);
+    })();
+  </script>
   <script>
     // Apply the saved home mode before the browser paints the page to prevent a mode flash.
     (() => {
@@ -79,6 +117,14 @@
       #screen-quiz-result > .flex.gap-3 button { padding-top: .6rem !important; padding-bottom: .6rem !important; }
     }
   </style>
+  <section id="np-maintenance-screen" aria-live="polite" role="status">
+    <div style="width:min(100%,360px);padding:32px 24px;border:1px solid #e2e8f0;border-radius:22px;background:#fff;box-shadow:0 12px 40px rgba(15,23,42,.06)">
+      <div style="width:42px;height:42px;margin:0 auto 18px;border-radius:14px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:22px">＋</div>
+      <div style="font-family:Noto Serif JP,serif;font-size:20px;letter-spacing:.06em;color:#475569">Nurse＋</div>
+      <h1 style="margin-top:20px;font-size:16px;font-weight:600;color:#334155">メンテナンス中</h1>
+      <p id="np-maintenance-message" style="margin-top:10px;font-size:13px;line-height:1.8;color:#64748b">現在、メンテナンスを行っています。終了までしばらくお待ちください。</p>
+    </div>
+  </section>
   <div id="np-pwa-startup" aria-label="Nurse＋を起動しています">
     <div class="np-pwa-transition-light" aria-hidden="true"></div>
     <div class="np-pwa-transition-glass" aria-hidden="true"></div>
@@ -1812,6 +1858,12 @@
         <button onclick="closeAdminModal()" class="text-slate-400 text-sm p-1 transition hover:text-white">✕</button>
       </div>
 
+      <!-- メンテナンスモード -->
+      <section class="p-4 rounded-xl bg-slate-900/80 border border-slate-700 space-y-3">
+        <div class="flex items-center justify-between gap-2"><div class="text-xs font-semibold text-slate-200">メンテナンスモード</div><span id="admin-maintenance-status" class="text-[10px] text-slate-400">状態を確認中</span></div>
+        <p class="text-[10px] text-slate-400 leading-relaxed">開始すると、この端末だけがアプリを利用できます。終了すると全員が通常どおり利用できます。</p>
+        <div class="flex gap-2"><button type="button" id="admin-maintenance-start" onclick="startNurseMaintenance()" class="flex-1 rounded-lg bg-amber-500/15 border border-amber-500/30 px-3 py-2.5 text-xs font-semibold text-amber-200">メンテナンス開始</button><button type="button" id="admin-maintenance-stop" onclick="stopNurseMaintenance()" class="flex-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 px-3 py-2.5 text-xs font-semibold text-emerald-200">終了</button></div>
+      </section>
       <!-- 過去問PDF管理 -->
       <section class="p-4 rounded-xl bg-slate-900/80 border border-amber-500/25 space-y-3">
         <div class="flex items-center justify-between gap-2">

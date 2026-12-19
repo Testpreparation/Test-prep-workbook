@@ -2472,6 +2472,50 @@
       }
     }
 
+    async function refreshNurseMaintenanceStatus() {
+      const statusEl = document.getElementById('admin-maintenance-status');
+      const startButton = document.getElementById('admin-maintenance-start');
+      const stopButton = document.getElementById('admin-maintenance-stop');
+      try {
+        const response = await fetch(NURSE_LINE_API_BASE_URL + '/api/maintenance/status', { cache: 'no-store' });
+        if (!response.ok) throw new Error('status ' + response.status);
+        const state = await response.json();
+        if (statusEl) { statusEl.textContent = state.enabled ? '実施中' : '停止中'; statusEl.className = state.enabled ? 'text-[10px] text-amber-300' : 'text-[10px] text-emerald-300'; }
+        if (startButton) startButton.disabled = state.enabled === true;
+        if (stopButton) stopButton.disabled = state.enabled !== true;
+      } catch (error) {
+        if (statusEl) { statusEl.textContent = '確認できません'; statusEl.className = 'text-[10px] text-rose-300'; }
+        console.warn('[Nurse＋] メンテナンス状態の取得に失敗:', error);
+      }
+    }
+
+    async function startNurseMaintenance() {
+      const button = document.getElementById('admin-maintenance-start');
+      if (button) button.disabled = true;
+      try {
+        const result = await callNurseLineApi('/api/admin/maintenance/start');
+        if (!result.deviceToken) throw new Error('開始端末の認証情報を受け取れませんでした。');
+        localStorage.setItem('nurse_plus_maintenance_device_token', result.deviceToken);
+        await refreshNurseMaintenanceStatus();
+        alert('メンテナンスを開始しました。この端末は引き続き利用できます。');
+      } catch (error) {
+        alert(error.message || 'メンテナンスを開始できませんでした。');
+      } finally { if (button) button.disabled = false; }
+    }
+
+    async function stopNurseMaintenance() {
+      const button = document.getElementById('admin-maintenance-stop');
+      if (!confirm('メンテナンスを終了し、全員が利用できる状態に戻しますか？')) return;
+      if (button) button.disabled = true;
+      try {
+        await callNurseLineApi('/api/admin/maintenance/stop');
+        localStorage.removeItem('nurse_plus_maintenance_device_token');
+        await refreshNurseMaintenanceStatus();
+        alert('メンテナンスを終了しました。');
+      } catch (error) {
+        alert(error.message || 'メンテナンスを終了できませんでした。');
+      } finally { if (button) button.disabled = false; }
+    }
     function openAdminModal() {
       const modal = document.getElementById('modal-admin');
       if (!modal) {
@@ -2479,6 +2523,7 @@
         return;
       }
       modal.classList.remove('hidden');
+      refreshNurseMaintenanceStatus();
       try { renderAdminDragList(); }
       catch (err) { console.error('管理者メニューの初期表示に失敗しました:', err); }
       renderAdminOperationLog();
