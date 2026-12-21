@@ -326,9 +326,13 @@
       if (typeof window.showDashboard === 'function') {
         window.showDashboard();
       } else {
-        const dashboard = document.getElementById('screen-dashboard');
+        // 共通関数の初期化前でも、通常ホームではなく下部メニューホームを表示する。
+        const standardDashboard = document.getElementById('screen-dashboard');
+        const bottomMenuDashboard = document.getElementById('screen-dashboard-bottom-menu');
         if (typeof window.hideAllScreens === 'function') window.hideAllScreens();
-        if (dashboard) dashboard.classList.remove('hidden');
+        standardDashboard?.classList.add('hidden');
+        bottomMenuDashboard?.classList.remove('hidden');
+        root.classList.add('np-bottom-menu-enabled');
       }
       // Keep a dedicated hook for future bottom-menu-only layout refinements,
       // without changing the normal dashboard's current markup or appearance.
