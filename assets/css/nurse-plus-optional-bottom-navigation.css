@@ -19,12 +19,8 @@
 html.np-bottom-menu-enabled #np-bottom-navigation { display: grid; }
 /* Keep the dedicated home hidden during the existing subject -> semester transition. */
 #screen-dashboard-bottom-menu.hidden { display: none !important; }
-/* Keep the flashcard button mint on mobile in bottom-menu mode, regardless of theme overrides. */
+/* ホームの科目カードに暗記カード用の緑色を強制しない。 */
 @media (max-width: 699px) {
-  html.np-bottom-menu-enabled #bottom-menu-subject-list-container > button {
-    background-color: #d1fae5 !important;
-    color: #064e3b !important;
-  }
   /* Slightly reduce subject names and accuracy values in bottom-menu subject cards only. */
   html.np-bottom-menu-enabled #bottom-menu-subject-list-container [class~="text-[10.5px]"] {
     font-size: 10px !important;
