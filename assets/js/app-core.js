@@ -4698,6 +4698,20 @@
       updateStudyBreadcrumb();
     }
     window.openAiLectureSubjects = openAiLectureSubjects;
+    function filterAiLectureSubjects(value){
+      const query = String(value || '').normalize('NFKC').toLowerCase().replace(/[\\s　]/g, '');
+      const list = document.getElementById('ai-lecture-subject-list');
+      if (!list) return;
+      const buttons = Array.from(list.querySelectorAll('[data-ai-subject]'));
+      let visible = 0;
+      buttons.forEach(button => {
+        const name = String(button.dataset.aiSubject || '').normalize('NFKC').toLowerCase().replace(/[\\s　]/g, '');
+        const match = !query || name.includes(query);
+        button.classList.toggle('hidden', !match);
+        if (match) visible++;
+      });
+      document.getElementById('ai-lecture-subject-empty')?.classList.toggle('hidden', visible > 0);
+    }
 
     function showDataAnalysis(){
       hideAllScreens();
