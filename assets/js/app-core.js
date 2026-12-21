@@ -4687,6 +4687,8 @@
       // ホームへ戻った直後にFirebaseへ待機中の状態を送信する。
       sendPresenceStudyProgress();
     }
+    // 画面外の戻るボタン・下部ナビ・PWA履歴からも同じホーム遷移を使えるよう公開する。
+    window.showDashboard = showDashboard;
     function openAiLectureSubjects(){
       // 通常の入口はホームに限定し、AI講義内からの戻り操作も許可する。
       const home = document.getElementById('screen-dashboard-bottom-menu');
@@ -5024,6 +5026,8 @@
       switchSubjectPage(0);
       renderSubjectList();
     }
+    // 共通ナビゲーションから科目一覧へ戻る処理も同じ関数に集約する。
+    window.showSubjectScreen = showSubjectScreen;
 
     // 問題データの有無を、暗記カードとは分離して判定する。
     function npHasQuizData(keys) {
