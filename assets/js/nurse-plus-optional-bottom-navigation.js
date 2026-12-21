@@ -11,22 +11,10 @@
       (standardDashboard && !standardDashboard.classList.contains('hidden')) ||
       (bottomDashboard && !bottomDashboard.classList.contains('hidden'))
     );
-    const studyScreenIds = [
-      'screen-subjects', 'screen-ai-lecture-subjects', 'screen-bottom-menu-flashcard-subjects',
-      'screen-semester-select', 'screen-physiology-mode-select',
-      'screen-anatomy-mode-select', 'screen-publichealth-mode-select',
-      'screen-public-health-people',
-      'screen-phn-mode-select', 'screen-pathology-mode-select',
-      'screen-pathology-round-select', 'screen-pharmacology-mode-select',
-      'screen-nursing-mode-select', 'screen-nursing-method-3-mode-select',
-      'screen-nutrition-mode-select', 'screen-biochemistry-format-select',
-      'screen-time-select', 'screen-round-select', 'screen-count-select',
-      'screen-quiz-start', 'screen-quiz-play', 'screen-quiz-result',
-      'screen-multi-lobby', 'screen-multi-room', 'screen-multi-play'
-    ];
-    const studyIsVisible = studyScreenIds.some(id => {
-      const screen = document.getElementById(id);
-      return screen && !screen.classList.contains('hidden');
+    
+    const studyIsVisible = Array.from(document.querySelectorAll('[id^="screen-"]')).some(screen => {
+      if (['screen-dashboard', 'screen-dashboard-bottom-menu', 'screen-data-analysis', 'screen-past-exams'].includes(screen.id)) return false;
+      return !screen.classList.contains('hidden') && getComputedStyle(screen).display !== 'none';
     });
 
     // モード設定をホームの唯一の定義として先に確定する。
@@ -437,24 +425,12 @@
     const root = document.documentElement;
     const nav = document.getElementById('np-bottom-navigation');
     if (!nav) return;
-    const studyScreenIds = [
-      'screen-subjects', 'screen-ai-lecture-subjects', 'screen-bottom-menu-flashcard-subjects',
-      'screen-semester-select', 'screen-physiology-mode-select',
-      'screen-anatomy-mode-select', 'screen-publichealth-mode-select',
-      'screen-public-health-people',
-      'screen-phn-mode-select', 'screen-pathology-mode-select',
-      'screen-pathology-round-select', 'screen-pharmacology-mode-select',
-      'screen-nursing-mode-select', 'screen-nursing-method-3-mode-select',
-      'screen-nutrition-mode-select', 'screen-biochemistry-format-select',
-      'screen-time-select', 'screen-round-select', 'screen-count-select',
-      'screen-quiz-start', 'screen-quiz-play', 'screen-quiz-result',
-      'screen-multi-lobby', 'screen-multi-room', 'screen-multi-play'
-    ];
+    
     const bottomHome = document.getElementById('screen-dashboard-bottom-menu');
     const homeIsVisible = Boolean(bottomHome && !bottomHome.classList.contains('hidden'));
-    const studyIsVisible = studyScreenIds.some(id => {
-      const screen = document.getElementById(id);
-      return screen && !screen.classList.contains('hidden');
+    const studyIsVisible = Array.from(document.querySelectorAll('[id^="screen-"]')).some(screen => {
+      if (['screen-dashboard', 'screen-dashboard-bottom-menu', 'screen-data-analysis', 'screen-past-exams'].includes(screen.id)) return false;
+      return !screen.classList.contains('hidden') && getComputedStyle(screen).display !== 'none';
     });
 
     const shouldStudyBeActive = root.classList.contains('np-bottom-menu-enabled') && !homeIsVisible && studyIsVisible;
