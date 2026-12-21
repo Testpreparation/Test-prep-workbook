@@ -8525,6 +8525,18 @@ function openPastExamsScreen() {
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
+function closePastExamsScreen() {
+  closePastExamPreview();
+  hideAllScreens();
+  const returnScreen = document.getElementById(nursePastExamReturnScreenId);
+  if (returnScreen) {
+    returnScreen.classList.remove('hidden');
+    window.scrollTo({ top: nursePastExamReturnScrollY || 0, behavior: 'auto' });
+  } else if (typeof window.showDashboard === 'function') {
+    window.showDashboard();
+  }
+}
+
 async function loadPastExamList() {
   const list = document.getElementById('past-exam-list');
   const count = document.getElementById('past-exam-count');
