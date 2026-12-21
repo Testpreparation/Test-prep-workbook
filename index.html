@@ -497,7 +497,7 @@
           <span class="sr-only">AI講義の科目を検索</span>
           <input id="ai-lecture-subject-search" type="search" oninput="filterAiLectureSubjects(this.value)" placeholder="科目名を検索…" autocomplete="off" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 placeholder:text-slate-400 outline-none focus:border-violet-300 focus:ring-2 focus:ring-violet-100">
         </label>
-        <div id="ai-lecture-subject-list" class="divide-y divide-slate-100 overflow-hidden">
+        <div id="ai-lecture-subject-list" class="divide-y divide-slate-100 overflow-hidden max-h-[60vh] overflow-y-auto pr-1.5 custom-scrollbar">
           <button type="button" data-ai-subject="公衆衛生学" onclick="showPublicHealthAiLectures()" class="w-full flex items-center justify-between px-3 py-3 text-left text-sm hover:bg-violet-50"><span>公衆衛生学</span><span class="text-slate-400">›</span></button>
           <button type="button" data-ai-subject="薬理学" onclick="showPharmacologyAiLectures()" class="w-full flex items-center justify-between px-3 py-3 text-left text-sm hover:bg-violet-50"><span>薬理学</span><span class="text-slate-400">›</span></button>
           <p id="ai-lecture-subject-empty" class="hidden px-3 py-4 text-center text-xs text-slate-400">該当する科目がありません。</p>
