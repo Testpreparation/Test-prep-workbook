@@ -16,7 +16,7 @@
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
-html.np-bottom-menu-enabled #np-bottom-navigation { display: grid; }
+html.np-bottom-menu-enabled #np-bottom-navigation { display: grid !important; visibility: visible !important; }
 /* Keep the dedicated home hidden during the existing subject -> semester transition. */
 #screen-dashboard-bottom-menu.hidden { display: none !important; }
 /* Keep the flashcard button mint on mobile in bottom-menu mode, regardless of theme overrides. */
