@@ -4688,9 +4688,21 @@
       sendPresenceStudyProgress();
     }
     function openAiLectureSubjects(){
-      // AI講義の入口はホームの専用ボタンだけに限定する。
+      // 通常の入口はホームに限定し、AI講義内からの戻り操作も許可する。
       const home = document.getElementById('screen-dashboard-bottom-menu');
-      if (!home || home.classList.contains('hidden')) return;
+      const aiScreens = [
+        'screen-ai-lecture-subjects',
+        'screen-publichealth-ai-lectures',
+        'screen-publichealth-ai-lecture-player',
+        'screen-pharmacology-ai-lectures',
+        'screen-pharmacology-ai-lecture-player'
+      ];
+      const fromHome = !!home && !home.classList.contains('hidden');
+      const fromAiLecture = aiScreens.some(id => {
+        const screen = document.getElementById(id);
+        return screen && !screen.classList.contains('hidden');
+      });
+      if (!fromHome && !fromAiLecture) return;
       hideAllScreens();
       const screen = document.getElementById('screen-ai-lecture-subjects');
       if (screen) screen.classList.remove('hidden');
