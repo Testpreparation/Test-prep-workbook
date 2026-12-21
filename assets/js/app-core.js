@@ -3498,8 +3498,9 @@
     // =========================================================
     window.addEventListener('DOMContentLoaded', () => {
       // 最初にホームを表示する。訪問記録やFirebase同期の失敗で起動全体を止めない。
-      const bottomMenuEnabled = document.documentElement.classList.contains('np-bottom-menu-enabled');
-      const initialDashboard = document.getElementById(bottomMenuEnabled ? 'screen-dashboard-bottom-menu' : 'screen-dashboard');
+      document.documentElement.classList.add('np-bottom-menu-enabled');
+      try { localStorage.setItem('nurse_plus_bottom_menu_enabled', 'true'); } catch (_) {}
+      const initialDashboard = document.getElementById('screen-dashboard-bottom-menu');
       try {
         showDashboard();
       } catch (error) {
@@ -4683,7 +4684,8 @@
       closeAdminModal();
       const root = document.documentElement;
       // ホームの種類は保存済みモードのルートクラスだけを基準に決定する。
-      const bottomMenuEnabled = root.classList.contains('np-bottom-menu-enabled');
+      const bottomMenuEnabled = true;
+      root.classList.add('np-bottom-menu-enabled');
       hideAllScreens();
       const standardHome = document.getElementById('screen-dashboard');
       const bottomMenuHome = document.getElementById('screen-dashboard-bottom-menu');
@@ -4694,14 +4696,19 @@
       bottomMenuHome?.classList.toggle('np-bottom-menu-home', bottomMenuEnabled);
       const activeHome = bottomMenuEnabled ? bottomMenuHome : standardHome;
       activeHome?.classList.remove('hidden');
-      if (bottomMenuEnabled) {
-        renderSubjectList();
-      } else {
-        renderDashboard();
-      }
+      renderSubjectList();
       // ホームへ戻った直後にFirebaseへ待機中の状態を送信する。
       sendPresenceStudyProgress();
     }
+    function openAiLectureSubjects(){
+      hideAllScreens();
+      const screen = document.getElementById('screen-ai-lecture-subjects');
+      if (screen) screen.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      updateStudyBreadcrumb();
+    }
+    window.openAiLectureSubjects = openAiLectureSubjects;
+
     function showDataAnalysis(){
       hideAllScreens();
       const el=document.getElementById('screen-data-analysis');
@@ -4941,6 +4948,7 @@
         });
       }
       document.getElementById('screen-past-exams')?.classList.add('hidden');
+      document.getElementById('screen-ai-lecture-subjects')?.classList.add('hidden');
       document.getElementById('study-breadcrumbs')?.classList.add('hidden');
       stopQuizTimer();
       const dashboard = document.getElementById('screen-dashboard');
