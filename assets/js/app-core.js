@@ -4688,6 +4688,9 @@
       sendPresenceStudyProgress();
     }
     function openAiLectureSubjects(){
+      // AI講義の入口はホームの専用ボタンだけに限定する。
+      const home = document.getElementById('screen-dashboard-bottom-menu');
+      if (!home || home.classList.contains('hidden')) return;
       hideAllScreens();
       const screen = document.getElementById('screen-ai-lecture-subjects');
       if (screen) screen.classList.remove('hidden');
