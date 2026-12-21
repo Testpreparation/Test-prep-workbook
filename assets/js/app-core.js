@@ -5305,7 +5305,7 @@
             </button>
           </div>
         `;
-        }).join('') + (target.element.id === 'bottom-menu-subject-list-container' ? '<button type="button" onclick="showBottomMenuFlashcardSubjects()" class="col-span-2 md:col-span-3 w-full px-4 py-3 flex items-center justify-center gap-2 rounded-xl bg-emerald-100 text-emerald-900 text-sm font-semibold"><span>暗記カード</span><span aria-hidden="true">→</span></button>' : '');
+        }).join('');
       });
     }
 
