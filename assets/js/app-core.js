@@ -6017,6 +6017,8 @@
     let currentPharmacologyAiLecture = null;
     const PHARMACOLOGY_AI_VIDEO_URLS = {
       ...Object.fromEntries(Array.from({ length: 15 }, (_, index) => [index + 1, ""])),
+      1: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v3/_.1.mp4',
+      2: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v3/_.2.mp4',
       3: 'https://github.com/Testpreparation/Test-prep-workbook/releases/download/lecture-video-v3/_.3_.7._._.mp4'
     };
     function renderPharmacologyAiLectureCards() {
