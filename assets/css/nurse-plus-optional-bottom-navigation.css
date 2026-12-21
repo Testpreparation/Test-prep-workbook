@@ -90,7 +90,4 @@ html.np-bottom-menu-enabled body { padding-bottom: 100px; }
   }
 }
 
-/* Keep the bottom navigation out of the way throughout subject selection and study screens. */
-html.np-bottom-menu-enabled.np-bottom-menu-study-active #np-bottom-navigation {
-  display: none !important;
-}
+/* 下部メニューは科目選択・問題演習中も常時表示する。 */
