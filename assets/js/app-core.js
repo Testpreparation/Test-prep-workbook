@@ -1672,23 +1672,10 @@
     //  スライドページ切り替え機能
     // =========================================================
     function switchSubjectPage(pageIdx) {
-      currentSubjectPageIndex = pageIdx;
+      // 科目一覧は演習問題のみ。暗記カードへのページ切替は無効化する。
+      currentSubjectPageIndex = 0;
       const track = document.getElementById('subjects-slider-track');
-      const dot1 = document.getElementById('dot-page-1');
-      const dot2 = document.getElementById('dot-page-2');
-
-      if (track) {
-        track.style.transform = `translateX(-${pageIdx * 50}%)`;
-      }
-
-      if (pageIdx === 0) {
-        dot1.className = "w-2.5 h-2.5 rounded-full bg-amber-500 transition-all duration-300";
-        dot2.className = "w-2.5 h-2.5 rounded-full bg-slate-700 hover:bg-slate-600 transition-all duration-300";
-      } else {
-        dot1.className = "w-2.5 h-2.5 rounded-full bg-slate-700 hover:bg-slate-600 transition-all duration-300";
-        dot2.className = "w-2.5 h-2.5 rounded-full bg-amber-500 transition-all duration-300";
-        backToFlashcardStep(1);
-      }
+      if (track) track.style.transform = 'translateX(0%)';
     }
 
     function initSubjectPageSwipe() {
@@ -5002,17 +4989,11 @@
       document.getElementById('screen-subjects').classList.remove('hidden');
       document.getElementById('study-breadcrumbs')?.classList.add('hidden');
 
-      // 科目一覧へ戻るたびに暗記カード側の選択状態を初期化し、
-      // 暗記カードページとページ切替ドットを再び操作できるようにする。
-      flashcardSubjectLocked = false;
-      const dots = document.getElementById('subject-page-dots');
-      if (dots) dots.classList.remove('hidden');
+      // 科目一覧は演習問題のみを表示する。
       const track = document.getElementById('subjects-slider-track');
       if (track) track.style.transform = 'translateX(0%)';
-
       switchSubjectPage(0);
       renderSubjectList();
-      renderFlashcardSubjectList();
     }
 
     // 問題データの有無を、暗記カードとは分離して判定する。
