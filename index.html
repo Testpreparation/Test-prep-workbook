@@ -545,15 +545,15 @@
 
         <!-- スライドコンテナ -->
         <div class="relative overflow-hidden w-full">
-          <div id="subjects-slider-track" class="flex transition-transform duration-300 ease-out w-[200%]" style="transform: translateX(0%);">
+          <div id="subjects-slider-track" class="flex transition-transform duration-300 ease-out w-full" style="transform: translateX(0%);">
             
             <!-- Page 1: 演習問題 科目リスト -->
-            <div id="slider-page-1" class="w-1/2 pr-1 space-y-3">
+            <div id="slider-page-1" class="w-full pr-1 space-y-3">
               <div id="subject-list-container" class="grid gap-3 pt-1 max-h-[60vh] overflow-y-auto pr-1.5 custom-scrollbar"></div>
             </div>
 
             <!-- Page 2: 暗記カード画面構造 -->
-            <div id="slider-page-2" class="w-1/2 pl-1 space-y-4 flex flex-col justify-between">
+            <div id="slider-page-2" class="hidden" aria-hidden="true">
               
               <!-- ステップ1: 暗記カード 科目選択画面（シンプル化） -->
               <div id="fc-step-1-subject-select" class="space-y-3">
@@ -2277,18 +2277,10 @@
 
   <!-- 下部メニュー：テーマ・外観のスイッチがONのときだけ表示 -->
   <nav id="np-bottom-navigation" aria-label="メインメニュー">
-    <button type="button" class="np-bottom-nav-item" aria-current="page" data-np-bottom-nav="home">
-      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2h-5.2v-6.3H9.4V21H4.2A1.2 1.2 0 0 1 3 19.8z"/></svg><span>ホーム</span>
-    </button>
-    <button type="button" class="np-bottom-nav-item" data-np-bottom-nav="analytics">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 19V13M12 19V7M19 19V3"/></svg><span>データ分析</span>
-    </button>
-    <button type="button" class="np-bottom-nav-item" data-np-bottom-nav="notices">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>お知らせ</span>
-    </button>
-    <button type="button" class="np-bottom-nav-item" data-np-bottom-nav="settings">
-      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="m19.4 13.5 2-1.5-2-1.5-.6-2.2 1-2.3-2.3-2.3-2.3 1-2.2-.6L11.5 2l-1.5 2-2.2.6-2.3-1-2.3 2.3 1 2.3-.6 2.2-2 1.5 2 1.5.6 2.2-1 2.3 2.3 2.3 2.3-1 2.2.6 1.5 2 1.5-2 2.2-.6 2.3 1 2.3-2.3-1-2.3zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>設定</span>
-    </button>
+    <button type="button" class="np-bottom-nav-item" aria-current="page" data-np-bottom-nav="home"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9a1.2 1.2 0 0 1-1.2 1.2h-5.2v-6.3H9.4V21H4.2A1.2 1.2 0 0 1 3 19.8z"/></svg><span>ホーム</span></button>
+    <button type="button" class="np-bottom-nav-item" data-np-bottom-nav="subject"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20"/></svg><span>科目</span></button>
+    <button type="button" class="np-bottom-nav-item" data-np-bottom-nav="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 19V13M12 19V7M19 19V3"/></svg><span>分析</span></button>
+    <button type="button" class="np-bottom-nav-item" data-np-bottom-nav="other"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>その他</span></button>
   </nav>
   <script src="./assets/js/nurse-plus-optional-bottom-navigation.js?v=20261210-restore-pre-mock" id="nurse-plus-optional-bottom-navigation-js" defer></script>
   <script src="./assets/js/first-run-tutorial.js?v=20261130-current-guide-1" id="nurse-plus-first-run-tutorial" defer></script>
