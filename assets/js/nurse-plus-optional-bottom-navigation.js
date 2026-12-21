@@ -12,7 +12,7 @@
       (bottomDashboard && !bottomDashboard.classList.contains('hidden'))
     );
     const studyScreenIds = [
-      'screen-subjects', 'screen-bottom-menu-flashcard-subjects',
+      'screen-subjects', 'screen-ai-lecture-subjects', 'screen-bottom-menu-flashcard-subjects',
       'screen-semester-select', 'screen-physiology-mode-select',
       'screen-anatomy-mode-select', 'screen-publichealth-mode-select',
       'screen-public-health-people',
@@ -42,7 +42,7 @@
       root.classList.remove('np-bottom-menu-study-active');
     }
 
-    getToggles().forEach(control => { control.checked = enabled; });
+    getToggles().forEach(control => { control.checked = true; control.disabled = true; });
     try { localStorage.setItem(KEY, String(enabled)); } catch (_) {}
     if (typeof window.syncStudyNavigationVisibility === 'function') {
       window.syncStudyNavigationVisibility();
@@ -51,13 +51,13 @@
   function init() {
     let enabled = true;
     try {
-      const savedMode = localStorage.getItem(KEY);
-      enabled = savedMode === null || savedMode === 'true' || savedMode === '1';
+      localStorage.setItem(KEY, 'true');
+      enabled = true;
     } catch (_) {}
     apply(enabled);
     getToggles().forEach(control => { control.checked = enabled; });
     // 保存済みの下部メニューモードなら、起動直後から専用ホームを表示する。
-    if (enabled && typeof window.showDashboard === 'function') {
+    if (typeof window.showDashboard === 'function') {
       window.showDashboard();
     }
     // Remove the temporary first-paint override only after the saved mode is applied.
@@ -204,7 +204,9 @@
   document.addEventListener('change', event => {
     const control = event.target;
     if (!control || (control.id !== 'np-bottom-menu-toggle' && !control.hasAttribute('data-np-bottom-menu-toggle'))) return;
-    apply(Boolean(control.checked));
+    control.checked = true;
+    control.disabled = true;
+    apply(true);
   });
 
   // Keep the toggle state synchronized if the existing settings UI is mounted later.
@@ -212,9 +214,7 @@
     const settingsObserver = new MutationObserver(() => {
       const controls = getToggles();
       if (!controls.length) return;
-      let enabled = false;
-      try { enabled = localStorage.getItem(KEY) === 'true' || localStorage.getItem(KEY) === '1'; } catch (_) {}
-      controls.forEach(control => { if (control.checked !== enabled) control.checked = enabled; });
+      controls.forEach(control => { control.checked = true; control.disabled = true; });
     });
     settingsObserver.observe(document.documentElement, { childList: true, subtree: true });
   }
@@ -311,7 +311,7 @@
     event.stopPropagation();
     const destination = button.dataset.npBottomNav;
     // 設定ドロワーを開いたまま別の下部メニューへ移動しないように閉じる。
-    if (destination !== 'settings') {
+    if (destination !== 'other') {
       if (typeof window.closeBottomMenuSettings === 'function') window.closeBottomMenuSettings();
       if (typeof window.closeNavDrawer === 'function') window.closeNavDrawer();
       const drawer = document.getElementById('nav-drawer');
@@ -348,6 +348,16 @@
       if (dashboard) {
         dashboard.classList.toggle('np-bottom-menu-home', root.classList.contains('np-bottom-menu-enabled'));
       }
+      return;
+    }
+
+    if (destination === 'subject') {
+      if (typeof window.showSubjectScreen === 'function') window.showSubjectScreen();
+      return;
+    }
+
+    if (destination === 'other') {
+      if (typeof window.openNavDrawer === 'function') window.openNavDrawer();
       return;
     }
 
@@ -424,7 +434,7 @@
     const nav = document.getElementById('np-bottom-navigation');
     if (!nav) return;
     const studyScreenIds = [
-      'screen-subjects', 'screen-bottom-menu-flashcard-subjects',
+      'screen-subjects', 'screen-ai-lecture-subjects', 'screen-bottom-menu-flashcard-subjects',
       'screen-semester-select', 'screen-physiology-mode-select',
       'screen-anatomy-mode-select', 'screen-publichealth-mode-select',
       'screen-public-health-people',
@@ -449,8 +459,10 @@
     }
 
     const analytics = document.getElementById('screen-data-analysis');
+    const subjects = document.getElementById('screen-subjects');
+    const subjectsVisible = Boolean(subjects && !subjects.classList.contains('hidden'));
     const currentDestination = homeIsVisible ? 'home' :
-      (analytics && !analytics.classList.contains('hidden') ? 'analytics' : null);
+      (subjectsVisible ? 'subject' : (analytics && !analytics.classList.contains('hidden') ? 'analytics' : null));
     nav.querySelectorAll('[data-np-bottom-nav]').forEach(item => {
       if (currentDestination && item.dataset.npBottomNav === currentDestination) {
         item.setAttribute('aria-current', 'page');
