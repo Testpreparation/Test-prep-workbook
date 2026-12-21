@@ -90,3 +90,27 @@ html.np-bottom-menu-enabled body { padding-bottom: 100px; }
 html.np-bottom-menu-enabled.np-bottom-menu-study-active #np-bottom-navigation {
   display: none !important;
 }
+
+
+/* ホームのAI講義・過去問ボタンの右矢印位置を統一。 */
+#screen-dashboard-bottom-menu .np-home-action-button {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) 1.25rem;
+  align-items: center;
+  column-gap: .625rem;
+  text-align: left;
+}
+#screen-dashboard-bottom-menu .np-home-action-button > :first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+}
+#screen-dashboard-bottom-menu .np-home-action-button > :last-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  font-size: 1rem;
+  line-height: 1;
+}
