@@ -463,10 +463,13 @@
     }
 
     const analytics = document.getElementById('screen-data-analysis');
-    const subjects = document.getElementById('screen-subjects');
-    const subjectsVisible = Boolean(subjects && !subjects.classList.contains('hidden'));
+    const analyticsVisible = Boolean(analytics && !analytics.classList.contains('hidden'));
+    const noticeModal = document.getElementById('modal-notice');
+    const noticesVisible = Boolean(noticeModal && !noticeModal.classList.contains('hidden') && noticeModal.getAttribute('aria-hidden') !== 'true');
+    const settingsModal = document.getElementById('np-bottom-settings-modal');
+    const settingsVisible = Boolean(settingsModal && !settingsModal.classList.contains('hidden'));
     const currentDestination = homeIsVisible ? 'home' :
-      (subjectsVisible ? 'subject' : (analytics && !analytics.classList.contains('hidden') ? 'analytics' : null));
+      (analyticsVisible ? 'analytics' : (noticesVisible ? 'notices' : (settingsVisible ? 'settings' : null)));
     nav.querySelectorAll('[data-np-bottom-nav]').forEach(item => {
       if (currentDestination && item.dataset.npBottomNav === currentDestination) {
         item.setAttribute('aria-current', 'page');
