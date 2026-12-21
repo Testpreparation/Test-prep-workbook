@@ -357,7 +357,11 @@
     }
 
     if (destination === 'other') {
-      if (typeof window.openNavDrawer === 'function') window.openNavDrawer();
+      const drawer = document.getElementById('nav-drawer');
+      const overlay = document.getElementById('nav-overlay');
+      if (drawer) drawer.classList.remove('-translate-x-full');
+      if (overlay) overlay.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
       return;
     }
 
